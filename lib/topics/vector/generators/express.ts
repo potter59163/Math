@@ -1,14 +1,64 @@
 import type { Rng } from '@/lib/core/prng';
 import { expressed } from '../school/express';
+import { BOX, HEXAGON, HEXAGON_RING, boxAnswer, hexagonAnswer } from '../school/shapes';
 import { solve } from '../solve';
-import type { DataOf, Figure, FigurePoint, ItemBody, PointLabel, SkillGenerator } from '../types';
+import type {
+  CornerLabel,
+  CornerPair,
+  DataOf,
+  Figure,
+  FigurePoint,
+  ItemBody,
+  PointLabel,
+  SkillGenerator,
+} from '../types';
 import { parallelogram, vertex, wrongForm } from './sample';
 
-// A vector of a figure written as xu + yv (docs/VECTORS.md §10.2): the diagonals of a parallelogram,
-// then a triangle with two midpoints, then a triangle with a point cutting one side in a ratio.
+// A vector of a figure written as xu + yv (docs/VECTORS.md §10.2): the diagonals of a parallelogram
+// or of a box (xu + yv + zw), then a triangle with two midpoints or a regular hexagon, then a triangle
+// with a point cutting one side in a ratio.
 
 type Express = DataOf<'express'>;
+type Hexagon = DataOf<'express_hexagon'>;
+type Box = DataOf<'express_box'>;
 type Pair = [PointLabel, PointLabel];
+
+/** Every ordered pair of two different points of a figure. */
+const pairsOf = (figure: object): CornerPair[] => {
+  const labels = Object.keys(figure) as CornerLabel[];
+  return labels.flatMap((from) =>
+    labels.filter((to) => to !== from).map((to): CornerPair => [from, to]),
+  );
+};
+
+const same = (a: CornerPair, b: CornerPair): boolean => a[0] === b[0] && a[1] === b[1];
+
+/** L1: u, v and w are the edges from A, and the vector asked for crosses a face or the box. */
+function box(rng: Rng): Box {
+  const [u, v, w] = rng.shuffle<CornerPair>([
+    ['A', 'B'],
+    ['A', 'D'],
+    ['A', 'E'],
+  ]);
+  const diagonals = pairsOf(BOX).filter(
+    (of) => boxAnswer({ u, v, w, of }).filter((part) => !part.isZero()).length >= 2,
+  );
+  return { form: 'express_box', u, v, w, of: rng.pick(diagonals) };
+}
+
+/** L2: u and v are two sides of the hexagon one after the other, either way round. */
+function hexagon(rng: Rng): Hexagon {
+  const start = rng.int(0, 5);
+  const turn = rng.pick([1, -1]);
+  const corner = (k: number): CornerLabel => HEXAGON_RING[(start + turn * k + 12) % 6];
+  const u: CornerPair = [corner(0), corner(1)];
+  const v: CornerPair = [corner(1), corner(2)];
+  const asked = pairsOf(HEXAGON).filter(
+    (of) =>
+      !same(of, u) && !same(of, v) && hexagonAnswer({ u, v, of }).every((part) => !part.isZero()),
+  );
+  return { form: 'express_hexagon', u, v, of: rng.pick(asked) };
+}
 
 const CORNERS: PointLabel[] = ['A', 'B', 'C'];
 const SIDES: Pair[] = [
@@ -113,15 +163,30 @@ function cutSide(rng: Rng): Express {
   };
 }
 
-const name = ([from, to]: Pair): string => `${from}${to}`;
+const name = ([from, to]: Pair | CornerPair): string => `${from}${to}`;
+
+function shapeBody(data: Hexagon | Box): ItemBody {
+  const prompt: ItemBody['prompt'] =
+    data.form === 'express_box'
+      ? {
+          key: 'express_box',
+          params: { u: name(data.u), v: name(data.v), w: name(data.w), of: name(data.of) },
+        }
+      : { key: 'express_hexagon', params: { u: name(data.u), v: name(data.v), of: name(data.of) } };
+  const rows = data.form === 'express_box' ? 3 : 2;
+  return { kind: 'vector', prompt, data, grid: { rows, cols: 1 }, correct: solve(data) };
+}
 
 export const express: SkillGenerator = {
   sample(rng, level) {
-    if (level === 1) return diagonal(rng);
-    return level === 2 ? midpoints(rng) : cutSide(rng);
+    // One item in three is on the hexagon or the box, as often as the sheets use them.
+    if (level === 1) return rng.int(0, 2) === 0 ? box(rng) : diagonal(rng);
+    if (level === 2) return rng.int(0, 2) === 0 ? hexagon(rng) : midpoints(rng);
+    return cutSide(rng);
   },
 
   body(data): ItemBody {
+    if (data.form === 'express_hexagon' || data.form === 'express_box') return shapeBody(data);
     if (data.form !== 'express') throw wrongForm('v_express', data.form);
     const { figure, origin, u, v, of, cut } = data;
     const sides = { u: name([origin, u]), v: name([origin, v]), of: name(of) };

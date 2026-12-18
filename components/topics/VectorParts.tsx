@@ -5,6 +5,7 @@ import { choiceLatex, givenLatex, promptParts } from '@/lib/topics/vector/displa
 import { givenVectors } from '@/lib/topics/vector/format';
 import type { VectorItem } from '@/lib/topics/vector/types';
 import { VectorFigure } from './VectorFigure';
+import { ExpressShape } from './VectorShapes';
 
 // What only a vector item draws: its givens in KaTeX, the figure of a geometry item, and the arrow
 // over a named vector wherever one is written. Numbers all come from the engine.
@@ -13,10 +14,13 @@ export function VectorGivens({ item }: { item: Item }) {
   const { data } = item as VectorItem;
   const givens = givenVectors(data);
   const figure = 'figure' in data ? data.figure : undefined;
-  if (givens.length === 0 && !figure) return null;
+  const shape =
+    data.form === 'express_hexagon' || data.form === 'express_box' ? data.form : undefined;
+  if (givens.length === 0 && !figure && !shape) return null;
   return (
     <div className="flex flex-col gap-2">
       {figure && <VectorFigure figure={figure} />}
+      {shape && <ExpressShape form={shape} />}
       {givens.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-lg">
           {givens.map((given) => (

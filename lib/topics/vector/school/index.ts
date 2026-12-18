@@ -17,6 +17,7 @@ import type { FormSpec } from './form';
 import { bearingWalk, resultantPerp } from './journey';
 import { foot, projection } from './projection';
 import { negativeCombo, oppositeUnit, sizedLikeSpec } from './scaled';
+import { expressBox, expressHexagon } from './shapes';
 import { spaceDistance, spaceProjection } from './space';
 
 // The item forms of the skills added to match a school's own sheets (docs/VECTORS.md §10). The rest
@@ -26,6 +27,8 @@ const FORMS: { [F in SchoolFormId]: FormSpec<F> } = {
   resultant_perp: resultantPerp,
   bearing_walk: bearingWalk,
   express,
+  express_hexagon: expressHexagon,
+  express_box: expressBox,
   eq_ratio: eqRatio,
   eq_coeff: eqCoeff,
   eq_parallel: eqParallel,

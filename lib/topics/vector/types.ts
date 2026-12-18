@@ -147,6 +147,15 @@ export interface Figure {
   midpoints: { label: PointLabel; of: [PointLabel, PointLabel] }[];
 }
 
+/**
+ * The points of the two fixed figures of v_express: the regular hexagon ABCDEF with its centre O, and
+ * the box ABCDEFGH (face ABCD at the bottom, E, F, G and H above A, B, C and D).
+ */
+export type CornerLabel = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'O';
+
+/** The vector from the first point to the second. */
+export type CornerPair = [CornerLabel, CornerLabel];
+
 export type VecName = 'u' | 'v' | 'w';
 
 /** k·vec in an expression such as 3u − 2v. The sign of k is the sign written before the term. */
@@ -232,6 +241,10 @@ export type SchoolData =
       of: [PointLabel, PointLabel];
       cut?: { point: PointLabel; side: [PointLabel, PointLabel]; m: number; n: number };
     }
+  /** In the regular hexagon ABCDEF with centre O, `of` written as xu + yv: u and v are two sides. */
+  | { form: 'express_hexagon'; u: CornerPair; v: CornerPair; of: CornerPair }
+  /** In the box ABCDEFGH, `of` written as xu + yv + zw: u, v and w are the edges from one corner. */
+  | { form: 'express_box'; u: CornerPair; v: CornerPair; w: CornerPair; of: CornerPair }
   /** pu + qv = ru + sv, so u = kv; asks for k. */
   | { form: 'eq_ratio'; p: number; q: number; r: number; s: number }
   /** (ax + b)u + (cy + d)v = eu + fv with u ∦ v, as x: [a, b], y: [c, d], right: [e, f]. */

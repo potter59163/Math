@@ -7,7 +7,15 @@ import { assemble, generate } from './generators';
 import { validateVectorItem } from './rules';
 import type { SkillId } from './skills';
 import { vec } from './ops';
-import type { Figure, MisconceptionId, PointLabel, VectorData, VectorItem } from './types';
+import type {
+  CornerLabel,
+  CornerPair,
+  Figure,
+  MisconceptionId,
+  PointLabel,
+  VectorData,
+  VectorItem,
+} from './types';
 import { hintStep, workedSteps } from './worked';
 
 // The worked examples of docs/VECTORS.md §10, the skills added to match a school's own sheets. The
@@ -27,6 +35,7 @@ const column = (...parts: (number | [number, number])[]): Answer => ({
   ),
 });
 const ids = (built: VectorItem): MisconceptionId[] => built.diagnostics.map(({ id }) => id);
+const pair = (from: CornerLabel, to: CornerLabel): CornerPair => [from, to];
 /** A vector answer of surds, each [coefficient numerator, denominator, radicand]. */
 const roots = (...parts: [number, number, number][]): Answer => ({
   kind: 'vector',
@@ -272,6 +281,113 @@ describe('v_express: a vector of a figure as xu + yv (§10.2)', () => {
       m: '1',
       n: '2',
     });
+  });
+
+  it('L2 hexagon: AB = u and BC = v give CD = −u + v, since AD = 2v and AC = u + v', () => {
+    const built = item('v_express', 2, {
+      form: 'express_hexagon',
+      u: ['A', 'B'],
+      v: ['B', 'C'],
+      of: ['C', 'D'],
+    });
+    expect(built.correct).toEqual(column(-1, 1));
+    expect(caught(built, 'V30_EXPRESS_REVERSED')).toEqual(column(1, -1));
+    expect(built.prompt).toEqual({
+      key: 'express_hexagon',
+      params: { u: 'AB', v: 'BC', of: 'CD' },
+    });
+    expectWorked(built, 3);
+    expect(workedSteps(built).map((step) => step.labelKey)).toEqual([
+      'hexagon_position',
+      'express_subtract',
+      'express_result',
+    ]);
+  });
+
+  it('L2 hexagon: back to the start of u, EA = u − 2v; the other way round AC = −u + 2v', () => {
+    const back = item('v_express', 2, {
+      form: 'express_hexagon',
+      u: ['A', 'B'],
+      v: ['B', 'C'],
+      of: ['E', 'A'],
+    });
+    expect(back.correct).toEqual(column(1, -2));
+    expect(workedSteps(back).map((step) => step.labelKey)).toEqual([
+      'hexagon_position',
+      'express_back',
+      'express_result',
+    ]);
+    const mirrored = item('v_express', 2, {
+      form: 'express_hexagon',
+      u: ['A', 'F'],
+      v: ['F', 'E'],
+      of: ['A', 'C'],
+    });
+    expect(mirrored.correct).toEqual(column(-1, 2));
+    const across = { ...mirrored.data, of: ['D', 'B'] } as VectorData;
+    expect(item('v_express', 2, across).correct).toEqual(column(-1, -1));
+  });
+
+  it('L2 hexagon refuses sides that do not follow on, an answer in u alone, and L1', () => {
+    const data = { form: 'express_hexagon' as const, u: pair('A', 'B'), v: pair('B', 'C') };
+    const apart = assemble('v_express', 2, { ...data, v: ['C', 'D'], of: ['A', 'D'] });
+    expect(validateVectorItem(apart).ok).toBe(false);
+    const alone = assemble('v_express', 2, { ...data, of: ['D', 'E'] });
+    expect(validateVectorItem(alone).ok).toBe(false);
+    const low = assemble('v_express', 1, { ...data, of: ['C', 'D'] });
+    expect(validateVectorItem(low).ok).toBe(false);
+  });
+
+  it('L1 box: edges AB, AD, AE as u, v, w give AG = u + v + w and BH = −u + v + w', () => {
+    const edges = {
+      form: 'express_box' as const,
+      u: pair('A', 'B'),
+      v: pair('A', 'D'),
+      w: pair('A', 'E'),
+    };
+    const across = item('v_express', 1, { ...edges, of: ['A', 'G'] });
+    expect(across.correct).toEqual(column(1, 1, 1));
+    expect(across.grid).toEqual({ rows: 3, cols: 1 });
+    expect(across.prompt).toEqual({
+      key: 'express_box',
+      params: { u: 'AB', v: 'AD', w: 'AE', of: 'AG' },
+    });
+    const face = item('v_express', 1, { ...edges, of: ['B', 'H'] });
+    expect(face.correct).toEqual(column(-1, 1, 1));
+    expect(caught(face, 'V30_EXPRESS_REVERSED')).toEqual(column(1, -1, -1));
+    expectWorked(face, 3);
+    const [walk, named] = workedSteps(face);
+    expect(walk.latex).toBe(
+      '\\overrightarrow{BH} = \\overrightarrow{BA} + \\overrightarrow{AD} + \\overrightarrow{DH}',
+    );
+    expect(named.latex).toBe(
+      '\\overrightarrow{BA} = -u,\\quad \\overrightarrow{AD} = v,\\quad \\overrightarrow{DH} = w',
+    );
+  });
+
+  it('L1 box: with u = AE, v = AB, w = AD, EC = −u + v + w; an edge alone is refused', () => {
+    const edges = {
+      form: 'express_box' as const,
+      u: pair('A', 'E'),
+      v: pair('A', 'B'),
+      w: pair('A', 'D'),
+    };
+    expect(item('v_express', 1, { ...edges, of: ['E', 'C'] }).correct).toEqual(column(-1, 1, 1));
+    const edge = assemble('v_express', 1, { ...edges, of: ['B', 'C'] });
+    expect(validateVectorItem(edge).ok).toBe(false);
+  });
+
+  it('puts one item in about three on the hexagon at L2 and on the box at L1', () => {
+    const box = tally('v_express', 1, (built) => built.data.form);
+    const hexagon = tally('v_express', 2, (built) => built.data.form);
+    for (const [counts, form] of [
+      [box, 'express_box'],
+      [hexagon, 'express_hexagon'],
+    ] as const) {
+      expect(counts.get(form)).toBeGreaterThan(90);
+      expect(counts.get(form)).toBeLessThan(180);
+    }
+    expect([...tally('v_express', 3, (built) => built.data.form).keys()]).toEqual(['express']);
   });
 });
 
@@ -554,7 +670,13 @@ describe('v_dot_props: lengths and dot products without the vectors (§10.9)', (
   });
 
   it('L1 writes 2 · u·v as a product, so u·v = 9 never reads as 29', () => {
-    const minus = item('v_dot_props', 1, { form: 'norm_sum', normU: 3, normV: 5, dot: 9, sign: -1 });
+    const minus = item('v_dot_props', 1, {
+      form: 'norm_sum',
+      normU: 3,
+      normV: 5,
+      dot: 9,
+      sign: -1,
+    });
     expect(workedSteps(minus)[0].latex).toContain('3^2 - 2 \\cdot 9 + 5^2 = 16');
     const negative = item('v_dot_props', 1, { form: 'norm_sum', ...norms, dot: -2, sign: 1 });
     expect(workedSteps(negative)[0].latex).toContain('3^2 + 2 \\cdot (-2) + 4^2 = 21');

@@ -29,6 +29,7 @@ import { along } from './school/endpoint';
 import { expressed, withRatioSwapped, withoutHalves } from './school/express';
 import { footAlong, projectionByNorm, projectionOf } from './school/projection';
 import { opposite, partlyNegated, sizedLike, sizedNotUnit } from './school/scaled';
+import { boxAnswer, hexagonAnswer } from './school/shapes';
 import { dropped, gap, isPlane, projected } from './school/space';
 import type { SkillId } from './skills';
 import {
@@ -643,7 +644,13 @@ export const CATALOG: MisconceptionEntry[] = [
     id: 'V30_EXPRESS_REVERSED',
     scene: WORKED,
     probes: [{ skill: 'v_express', levels: [1, 2, 3] }],
-    variants: [on('express', { candidate: (data) => asVector(toSurds(negate(expressed(data)))) })],
+    variants: [
+      on('express', { candidate: (data) => asVector(toSurds(negate(expressed(data)))) }),
+      on('express_hexagon', {
+        candidate: (data) => asVector(toSurds(negate(hexagonAnswer(data)))),
+      }),
+      on('express_box', { candidate: (data) => asVector(toSurds(negate(boxAnswer(data)))) }),
+    ],
   }),
   entry({
     id: 'V31_EXPRESS_NO_HALF',

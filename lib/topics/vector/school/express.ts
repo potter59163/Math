@@ -109,7 +109,7 @@ function rule(data: Express, label: PointLabel): string | null {
 const NAMES = ['u', 'v'];
 
 /** A combination that is taken away: in brackets unless it is one term with no sign. */
-function bracketed(pair: Pair): string {
+export function bracketed(pair: Pair): string {
   const text = linearLatex(pair, NAMES);
   const terms = pair.filter((part) => !part.isZero());
   return terms.length > 1 || terms.some((part) => part.sign() < 0)
