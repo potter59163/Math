@@ -1,8 +1,9 @@
 import { thVector } from '@/lib/content/th.vector';
 import { Rational } from '@/lib/core/rational';
 import { Surd } from '@/lib/core/surd';
-import { arrow, degrees, num, squares, surd, surdTuple, tuple } from '../latex';
+import { arrow, degrees, num, surd, surdTuple } from '../latex';
 import { angleOfCos, cosOf, norm, normSq, sub, unit } from '../ops';
+import { normChain, subChain } from '../hard/kit';
 import type { Angle, DataOf, Vec } from '../types';
 import { allCells, asScalar, asSurdVector, type FormSpec } from './form';
 
@@ -46,8 +47,12 @@ export const dircosPoints: FormSpec<'dircos_points'> = {
     const AB = sub(B, A);
     const name = arrow('A', 'B');
     return [
-      { labelKey: 'along_vector', latex: `${name} = B - A = ${tuple(AB)}`, cells: allCells(3) },
-      { labelKey: 'dircos_norm', latex: `|${name}| = \\sqrt{${squares(AB)}} = ${surd(norm(AB))}` },
+      {
+        labelKey: 'along_vector',
+        latex: `${name} = B - A = ${subChain(B, A)}`,
+        cells: allCells(3),
+      },
+      { labelKey: 'dircos_norm', latex: normChain(name, AB) },
       {
         labelKey: 'dircos_result',
         latex: `(\\cos\\alpha, \\cos\\beta, \\cos\\gamma) = ${surdTuple(unit(AB))}`,

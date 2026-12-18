@@ -161,10 +161,14 @@ export function crossLines(u: Vec, v: Vec): { grid: string; parts: string[] } {
   return { grid, parts };
 }
 
-/** The whole of u × v as a list of steps' formulas: the grid, then i, j and k. */
-export function crossLatex(u: Vec, v: Vec, name: string): string {
+/**
+ * The whole of u × v worked by hand, one line each so it fits a phone: the grid, then i, j and k,
+ * then the result as the item writes it.
+ */
+export function crossLatex(u: Vec, v: Vec, name: string, result: string): string {
   const { grid, parts } = crossLines(u, v);
-  return `${name} = ${grid},\\; ${parts.join(',\\; ')}`;
+  const lines = [`${name} = ${grid}`, ...parts, `\\Rightarrow\\; ${name} = ${result}`];
+  return `\\begin{gathered} ${lines.join(' \\\\ ')} \\end{gathered}`;
 }
 
 /** top/bottom, with the root taken out of the bottom when there is one. */

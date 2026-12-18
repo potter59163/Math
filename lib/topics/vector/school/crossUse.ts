@@ -1,7 +1,8 @@
 import { Rational } from '@/lib/core/rational';
 import { Surd } from '@/lib/core/surd';
-import { squares, surd, surdTuple, tuple } from '../latex';
+import { surd, surdTuple, tuple } from '../latex';
 import { cosAngle, cross, crossTerms, isParallel, norm, normSq, unit } from '../ops';
+import { crossLatex, normChain } from '../hard/kit';
 import type { DataOf, Vec } from '../types';
 import type { Step } from '../worked';
 import {
@@ -179,8 +180,12 @@ export const perpBothSpec: FormSpec<'perp_both'> = {
     const k = perpSign(data) * data.length;
     const direction = '\\frac{u \\times v}{|u \\times v|}';
     const lead: Step[] = [
-      { labelKey: 'perp_cross', latex: `u \\times v = ${tuple(n)}`, cells: allCells(3) },
-      { labelKey: 'perp_norm', latex: `|u \\times v| = \\sqrt{${squares(n)}} = ${surd(norm(n))}` },
+      {
+        labelKey: 'perp_cross',
+        latex: crossLatex(data.u, data.v, 'u \\times v', tuple(n)),
+        cells: allCells(3),
+      },
+      { labelKey: 'perp_norm', latex: normChain('u \\times v', n) },
     ];
     const answer = surdTuple(perpBoth(data));
     // Already one unit long and pointing the right way: dividing by the length is the last step.

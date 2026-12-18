@@ -137,6 +137,8 @@ export interface TopicExam {
   /** Throws on a set this pack does not have. */
   items(set: string): Item[];
   mark(set: string, answers: ReadonlyMap<number, Answer | null>): MarkedResponse[];
+  /** The narrated clip of an item's worked solution, if the pack has one written for that item. */
+  workedClip?(set: string, itemNo: number, item: Item, studentAnswer?: Answer): SceneSpec;
 }
 
 export interface TopicPack {

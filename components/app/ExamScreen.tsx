@@ -11,10 +11,11 @@ import { VectorInput } from '@/components/input/VectorInput';
 import { ItemPrompt } from '@/components/learn/ItemPrompt';
 import { LazyFormula } from '@/components/learn/LazyFormula';
 import { LoadingScreen } from '@/components/learn/LoadingScreen';
+import { LazyScene } from '@/components/scenes/LazyScene';
 import { componentsOf, type AnswerAffix } from '@/components/topics';
 import { Button, LinkButton } from '@/components/ui/Button';
 import { ExitLink } from '@/components/ui/ExitLink';
-import { ArrowLeftIcon, CheckIcon, CrossIcon } from '@/components/ui/Icons';
+import { ArrowLeftIcon, CheckIcon, CrossIcon, PlayIcon } from '@/components/ui/Icons';
 import { th } from '@/lib/content/th';
 import { fillTokens } from '@/lib/core/tokens';
 import type { Item } from '@/lib/core/types';
@@ -41,7 +42,7 @@ import {
 } from '@/lib/practice/exam';
 import { actionFromKey } from '@/lib/practice/keyboard';
 import { packOf, skillOf } from '@/lib/topics';
-import type { MarkedResponse, TopicExam, TopicId } from '@/lib/topics/types';
+import type { MarkedResponse, SceneSpec, TopicExam, TopicId } from '@/lib/topics/types';
 import { Mascot } from './Mascot';
 import { useRequiredProfile } from './useLearner';
 
@@ -638,7 +639,16 @@ function Question({ item }: { item: Item }) {
   );
 }
 
-function ResultItem({ topic, response }: { topic: TopicId; response: MarkedResponse }) {
+function ResultItem({
+  topic,
+  response,
+  onClip,
+}: {
+  topic: TopicId;
+  response: MarkedResponse;
+  /** Plays the narrated clip of this item's worked solution, when the pack has one. */
+  onClip?: () => void;
+}) {
   const pack = packOf(topic);
   const { item, answer, classification, correct, itemNo } = response;
   const tokens = pack.tokens(item, answer ?? undefined, { revealAllowed: true });
@@ -691,6 +701,14 @@ function ResultItem({ topic, response }: { topic: TopicId; response: MarkedRespo
         <summary className="flex min-h-11 cursor-pointer touch-manipulation items-center px-3 text-sm font-medium text-brand">
           {th.exam.showWorked}
         </summary>
+        {onClip && (
+          <div className="border-t border-line px-3 pt-3">
+            <Button variant="secondary" size="compact" className="w-full text-sm" onClick={onClip}>
+              <PlayIcon className="size-4" />
+              {th.exam.playWorked}
+            </Button>
+          </div>
+        )}
         <ol className="flex flex-col gap-1 border-t border-line px-3 py-2">
           {pack.workedSteps(item).map((line, index) => (
             <li key={index} className="flex flex-col">
@@ -720,6 +738,8 @@ function ExamResult({
   onRetake(): void;
 }) {
   const marked = exam.mark(set, answersOf(items, progress.drafts));
+  // One clip plays at a time, over the page; the exam keeps no record of it (it stays on this device).
+  const [clip, setClip] = useState<{ spec: SceneSpec; title: string } | null>(null);
   const score = marked.filter(({ correct }) => correct).length;
   const review = [
     ...new Set(marked.filter(({ correct }) => !correct).map(({ item }) => item.ref.skill)),
@@ -772,9 +792,37 @@ function ExamResult({
 
       <ol className="mt-4 flex flex-col">
         {marked.map((response) => (
-          <ResultItem key={response.itemNo} topic={topic} response={response} />
+          <ResultItem
+            key={response.itemNo}
+            topic={topic}
+            response={response}
+            onClip={
+              exam.workedClip
+                ? () =>
+                    setClip({
+                      spec: exam.workedClip!(
+                        set,
+                        response.itemNo,
+                        response.item,
+                        response.correct ? undefined : (response.answer ?? undefined),
+                      ),
+                      title: fillTokens(th.exam.clipTitle, { n: String(response.itemNo) }),
+                    })
+                : undefined
+            }
+          />
         ))}
       </ol>
+
+      {clip && (
+        <LazyScene
+          modal
+          spec={clip.spec}
+          title={clip.title}
+          onView={() => {}}
+          onDone={() => setClip(null)}
+        />
+      )}
 
       <footer className="sticky bottom-0 -mx-5 mt-auto flex flex-col gap-2 border-t border-line bg-canvas/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
         {next && (

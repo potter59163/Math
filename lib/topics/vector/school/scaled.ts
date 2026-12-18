@@ -2,6 +2,7 @@ import { Rational } from '@/lib/core/rational';
 import { Surd } from '@/lib/core/surd';
 import { squares, surd, surdTuple, tuple } from '../latex';
 import { combine, isParallel, isZeroVec, neg, norm, normSq, scale, unit } from '../ops';
+import { normChain } from '../hard/kit';
 import type { DataOf, LinearTerm, Vec } from '../types';
 import type { Step } from '../worked';
 import {
@@ -188,7 +189,7 @@ export const sizedLikeSpec: FormSpec<'sized_like'> = {
     const [a, b] = [sizeVec(data), likeVec(data)];
     const [sizeName, likeName] = [data.size, data.like].map((k) => linearLatex(ints(k), NAMES));
     const measured = (name: string, w: Vec): string =>
-      `${name} = ${tuple(w)},\\; |${name}| = ${surd(norm(w))}`;
+      `${name} = ${tuple(w)},\\; ${normChain(name, w)}`;
     const ratio = `\\frac{${surd(norm(a))}}{${surd(norm(b))}}${tuple(b)}`;
     const lead: Step[] = [
       { labelKey: 'sized_size', latex: measured(sizeName, a), cells: allCells(a.length) },

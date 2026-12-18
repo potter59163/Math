@@ -1,3 +1,4 @@
+import katex from 'katex';
 import { describe, expect, it } from 'vitest';
 import type { Answer } from '@/lib/core/types';
 import {
@@ -16,6 +17,7 @@ import { promptParts } from './display';
 import type { VectorItem } from './types';
 import { validateVectorItem } from './rules';
 import { skillById } from './skills';
+import { workedSteps } from './worked';
 
 describe('the mock midterm', () => {
   const sets = EXAM_SETS.map((set) => examItems(set));
@@ -167,5 +169,18 @@ describe('marking the mock midterm', () => {
       answersOf('3', (correct, itemNo) => (itemNo === 5 ? correct : null)),
     );
     expect(marked.filter(({ correct }) => correct).map(({ itemNo }) => itemNo)).toEqual([5]);
+  });
+
+  it('writes every worked step of every set as LaTeX that KaTeX draws without an error', () => {
+    for (const set of EXAM_SETS) {
+      for (const item of examItems(set)) {
+        const steps = workedSteps(item);
+        expect(steps.length, item.ref.skill).toBeGreaterThan(1);
+        for (const { latex } of steps) {
+          if (latex === '') continue;
+          expect(() => katex.renderToString(latex, { throwOnError: true }), latex).not.toThrow();
+        }
+      }
+    }
   });
 });

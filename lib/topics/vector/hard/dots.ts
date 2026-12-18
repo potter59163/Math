@@ -371,7 +371,7 @@ export const threeVectorsZero = hard({
       },
       {
         labelKey: 'h_substitute',
-        latex: `${a * a} + ${b * b} + ${c * c} + 2(${cyclic}) = 0 \\;\\Rightarrow\\; ${cyclic} = -\\frac{${sum}}{2} = ${num(R(-sum, 2))}`,
+        latex: `${a * a} + ${b * b} + ${c * c} + 2(${cyclic}) = 0 \\;\\Rightarrow\\; ${cyclic} = ${chain(`-\\frac{${sum}}{2}`, num(R(-sum, 2)))}`,
         value: correct,
       },
     ];

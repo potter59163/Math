@@ -52,7 +52,7 @@ function crossStep(x: Vec, y: Vec, [xn, yn]: [string, string], [xt, yt]: [string
   return {
     labelKey: 'h_cross',
     params: { a: xt, b: yt },
-    latex: `${crossLatex(x, y, name)} \\;\\Rightarrow\\; ${name} = ${tupleOf(cross(x, y))}`,
+    latex: crossLatex(x, y, name, tupleOf(cross(x, y))),
   };
 }
 

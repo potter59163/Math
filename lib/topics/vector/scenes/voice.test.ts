@@ -18,6 +18,7 @@ import { generate } from '../generators';
 import { SKILLS, levelsOf } from '../skills';
 import { VECTOR_UNITS, conceptScene, introScene, revealScene } from '.';
 import { VECTOR_SCENE_COMBOS, vectorCaughtExample } from './catalog';
+import { isExamTake } from './examClip';
 import vectorRecorded from './voice.json';
 import { VECTOR_TAKES, VECTOR_VOICE, estimatedMs } from './voice';
 
@@ -25,6 +26,9 @@ const SEEDS = [1, 20261124, 7919, 31337, 4242, 99];
 
 /** The take that holds the steps of the skills of VECTORS §10. */
 const SCHOOL_TAKE: VoiceTake = 'v_more';
+
+/** The takes of the lesson clips. The mock-midterm takes have their own limits (examClip.test.ts). */
+const CLIP_TAKES = VECTOR_TAKES.filter((take) => !isExamTake(take));
 
 const scenes = [
   ...SEEDS.flatMap((seed) =>
@@ -76,7 +80,7 @@ describe('the voice of the vector clips', () => {
   });
 
   it('says each line within one beat, at the slow end of how the matrix takes were read', () => {
-    for (const take of VECTOR_TAKES) {
+    for (const take of CLIP_TAKES) {
       for (const { id } of linesOfTake(take)) {
         expect(estimatedMs(id) + VOICE_TAIL_MS, id).toBeLessThanOrEqual(CONFIG.scenes.maxBeatMs);
       }
@@ -94,14 +98,14 @@ describe('the voice of the vector clips', () => {
 
   it('uses every line it pays to record', () => {
     const used = new Set(scenes.flatMap(idsOf));
-    const unused = VECTOR_TAKES.flatMap((take) => linesOfTake(take).map(({ id }) => id)).filter(
+    const unused = CLIP_TAKES.flatMap((take) => linesOfTake(take).map(({ id }) => id)).filter(
       (id) => !used.has(id),
     );
     expect(unused).toEqual([]);
   });
 
   it('comes to about the credits VECTORS §5 planned for', () => {
-    const takes = VECTOR_TAKES.filter((take) => take !== SCHOOL_TAKE);
+    const takes = CLIP_TAKES.filter((take) => take !== SCHOOL_TAKE);
     const { total, lines } = estimate({ ...VECTOR_VOICE, takes });
     expect(lines).toBeLessThanOrEqual(180);
     expect(total).toBeLessThanOrEqual(8000);

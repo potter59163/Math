@@ -27,6 +27,7 @@ import { rebuildVector } from './hard/generate';
 import { attemptContext, EXAMPLES, FOCUS_RULE, sceneWord, skillWord, TOPIC_WORD } from './llm';
 import { CATALOG, catalogEntry, probeLevel, probeLevels, variantsOf } from './misconceptions';
 import { vectorScenes } from './scenes';
+import { examWorkedScene } from './scenes/examClip';
 import { levelsOf, SKILLS, skillById, UNITS, type SkillId } from './skills';
 import { resolveVectorTokens } from './tokens';
 import type { MisconceptionId, VectorItem, VectorItemRef } from './types';
@@ -140,5 +141,7 @@ export const vectorPack: TopicPack = {
     minutes: EXAM_MINUTES,
     items: (set) => examItems(asExamSet(set)),
     mark: (set, answers) => markExam(asExamSet(set), answers),
+    workedClip: (set, itemNo, item, studentAnswer) =>
+      examWorkedScene(asExamSet(set), itemNo, asVector(item), studentAnswer),
   },
 };

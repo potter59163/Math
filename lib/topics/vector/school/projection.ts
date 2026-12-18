@@ -1,6 +1,7 @@
 import { Surd } from '@/lib/core/surd';
-import { arrow, num, products, squares, tuple } from '../latex';
+import { arrow, num, tuple } from '../latex';
 import { add, dot, dotTerms, isParallel, isZeroVec, norm, normSq, scale, sub } from '../ops';
+import { addChain, dotChain, squaresChain, subChain } from '../hard/kit';
 import type { DataOf, Vec } from '../types';
 import { allCells, asVector, type FormSpec } from './form';
 
@@ -10,7 +11,6 @@ import { allCells, asVector, type FormSpec } from './form';
 const whole = (v: Vec): boolean => v.every((part) => part.isInteger());
 const nonZero = (v: Vec): number => v.filter((part) => !part.isZero()).length;
 const surds = (values: readonly Vec[number][]): Surd[] => values.map((v) => Surd.rational(v));
-const pairs = (u: Vec, v: Vec) => u.map((part, i) => [part, v[i]] as const);
 
 /** d / n as it first comes out, before it is reduced: −19/11, 27/18. */
 const ratio = (d: Vec[number], n: Vec[number]): string =>
@@ -59,10 +59,10 @@ export const projection: FormSpec<'projection'> = {
     return [
       {
         labelKey: 'proj_dot',
-        latex: `u \\cdot v = ${products(pairs(u, v))} = ${num(d)}`,
+        latex: `u \\cdot v = ${dotChain(u, v)}`,
         cells: allCells(u.length),
       },
-      { labelKey: 'proj_normsq', latex: `|v|^2 = ${squares(v)} = ${num(n)}` },
+      { labelKey: 'proj_normsq', latex: `|v|^2 = ${squaresChain(v)}` },
       {
         labelKey: 'proj_result',
         latex: `\\frac{u \\cdot v}{|v|^2}v = ${ratio(d, n)}${tuple(v)} = ${tuple(projectionOf(u, v))}`,
@@ -128,12 +128,12 @@ export const foot: FormSpec<'foot'> = {
     return [
       {
         labelKey: 'foot_vectors',
-        latex: `${toA} = ${tuple(BA)},\\; ${toC} = ${tuple(BC)}`,
+        latex: `${toA} = ${subChain(data.A, data.B)},\\; ${toC} = ${subChain(data.C, data.B)}`,
         cells: allCells(BA.length),
       },
       {
         labelKey: 'proj_dot',
-        latex: `${toA} \\cdot ${toC} = ${num(d)},\\; |${toC}|^2 = ${num(n)}`,
+        latex: `${toA} \\cdot ${toC} = ${dotChain(BA, BC)},\\; |${toC}|^2 = ${squaresChain(BC)}`,
       },
       {
         labelKey: 'foot_along',
@@ -141,7 +141,7 @@ export const foot: FormSpec<'foot'> = {
       },
       {
         labelKey: 'foot_point',
-        latex: `H = B + ${toH} = ${tuple(footOf(data))}`,
+        latex: `H = B + ${toH} = ${addChain(data.B, footAlong(data))}`,
         value: correct,
       },
     ];
