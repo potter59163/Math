@@ -48,7 +48,7 @@ import {
   skillOf,
   unitOf,
 } from '@/lib/topics';
-import type { MisconceptionId, SkillId, TopicId } from '@/lib/topics/types';
+import type { MisconceptionId, SkillId, TopicExam, TopicId } from '@/lib/topics/types';
 import { Filled, KeepWords } from '@/components/ui/KeepWords';
 import { Mascot } from './Mascot';
 import { recommendationCopy } from './recommendationText';
@@ -225,6 +225,26 @@ function ForYou({
 
 /** How many of the latest steps the lessons page shows, above the map (SPEC §4 allows up to five). */
 const PATH_SHOWN = Math.min(3, CONFIG.pathStepsOnMap);
+
+/** The mock midterm of a topic that has one (docs/VECTORS.md §11). */
+function ExamLink({ exam }: { exam: TopicExam }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="font-sans text-sm font-semibold text-muted">{th.exam.title}</h2>
+      <p className="text-sm">
+        <KeepWords
+          text={fillTokens(th.exam.teaser, {
+            sets: String(exam.sets.length),
+            n: String(exam.itemsPerSet),
+          })}
+        />
+      </p>
+      <LinkButton href="/exam" variant="secondary" className="w-full">
+        {th.exam.open}
+      </LinkButton>
+    </section>
+  );
+}
 
 /** The latest steps คิว chose in the topic on screen, newest first, each with its reason (SPEC §4). */
 function MyPath({ steps, topic }: { steps: readonly PathStep[]; topic: TopicId }) {
@@ -616,6 +636,7 @@ export function LessonsScreen() {
             showReport={showReport}
             offerTest={offerTest}
           />
+          {shown.exam && <ExamLink exam={shown.exam} />}
           <MyPath steps={profile.path} topic={shown.id} />
           {mode === 'guest' && (
             <Link

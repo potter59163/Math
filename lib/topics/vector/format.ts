@@ -1,6 +1,7 @@
 import { Rational } from '@/lib/core/rational';
 import type { Surd } from '@/lib/core/surd';
 import { surdText } from '@/lib/core/surd';
+import { school } from './school';
 import type { DataOf, FigureKey, LinearTerm, ScaleKey, Slot, Term, Vec, VectorData } from './types';
 
 /** Number for Thai copy, with a typographic minus. */
@@ -150,5 +151,7 @@ export function givenVectors(data: VectorData): Given[] {
     case 'figure_expr':
     case 'dot_polar':
       return [];
+    default:
+      return school(data).givens();
   }
 }

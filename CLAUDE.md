@@ -15,7 +15,7 @@ Successor of QEDify (physics). Built for the Chula Innovative Award 2027 (submis
 - `docs/RESEARCH.md`: pre/post test, trial protocol, analysis.
 - `docs/DECISIONS.md`: append non-obvious decisions (date, decision, why).
 - `docs/SETUP.md`: the accounts and keys Potter sets up (MongoDB Atlas, Google, Vercel, Claude).
-- `docs/VECTORS.md`: the vector topic: skills, √ arithmetic, misconceptions V01–V26, clips, how it plugs in.
+- `docs/VECTORS.md`: the vector topic: skills, √ arithmetic, misconceptions V01–V26, clips, how it plugs in. §10: the 11 skills and V27–V55 added from the school's sheets (`lib/topics/vector/school/`).
 
 ## Non-negotiables
 1. IMPORTANT: The LLM never does math. Every number, answer key, classification, worked step and scene value comes from the engine (`lib/core`, `lib/topics/<topic>`) using exact `Rational` arithmetic, and `Surd` (c√r) where vectors need roots.

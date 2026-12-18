@@ -124,6 +124,21 @@ export interface TopicAssessment {
   pretestResults(marked: readonly MarkedResponse[]): Partial<Record<SkillId, PretestResult>>;
 }
 
+/**
+ * A mock exam to practise on (docs/VECTORS.md §11): fixed sets of items with written answers, marked on
+ * the student's device. It is not research, so it shows the answers once a set is sent.
+ */
+export interface TopicExam {
+  sets: readonly string[];
+  /** How many items each set has, known without building any. */
+  itemsPerSet: number;
+  /** What the intro suggests. Nothing stops a student at the end of it. */
+  minutes: number;
+  /** Throws on a set this pack does not have. */
+  items(set: string): Item[];
+  mark(set: string, answers: ReadonlyMap<number, Answer | null>): MarkedResponse[];
+}
+
 export interface TopicPack {
   id: TopicId;
   /** The lessons header and the topic tab. */
@@ -214,4 +229,5 @@ export interface TopicPack {
   };
 
   assessment?: TopicAssessment;
+  exam?: TopicExam;
 }

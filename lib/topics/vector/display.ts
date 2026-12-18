@@ -6,7 +6,8 @@ import type { Answer } from '@/lib/core/types';
 import type { WorkedLine } from '@/lib/topics/types';
 import type { Given } from './format';
 import { figureExpr, num, term } from './latex';
-import type { PointLabel, Slot, VectorItem } from './types';
+import { isSchool, school } from './school';
+import type { PointLabel, Slot, VectorData, VectorItem } from './types';
 import type { Step } from './worked';
 
 // How a vector item is shown on screen, worked out here so the components only place it. Every number
@@ -34,6 +35,11 @@ function ijkLatex(parts: readonly Slot[]): string {
 }
 
 /** A point as A(1, −2, 3), a vector as a column in square brackets or as ai + bj + ck. */
+/** An item with a picture: a geometry figure, or the fixed hexagon or box of v_express. */
+export function hasDrawing(data: VectorData): boolean {
+  return 'figure' in data || data.form === 'express_hexagon' || data.form === 'express_box';
+}
+
 export function givenLatex({ label, kind, value, notation }: Given): string {
   if (kind === 'point') return `${label}\\left(${value.map(slot).join(', ')}\\right)`;
   if (notation === 'ijk') return `${label} = ${ijkLatex(value)}`;
@@ -61,7 +67,7 @@ export type PromptPart = { text: string } | { latex: string };
 
 /** The question in pieces: plain words, and the named vectors of a figure with arrows over them. */
 export function promptParts({ prompt, data }: VectorItem): PromptPart[] {
-  const latexOf: Record<string, string> = {};
+  const latexOf: Record<string, string> = isSchool(data) ? school(data).promptLatex() : {};
   if (data.form === 'figure_equal') latexOf.v = term(data.of);
   if (data.form === 'figure_expr') latexOf.expr = figureExpr(data.expr);
 
@@ -94,9 +100,10 @@ export interface AnswerAffix {
   after?: string;
 }
 
-/** θ = □ องศา on an angle item, k = □ where the item asks for an unknown. Null for the rest. */
+/** θ = □ องศา on an angle item, k = □ for an unknown, □ กม. on a journey. Null for the rest. */
 export function answerAffix({ data }: Pick<VectorItem, 'data'>): AnswerAffix | null {
   const { answer } = thVector;
+  if (isSchool(data)) return school(data).affix();
   switch (data.form) {
     case 'angle':
       return { before: answer.angle, after: answer.degrees };

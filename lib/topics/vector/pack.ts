@@ -12,6 +12,15 @@ import {
   type MarkedResponse as VectorMarked,
 } from './assessment';
 import { workedLine } from './display';
+import {
+  EXAM_BLUEPRINT,
+  EXAM_MINUTES,
+  EXAM_SETS,
+  examItems,
+  isExamSet,
+  markExam,
+  type ExamSet,
+} from './exam';
 import { generate, regenerate, VECTOR_GENERATOR_VERSION } from './generators';
 import { attemptContext, EXAMPLES, FOCUS_RULE, sceneWord, skillWord, TOPIC_WORD } from './llm';
 import { CATALOG, catalogEntry, probeLevel, probeLevels, variantsOf } from './misconceptions';
@@ -33,6 +42,11 @@ function asVector(item: Item): VectorItem {
 const lineOf = (step: Step): WorkedLine => workedLine(step);
 
 const isVectorUnit = (unit: number): boolean => (UNITS as readonly number[]).includes(unit);
+
+function asExamSet(set: string): ExamSet {
+  if (!isExamSet(set)) throw new Error(`vector pack: no exam set ${set}`);
+  return set;
+}
 
 export const vectorPack: TopicPack = {
   id: 'vector',
@@ -113,5 +127,13 @@ export const vectorPack: TopicPack = {
     mark: (form, answers) => markAssessment(form as AssessmentFormId, answers),
     score: (marked) => scoreOf(marked as readonly VectorMarked[]),
     pretestResults: (marked) => pretestResults(marked as readonly VectorMarked[]),
+  },
+
+  exam: {
+    sets: EXAM_SETS,
+    itemsPerSet: EXAM_BLUEPRINT.length,
+    minutes: EXAM_MINUTES,
+    items: (set) => examItems(asExamSet(set)),
+    mark: (set, answers) => markExam(asExamSet(set), answers),
   },
 };

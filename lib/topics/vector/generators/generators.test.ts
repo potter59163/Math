@@ -9,7 +9,7 @@ import type { Answer, Level } from '@/lib/core/types';
 import { figureKey } from '../format';
 import { CATALOG, probeLevels, variantsOf } from '../misconceptions';
 import { dot, triple } from '../ops';
-import { givenNumbers, validateVectorItem, VECTOR_LIMITS } from '../rules';
+import { answersInDegrees, givenNumbers, validateVectorItem, VECTOR_LIMITS } from '../rules';
 import { SKILLS, levelsOf, type SkillId } from '../skills';
 import { askedValue, exprValue, QUANTITY_KIND, termValue } from '../solve';
 import type { GenerateRequest, VectorItem } from '../types';
@@ -40,7 +40,8 @@ function expectWithinLimits(item: VectorItem) {
     expect(Math.abs(given.n)).toBeLessThanOrEqual(VECTOR_LIMITS.component);
     expect(given.isInteger()).toBe(true);
   }
-  if (item.data.form === 'angle') return;
+  // Degrees are read off, not worked out, so the size of a number does not bound them.
+  if (answersInDegrees(item.data)) return;
   for (const value of answerSurds(item.correct)) {
     expect(value.square().compare(Rational.of(150 * 150))).toBeLessThanOrEqual(0);
     expect(value.radicand).toBeLessThanOrEqual(200);
@@ -149,7 +150,21 @@ describe('slip and shape_error on vector items', () => {
 
   it('covers every skill whose answer is a vector', () => {
     expect([...new Set(VECTOR_SKILL_LEVELS.map(([skill]) => skill))].sort()).toEqual(
-      ['v_cross', 'v_linear', 'v_points', 'v_unit'].sort(),
+      [
+        'v_cross',
+        'v_linear',
+        'v_points',
+        'v_unit',
+        'v_express',
+        'v_vector_eq',
+        'v_space',
+        'v_endpoint',
+        'v_solve',
+        'v_scaled',
+        'v_projection',
+        'v_dircos',
+        'v_cross_use',
+      ].sort(),
     );
   });
 

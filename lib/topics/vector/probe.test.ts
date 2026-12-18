@@ -39,6 +39,40 @@ const TABLE_4_1: { id: MisconceptionId; skill: SkillId; levels: Level[] }[] = [
   { id: 'V26_VOLUME_MAG_PRODUCT', skill: 'v_volume', levels: [1, 2] },
 ];
 
+// The same for docs/VECTORS.md §10.3, the skills added to match a school's sheets.
+const TABLE_10: typeof TABLE_4_1 = [
+  { id: 'V27_RESULTANT_ADD', skill: 'v_bearing', levels: [1, 2, 3] },
+  { id: 'V28_BEARING_TURN_AS_INSIDE', skill: 'v_bearing', levels: [2, 3] },
+  { id: 'V29_BEARING_OFFSET_ONLY', skill: 'v_bearing', levels: [3] },
+  { id: 'V30_EXPRESS_REVERSED', skill: 'v_express', levels: [1, 2, 3] },
+  { id: 'V31_EXPRESS_NO_HALF', skill: 'v_express', levels: [2] },
+  { id: 'V32_EXPRESS_RATIO_SWAPPED', skill: 'v_express', levels: [3] },
+  { id: 'V33_EQ_MOVE_SIGN', skill: 'v_vector_eq', levels: [1, 2] },
+  { id: 'V34_EQ_RATIO_FLIP', skill: 'v_vector_eq', levels: [1, 3] },
+  { id: 'V35_SPACE_COMPLEMENT', skill: 'v_space', levels: [1, 2] },
+  { id: 'V36_SPACE_SIGNED_DISTANCE', skill: 'v_space', levels: [2] },
+  { id: 'V37_ENDPOINT_WRONG_WAY', skill: 'v_endpoint', levels: [1, 2] },
+  { id: 'V38_SECTION_SWAPPED', skill: 'v_endpoint', levels: [3] },
+  { id: 'V39_SOLVE_TRANSPOSED', skill: 'v_solve', levels: [1, 2, 3] },
+  { id: 'V40_NEGATIVE_PARTIAL', skill: 'v_scaled', levels: [1] },
+  { id: 'V41_OPPOSITE_NOT_NEGATED', skill: 'v_scaled', levels: [2, 3] },
+  { id: 'V42_SCALED_NOT_UNIT', skill: 'v_scaled', levels: [2, 3] },
+  { id: 'V42_SCALED_NOT_UNIT', skill: 'v_cross_use', levels: [3] },
+  { id: 'V43_PROJ_DIVIDE_NORM', skill: 'v_projection', levels: [1, 2] },
+  { id: 'V44_PROJ_WRONG_ONTO', skill: 'v_projection', levels: [1, 2] },
+  { id: 'V45_FOOT_VECTOR_ONLY', skill: 'v_projection', levels: [3] },
+  { id: 'V46_NORM_SUM_NO_CROSS', skill: 'v_dot_props', levels: [1] },
+  { id: 'V47_NORM_SUM_SIGN', skill: 'v_dot_props', levels: [1, 2] },
+  { id: 'V48_DOT_NO_HALF', skill: 'v_dot_props', levels: [2] },
+  { id: 'V49_ZERO_SUM_SUPPLEMENT', skill: 'v_dot_props', levels: [3] },
+  { id: 'V50_DIRCOS_REVERSED', skill: 'v_dircos', levels: [1, 2] },
+  { id: 'V51_DIRCOS_NOT_DIVIDED', skill: 'v_dircos', levels: [1, 2] },
+  { id: 'V52_DIRCOS_ANGLE_SUM', skill: 'v_dircos', levels: [3] },
+  { id: 'V53_BASIS_ORDER', skill: 'v_cross_use', levels: [1] },
+  { id: 'V54_SIN_AS_COS', skill: 'v_cross_use', levels: [2] },
+  { id: 'V55_SIN_NO_NORMS', skill: 'v_cross_use', levels: [2] },
+];
+
 const seedArb = fc.integer({ min: 0, max: 0xffffffff });
 
 function expectProbe(item: VectorItem, id: MisconceptionId, variant?: string) {
@@ -81,18 +115,20 @@ describe('probeLevel examples', () => {
 });
 
 describe('probeLevels', () => {
-  it.each(TABLE_4_1)('$id on $skill is $levels', ({ id, skill, levels }) => {
+  it.each([...TABLE_4_1, ...TABLE_10])('$id on $skill is $levels', ({ id, skill, levels }) => {
     expect(probeLevels(skill, id)).toEqual(levels);
   });
 
   it('has no row the table does not list', () => {
     const rows = CATALOG.flatMap((entry) => entry.probes.map((p) => `${entry.id}/${p.skill}`));
-    expect(rows.sort()).toEqual(TABLE_4_1.map((row) => `${row.id}/${row.skill}`).sort());
+    const listed = [...TABLE_4_1, ...TABLE_10].map((row) => `${row.id}/${row.skill}`);
+    expect(rows.sort()).toEqual(listed.sort());
   });
 
   it('covers all 26 misconceptions, in catalog order', () => {
     expect(new Set(TABLE_4_1.map((row) => row.id)).size).toBe(26);
-    expect(CATALOG.map((entry) => entry.id)).toEqual([...new Set(TABLE_4_1.map((row) => row.id))]);
+    const ids = [...TABLE_4_1, ...TABLE_10].map((row) => row.id);
+    expect(CATALOG.map((entry) => entry.id)).toEqual([...new Set(ids)]);
   });
 
   // The note under §4.1 names only V11, but its own table also puts V15 and V16 at L3 alone.

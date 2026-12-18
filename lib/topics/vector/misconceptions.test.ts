@@ -5,7 +5,14 @@ import { Rational } from '@/lib/core/rational';
 import { Surd } from '@/lib/core/surd';
 import type { Answer, DiagnosticAnswer } from '@/lib/core/types';
 import { assemble, generate } from './generators';
-import { CATALOG, catalogEntry, isRightBox, probeLevels, variantsOf } from './misconceptions';
+import {
+  CATALOG,
+  catalogEntry,
+  isRightBox,
+  probeLevels,
+  sceneFor,
+  variantsOf,
+} from './misconceptions';
 import { vec } from './ops';
 import { validateVectorItem } from './rules';
 import type { SkillId } from './skills';
@@ -556,7 +563,7 @@ describe('V25_VOLUME_SIGNED and V26_VOLUME_MAG_PRODUCT', () => {
 
 describe('the catalog', () => {
   it('has the 26 misconceptions of §4 in order, each with a name, hint and scene', () => {
-    expect(CATALOG.map((entry) => entry.id)).toEqual([
+    expect(CATALOG.slice(0, 26).map((entry) => entry.id)).toEqual([
       'V01_QUANTITY_MIX',
       'V02_EQUAL_IGNORES_DIRECTION',
       'V03_GEOM_SUB_DIRECTION',
@@ -588,6 +595,22 @@ describe('the catalog', () => {
       expect(entry.nameTh.length).toBeGreaterThan(0);
       expect(entry.shortTh.length).toBeGreaterThan(0);
       expect(entry.hintKey).toBe(entry.id);
+    }
+  });
+
+  it('then has those of §10, appended so no earlier diagnostic changes its place', () => {
+    const added = CATALOG.slice(26);
+    expect(added.slice(0, 3).map((entry) => entry.id)).toEqual([
+      'V27_RESULTANT_ADD',
+      'V28_BEARING_TURN_AS_INSIDE',
+      'V29_BEARING_OFFSET_ONLY',
+    ]);
+    // Numbered in the order they were added, with no gap: V27, V28, …
+    expect(added.map((entry) => Number(entry.id.slice(1, 3)))).toEqual(
+      added.map((_, index) => 27 + index),
+    );
+    for (const entry of added) {
+      expect(sceneFor(entry.id).template).toBe('worked_solution');
     }
   });
 });

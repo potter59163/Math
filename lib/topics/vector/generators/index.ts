@@ -13,16 +13,27 @@ import type {
 } from '../types';
 import { angle } from './angle';
 import { area } from './area';
+import { bearing } from './bearing';
+import { combo } from './combo';
 import { cross } from './cross';
+import { crossUse } from './crossUse';
+import { dircos } from './dircos';
 import { dot } from './dot';
+import { dotProps } from './dotProps';
+import { endpoint } from './endpoint';
+import { express } from './express';
 import { geom } from './geom';
 import { linear } from './linear';
 import { magnitude } from './magnitude';
 import { parallel } from './parallel';
 import { perp } from './perp';
 import { points } from './points';
+import { projection } from './projection';
 import { quantity } from './quantity';
+import { scaled } from './scaled';
+import { space } from './space';
 import { unit } from './unit';
+import { vectorEq } from './vectorEq';
 import { volume } from './volume';
 
 /**
@@ -34,15 +45,26 @@ export const VECTOR_GENERATOR_VERSION = 1;
 const GENERATORS: Record<SkillId, SkillGenerator> = {
   v_quantity: quantity,
   v_geom: geom,
+  v_bearing: bearing,
+  v_express: express,
+  v_vector_eq: vectorEq,
+  v_space: space,
   v_points: points,
+  v_endpoint: endpoint,
   v_linear: linear,
+  v_solve: combo,
   v_parallel: parallel,
   v_magnitude: magnitude,
   v_unit: unit,
+  v_scaled: scaled,
   v_dot: dot,
+  v_dot_props: dotProps,
   v_angle: angle,
+  v_dircos: dircos,
   v_perp: perp,
+  v_projection: projection,
   v_cross: cross,
+  v_cross_use: crossUse,
   v_area: area,
   v_volume: volume,
 };

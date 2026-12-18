@@ -18,6 +18,7 @@ import {
   allSkills,
   DEFAULT_TOPIC,
   enabledTopics,
+  examTopics,
   packOf,
   packOfMisconception,
   packOfSkill,
@@ -35,7 +36,7 @@ describe('the topic registry', () => {
 
   it('refuses a topic it does not have', () => {
     expect(() => packOf('physics')).toThrow(/unknown topic physics/);
-    expect(() => packOfSkill('v_projection')).toThrow(/unknown skill/);
+    expect(() => packOfSkill('v_plane')).toThrow(/unknown skill/);
     expect(() => packOfMisconception('V01_SCALAR_VECTOR')).toThrow(/unknown misconception/);
     expect(() => packOfUnit(21)).toThrow(/unknown unit/);
   });
@@ -95,6 +96,12 @@ describe('the topics switch', () => {
     expect(enabledTopics(['matrix', 'vector'])).toEqual(['matrix', 'vector']);
     expect(enabledTopics(['vector'])).toEqual(['vector']);
     expect(enabledTopics(['physics'])).toEqual(['matrix']);
+  });
+
+  it('offers the mock exam only on topics that have one and are switched on', () => {
+    expect(examTopics(['matrix', 'vector'])).toEqual(['vector']);
+    expect(examTopics(['matrix'])).toEqual([]);
+    expect(packOf('vector').exam?.itemsPerSet).toBe(20);
   });
 
   it('puts a profile from before topics, or one on a topic not offered, on matrices', () => {

@@ -33,6 +33,7 @@ import {
   triple,
   unit,
 } from './ops';
+import { school } from './school';
 import {
   askedValue,
   crossFactors,
@@ -558,6 +559,8 @@ function buildSteps(data: VectorData, correct: VectorAnswer): Step[] {
         },
       ];
     }
+    default:
+      return school(data).steps(correct);
   }
 }
 

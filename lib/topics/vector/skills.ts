@@ -5,15 +5,26 @@ import type { Level } from '@/lib/core/types';
 export type SkillId =
   | 'v_quantity'
   | 'v_geom'
+  | 'v_bearing'
+  | 'v_express'
+  | 'v_vector_eq'
+  | 'v_space'
   | 'v_points'
+  | 'v_endpoint'
   | 'v_linear'
+  | 'v_solve'
   | 'v_parallel'
   | 'v_magnitude'
   | 'v_unit'
+  | 'v_scaled'
   | 'v_dot'
+  | 'v_dot_props'
   | 'v_angle'
+  | 'v_dircos'
   | 'v_perp'
+  | 'v_projection'
   | 'v_cross'
+  | 'v_cross_use'
   | 'v_area'
   | 'v_volume';
 
@@ -31,19 +42,31 @@ function skill(id: SkillId, unit: Skill['unit'], prereq: SkillId[], maxLevel: Le
   return { id, unit, nameTh: thVector.skills[id], prereq, maxLevel };
 }
 
-/** docs/VECTORS.md §2, in teaching order. */
+/** docs/VECTORS.md §2 and §10, in teaching order. */
 export const SKILLS: Skill[] = [
   skill('v_quantity', 11, []),
   skill('v_geom', 11, ['v_quantity']),
+  skill('v_bearing', 11, ['v_geom']),
+  skill('v_express', 11, ['v_geom']),
+  skill('v_vector_eq', 11, ['v_express']),
+  // The school's sheet on space has no third kind of question.
+  skill('v_space', 12, ['v_quantity'], 2),
   skill('v_points', 12, ['v_quantity']),
+  skill('v_endpoint', 12, ['v_points']),
   skill('v_linear', 12, ['v_points', 'v_geom']),
+  skill('v_solve', 12, ['v_linear']),
   skill('v_parallel', 12, ['v_linear']),
   skill('v_magnitude', 13, ['v_points']),
   skill('v_unit', 13, ['v_magnitude', 'v_linear']),
+  skill('v_scaled', 13, ['v_unit']),
   skill('v_dot', 14, ['v_linear']),
+  skill('v_dot_props', 14, ['v_dot', 'v_magnitude']),
   skill('v_angle', 14, ['v_dot', 'v_magnitude']),
+  skill('v_dircos', 14, ['v_angle', 'v_unit']),
   skill('v_perp', 14, ['v_dot']),
+  skill('v_projection', 14, ['v_dot', 'v_magnitude']),
   skill('v_cross', 15, ['v_dot']),
+  skill('v_cross_use', 15, ['v_cross', 'v_unit']),
   skill('v_area', 15, ['v_cross', 'v_magnitude']),
   // L3 ("find a variable from a given volume") is ☆.
   skill('v_volume', 15, ['v_cross', 'v_dot'], 2),

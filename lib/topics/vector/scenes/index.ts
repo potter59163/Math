@@ -81,9 +81,11 @@ function sceneOf(
     case 'area_triangle':
     case 'volume':
       return areaScene({ data, ...shared });
-    // Forms no template draws: the fourth vertex and the (u + v) ⊥ (u − v) property.
+    // Forms no template draws: the fourth vertex, the (u + v) ⊥ (u − v) property, and every form of
+    // the skills added for a school's sheets (VECTORS §10), whose clips are their worked solutions.
     case 'fourth_vertex':
     case 'perp_property':
+    default:
       return vectorWorkedScene(item, purpose, studentAnswer);
   }
 }
@@ -141,6 +143,9 @@ function conceptLevel(skill: SkillId, level: Level): Level {
     case 'v_perp':
     // L3 writes three terms in i, j, k, which does not fit the clip's length.
     case 'v_linear':
+      return Math.min(level, 2) as Level;
+    // L3 also asks for the bearing of the end, whose six steps do not fit a concept clip.
+    case 'v_bearing':
       return Math.min(level, 2) as Level;
     // L1 has two zeros in each vector, which leaves most of the table empty.
     case 'v_cross':

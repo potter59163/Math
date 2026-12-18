@@ -30,10 +30,17 @@ function vectorCaughtEntries(seed: number): Entry[] {
     for (let nth = seed; nth < seed + SEEDS_TO_TRY; nth += 1) {
       const caught = vectorCaughtExample(combo, nth);
       if (caught) {
+        // A mistake probed in more than one skill (V42) has one clip for each, told apart by the skill.
+        const shared = VECTOR_SCENE_COMBOS.some(
+          (other) => other.id === combo.id && other.skill !== combo.skill,
+        );
+        const name = thVector.misconceptionNames[combo.id];
         return [
           {
-            key: `${combo.id}:L${combo.level}`,
-            title: `${thVector.misconceptionNames[combo.id]} · ${fillTokens(copy.level, { n: String(combo.level) })}`,
+            key: shared
+              ? `${combo.id}:${combo.skill}:L${combo.level}`
+              : `${combo.id}:L${combo.level}`,
+            title: `${shared ? `${name} (${thVector.skills[combo.skill]})` : name} · ${fillTokens(copy.level, { n: String(combo.level) })}`,
             spec: caught.spec as SceneSpec,
           },
         ];

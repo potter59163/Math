@@ -56,6 +56,8 @@ interface KeypadProps {
    */
   withRoot?: boolean;
   sendReady: boolean;
+  /** The send key's word where sending means something else, such as moving on in a mock exam. */
+  sendLabel?: string;
   onKey(key: KeypadKey): void;
   onSend(): void;
 }
@@ -64,7 +66,14 @@ interface KeypadProps {
 // must keep meaning "send" rather than repeating the last key clicked.
 const keepFocus = (event: { preventDefault(): void }) => event.preventDefault();
 
-export function Keypad({ digitsOnly, withRoot = false, sendReady, onKey, onSend }: KeypadProps) {
+export function Keypad({
+  digitsOnly,
+  withRoot = false,
+  sendReady,
+  sendLabel = th.session.send,
+  onKey,
+  onSend,
+}: KeypadProps) {
   const keyDefs = ROWS.flat().map((def) => (withRoot && def.key === '.' ? ROOT_KEY : def));
   return (
     <div className="grid grid-cols-4 gap-1.5 font-matrix">
@@ -85,7 +94,7 @@ export function Keypad({ digitsOnly, withRoot = false, sendReady, onKey, onSend 
       <button
         type="button"
         tabIndex={-1}
-        aria-label={th.session.send}
+        aria-label={sendLabel}
         aria-disabled={!sendReady}
         onMouseDown={keepFocus}
         onClick={onSend}
@@ -96,7 +105,7 @@ export function Keypad({ digitsOnly, withRoot = false, sendReady, onKey, onSend 
         }`}
       >
         <CheckIcon className="size-4" />
-        <span className="font-sans">{th.session.send}</span>
+        <span className="font-sans">{sendLabel}</span>
       </button>
     </div>
   );

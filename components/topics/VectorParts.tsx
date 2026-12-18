@@ -1,22 +1,32 @@
 import { LazyFormula, LazyInlineFormula } from '@/components/learn/LazyFormula';
 import { th } from '@/lib/content/th';
 import type { Item } from '@/lib/core/types';
-import { choiceLatex, givenLatex, promptParts } from '@/lib/topics/vector/display';
+import { choiceLatex, givenLatex, hasDrawing, promptParts } from '@/lib/topics/vector/display';
 import { givenVectors } from '@/lib/topics/vector/format';
-import type { VectorItem } from '@/lib/topics/vector/types';
+import type { VectorData, VectorItem } from '@/lib/topics/vector/types';
 import { VectorFigure } from './VectorFigure';
+import { ExpressShape } from './VectorShapes';
 
 // What only a vector item draws: its givens in KaTeX, the figure of a geometry item, and the arrow
 // over a named vector wherever one is written. Numbers all come from the engine.
 
+/** The picture of an item: its geometry figure, or the fixed hexagon or box, or nothing. */
+export function VectorDrawing({ data }: { data: unknown }) {
+  const vector = data as VectorData;
+  if ('figure' in vector) return <VectorFigure figure={vector.figure} />;
+  if (vector.form === 'express_hexagon' || vector.form === 'express_box') {
+    return <ExpressShape form={vector.form} />;
+  }
+  return null;
+}
+
 export function VectorGivens({ item }: { item: Item }) {
   const { data } = item as VectorItem;
   const givens = givenVectors(data);
-  const figure = 'figure' in data ? data.figure : undefined;
-  if (givens.length === 0 && !figure) return null;
+  if (givens.length === 0 && !hasDrawing(data)) return null;
   return (
     <div className="flex flex-col gap-2">
-      {figure && <VectorFigure figure={figure} />}
+      <VectorDrawing data={data} />
       {givens.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-lg">
           {givens.map((given) => (

@@ -60,6 +60,11 @@ export function enabledTopics(enabled: readonly string[] = CONFIG.topics): Topic
   return offered.length > 0 ? offered : [DEFAULT_TOPIC];
 }
 
+/** The topics on offer that have a mock exam to practise on (docs/VECTORS.md §11). */
+export function examTopics(enabled: readonly string[] = CONFIG.topics): TopicId[] {
+  return enabledTopics(enabled).filter((topic) => packOf(topic).exam !== undefined);
+}
+
 /**
  * The topic a student is learning. A profile from before topics is on matrices, and one set to a topic
  * that is now switched off or gone is on the first topic still offered.

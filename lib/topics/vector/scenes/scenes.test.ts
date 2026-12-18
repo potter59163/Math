@@ -11,6 +11,7 @@ import { generate } from '../generators';
 import { CATALOG, sceneFor } from '../misconceptions';
 import { cross, dot, vec } from '../ops';
 import { SKILLS, levelsOf } from '../skills';
+import type { MisconceptionId } from '../types';
 import {
   VECTOR_UNITS,
   conceptExample,
@@ -75,13 +76,39 @@ function expectPlayable(spec: VectorScene) {
 /** The text a template is handed, where every number on screen comes from. */
 const textOf = (spec: VectorScene): string => JSON.stringify(spec.params);
 
+/** A mistake of VECTORS §10 has no drawing of its own yet: its clip is the worked solution. */
+const isWorked = ({ id }: { id: MisconceptionId }) => sceneFor(id).template === 'worked_solution';
+const OWN_CLIPS = VECTOR_SCENE_COMBOS.filter((combo) => !isWorked(combo));
+const WORKED_CLIPS = VECTOR_SCENE_COMBOS.filter(isWorked);
+
 describe('every vector misconception has a clip with numbers from the generator', () => {
   it('covers all 26 misconceptions and every row of VECTORS §4.1', () => {
-    expect(new Set(VECTOR_SCENE_COMBOS.map((combo) => combo.id)).size).toBe(26);
-    expect(VECTOR_SCENE_COMBOS).toHaveLength(55);
+    expect(new Set(OWN_CLIPS.map((combo) => combo.id)).size).toBe(26);
+    expect(OWN_CLIPS).toHaveLength(55);
+    expect(CATALOG.slice(0, 26).every((entry) => !isWorked(entry))).toBe(true);
+    expect(CATALOG.slice(26).every(isWorked)).toBe(true);
   });
 
-  it.each(VECTOR_SCENE_COMBOS.map((combo) => [`${combo.id} L${combo.level}`, combo] as const))(
+  it.each(WORKED_CLIPS.map((combo) => [`${combo.id} L${combo.level}`, combo] as const))(
+    '%s opens the worked solution on the student’s answer',
+    (_, combo) => {
+      let built = 0;
+      for (const seed of SEEDS) {
+        const caught = vectorCaughtExample(combo, seed);
+        if (!caught) continue;
+        built += 1;
+        const { spec, answer } = caught;
+        expect(spec.purpose).toBe('remediate');
+        expect(spec.template).toBe('worked_solution');
+        expect(spec.beats.length).toBeLessThanOrEqual(6);
+        expectPlayable(spec);
+        expect(spec.compare?.studentAnswer).toEqual(answer);
+      }
+      expect(built).toBeGreaterThan(SEEDS.length / 2);
+    },
+  );
+
+  it.each(OWN_CLIPS.map((combo) => [`${combo.id} L${combo.level}`, combo] as const))(
     '%s opens on the student’s answer and plays within its limit',
     (_, combo) => {
       let built = 0;
@@ -131,7 +158,7 @@ describe('every vector misconception has a clip with numbers from the generator'
   });
 
   it('writes the student’s own answer on the clip', () => {
-    for (const combo of VECTOR_SCENE_COMBOS) {
+    for (const combo of OWN_CLIPS) {
       const caught = vectorCaughtExample(combo, 7);
       if (!caught) continue;
       const params = caught.spec.params as { student?: unknown };
@@ -246,9 +273,32 @@ describe('reveal clips ("ดูวิธีทำ")', () => {
     }
   });
 
-  it('no vector mistake opens a worked solution in place of its own clip', () => {
-    for (const { id } of CATALOG) {
-      expect(vectorScenes.hasWorkedScene({ id }, 'vector')).toBe(false);
+  it('keep the figure on screen above the steps, since the clip covers the item', () => {
+    const drawn = new Set<string>();
+    for (const { id } of SKILLS) {
+      for (const level of levelsOf(id)) {
+        for (const seed of SEEDS.slice(0, 8)) {
+          const item = generate({ skill: id, difficulty: level, seed });
+          const spec = revealScene(item);
+          const givens = spec.template === 'worked_solution' ? spec.params.givens : undefined;
+          if (!givens) continue;
+          drawn.add(item.data.form);
+          expect(givens).toEqual({ topic: 'vector', data: item.data });
+        }
+      }
+    }
+    expect([...drawn].sort()).toEqual([
+      'express',
+      'express_box',
+      'express_hexagon',
+      'figure_equal',
+      'figure_expr',
+    ]);
+  });
+
+  it('no mistake of §4 opens a worked solution in place of its own clip, and those of §10 do', () => {
+    for (const entry of CATALOG) {
+      expect(vectorScenes.hasWorkedScene({ id: entry.id }, 'vector')).toBe(isWorked(entry));
     }
   });
 });

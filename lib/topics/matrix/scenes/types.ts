@@ -175,8 +175,18 @@ export interface WorkedSceneStep {
   beat: WorkedBeat;
 }
 
+/**
+ * What an item gives, kept on screen above the steps because the clip covers the item, such as the
+ * figure a vector solution walks along. Its topic's own components draw it (components/topics).
+ */
+export interface WorkedGivens {
+  topic: string;
+  data: unknown;
+}
+
 export interface WorkedSolutionParams {
   steps: WorkedSceneStep[];
+  givens?: WorkedGivens;
 }
 
 export type CellBeat = 'compare' | 'row' | 'col' | 'hit' | 'try' | 'try_done';
