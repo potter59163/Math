@@ -1,4 +1,5 @@
 import { thVector } from '@/lib/content/th.vector';
+import { thVectorHard } from '@/lib/content/th.vector.hard';
 import { fillTokens } from '@/lib/core/tokens';
 import type { Item, ItemRef } from '@/lib/core/types';
 import type { TopicPack, WorkedLine } from '@/lib/topics/types';
@@ -11,7 +12,7 @@ import {
   type FormId as AssessmentFormId,
   type MarkedResponse as VectorMarked,
 } from './assessment';
-import { workedLine } from './display';
+import { promptTemplate, workedLine } from './display';
 import {
   EXAM_BLUEPRINT,
   EXAM_MINUTES,
@@ -21,7 +22,8 @@ import {
   markExam,
   type ExamSet,
 } from './exam';
-import { generate, regenerate, VECTOR_GENERATOR_VERSION } from './generators';
+import { generate, VECTOR_GENERATOR_VERSION } from './generators';
+import { rebuildVector } from './hard/generate';
 import { attemptContext, EXAMPLES, FOCUS_RULE, sceneWord, skillWord, TOPIC_WORD } from './llm';
 import { CATALOG, catalogEntry, probeLevel, probeLevels, variantsOf } from './misconceptions';
 import { vectorScenes } from './scenes';
@@ -72,7 +74,7 @@ export const vectorPack: TopicPack = {
       target: target as MisconceptionId | undefined,
       targetVariant,
     }),
-  regenerate: (ref: ItemRef) => regenerate(ref as VectorItemRef),
+  regenerate: (ref: ItemRef) => rebuildVector(ref as VectorItemRef),
 
   catalog: CATALOG,
   catalogEntry: (id) => catalogEntry(id as MisconceptionId),
@@ -84,7 +86,10 @@ export const vectorPack: TopicPack = {
 
   workedSteps: (item) => workedSteps(asVector(item)).map(lineOf),
   hints: {
-    l1: (item) => thVector.hintL1[asVector(item).data.form],
+    l1: (item) => {
+      const { form } = asVector(item).data;
+      return form === 'hard' ? thVectorHard.hintL1 : thVector.hintL1[form];
+    },
     firstStep: (item) => lineOf(workedSteps(asVector(item))[0]).text,
     step: (item) => lineOf(hintStep(asVector(item))),
   },
@@ -105,7 +110,7 @@ export const vectorPack: TopicPack = {
   copy: {
     prompt: (item) => {
       const { key, params } = asVector(item).prompt;
-      return fillTokens(thVector.prompts[key], params);
+      return fillTokens(promptTemplate(key), params);
     },
     choiceLabel: (labelKey) => thVector.choices[labelKey as keyof typeof thVector.choices],
     misconceptionShort: (id) => thVector.misconceptionShort[id as MisconceptionId],

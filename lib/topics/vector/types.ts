@@ -1,4 +1,5 @@
 import type { VectorChoiceKey, VectorPromptKey } from '@/lib/content/th.vector';
+import type { HardPromptKey } from '@/lib/content/th.vector.hard';
 import type { Rng } from '@/lib/core/prng';
 import type { Rational } from '@/lib/core/rational';
 import type { Surd } from '@/lib/core/surd';
@@ -11,6 +12,7 @@ import type {
   ItemRef,
   Level,
 } from '@/lib/core/types';
+import type { HardGiven, HardId } from './hard/spec';
 import type { SkillId } from './skills';
 
 /** A 2D or 3D vector, or a point given by its coordinates. Givens are integers. */
@@ -301,7 +303,9 @@ export type SchoolData =
   /** sin θ for the angle θ between u and v. */
   | { form: 'sin_from_cross'; u: Vec; v: Vec }
   /** The vector of this length at right angles to u and to v whose first component is positive. */
-  | { form: 'perp_both'; u: Vec; v: Vec; length: number };
+  | { form: 'perp_both'; u: Vec; v: Vec; length: number }
+  /** A hard item of mock-exam sets 2–4 (§11.1), with its numbers in `g`; lib/topics/vector/hard. */
+  | { form: 'hard'; id: HardId; g: HardGiven };
 
 /** What the item shows the student. */
 export type VectorData = CoreData | SchoolData;
@@ -314,6 +318,8 @@ export interface VectorItemRef extends ItemRef {
   topic: 'vector';
   skill: SkillId;
   target?: MisconceptionId;
+  /** A hard item of mock-exam sets 2–4, rebuilt by generateHard rather than by the lesson generators. */
+  hard?: HardId;
 }
 
 export interface VectorChoiceOption extends ChoiceOption {
@@ -324,7 +330,7 @@ export interface VectorChoiceOption extends ChoiceOption {
 /** Everything about an item except its identity and diagnostics. */
 export interface ItemBody {
   kind: VectorItemKind;
-  prompt: { key: VectorPromptKey; params?: Record<string, string> };
+  prompt: { key: VectorPromptKey | HardPromptKey; params?: Record<string, string> };
   data: VectorData;
   grid?: Dims;
   options?: VectorChoiceOption[];

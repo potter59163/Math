@@ -4,6 +4,7 @@ import { thVector } from '@/lib/content/th.vector';
 import { answersEqual } from '@/lib/core/classify';
 import { Rational } from '@/lib/core/rational';
 import { fillTokens } from '@/lib/core/tokens';
+import { workedTemplate } from './display';
 import { assemble, generate } from './generators';
 import { vec } from './ops';
 import { SKILLS, levelsOf } from './skills';
@@ -40,7 +41,7 @@ describe('workedSteps on every skill × level', () => {
   it('has a Thai caption for every step, with every token filled', () => {
     for (const item of allItems) {
       for (const step of workedSteps(item)) {
-        const caption = fillTokens(thVector.worked[step.labelKey], step.params);
+        const caption = fillTokens(workedTemplate(step.labelKey), step.params);
         expect(caption).not.toMatch(/[{}]/);
         expect(caption.length).toBeGreaterThan(0);
       }

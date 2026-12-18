@@ -1,4 +1,5 @@
 import type { VectorWorkedKey } from '@/lib/content/th.vector';
+import type { HardWorkedKey } from '@/lib/content/th.vector.hard';
 import { Rational } from '@/lib/core/rational';
 import { Surd } from '@/lib/core/surd';
 import type { Answer } from '@/lib/core/types';
@@ -62,7 +63,7 @@ import type {
 } from './types';
 
 export interface Step {
-  labelKey: VectorWorkedKey;
+  labelKey: VectorWorkedKey | HardWorkedKey;
   params?: Record<string, string>;
   latex: string;
   /** What this step produced. The last step's value is always the correct answer. */

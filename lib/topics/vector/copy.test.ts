@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { thVector } from '@/lib/content/th.vector';
 import { fillTokens, tokensIn } from '@/lib/core/tokens';
+import { promptTemplate } from './display';
 import { generate } from './generators';
 import { CATALOG } from './misconceptions';
 import { SKILLS, UNITS, levelsOf } from './skills';
@@ -19,7 +20,7 @@ const items = SKILLS.flatMap(({ id }) =>
 describe('vector copy', () => {
   it('every item prompt exists and fills in with no token left over', () => {
     for (const item of items) {
-      const text = fillTokens(thVector.prompts[item.prompt.key], item.prompt.params);
+      const text = fillTokens(promptTemplate(item.prompt.key), item.prompt.params);
       expect(text).not.toMatch(/[{}]/);
     }
   });
@@ -31,7 +32,7 @@ describe('vector copy', () => {
 
   it('every prompt uses only tokens its items supply', () => {
     for (const item of items) {
-      const tokens = tokensIn(thVector.prompts[item.prompt.key]);
+      const tokens = tokensIn(promptTemplate(item.prompt.key));
       expect(Object.keys(item.prompt.params ?? {}).sort()).toEqual([...tokens].sort());
     }
   });
