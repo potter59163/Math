@@ -3,6 +3,7 @@ import { classify } from '@/lib/core/classify';
 import { Rational } from '@/lib/core/rational';
 import { Surd } from '@/lib/core/surd';
 import type { Answer, Level } from '@/lib/core/types';
+import { promptParts } from './display';
 import { assemble, generate } from './generators';
 import { validateVectorItem } from './rules';
 import type { SkillId } from './skills';
@@ -647,6 +648,19 @@ describe('v_scaled: a vector made to order (§10.7)', () => {
     });
     expectWorked(built, 3);
     expect(workedSteps(built).at(-1)?.labelKey).toBe('sized_parallel');
+    // Both signs, then an arrow to the one the item names: a comma read as a list of two answers.
+    expect(workedSteps(built).at(-1)?.latex).toMatch(/^\\pm .* = \\pm .* \\;\\Rightarrow\\; /);
+  });
+
+  it('keeps u + v and u − v each on one line of the question', () => {
+    // At the edge of a 360px screen "u +" and "v" on two lines read as two expressions.
+    const built = item('v_scaled', 3, { ...parallelTo, opposite: true });
+    const words = promptParts(built)
+      .map((part) => ('text' in part ? part.text : ''))
+      .join('');
+    expect(words).toContain('u\u00a0+\u00a0v');
+    expect(words).toContain('u\u00a0−\u00a0v');
+    expect(words).not.toMatch(/[u-v] [+−] [u-v]/);
   });
 
   it('L3: parallel along the vector named, when its first component is already positive', () => {

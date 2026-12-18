@@ -82,7 +82,8 @@ export function promptParts({ prompt, data }: VectorItem): PromptPart[] {
       if (before) parts.push({ text: before });
       parts.push({ latex: latexOf[name] });
     } else {
-      parts.push({ text: before + fillTokens(whole, prompt.params) });
+      // No-break spaces: a named expression such as 2u − v never splits at the end of a line.
+      parts.push({ text: before + fillTokens(whole, prompt.params).replaceAll(' ', '\u00a0') });
     }
   }
   parts.push({ text: template.slice(at) });

@@ -201,7 +201,7 @@ export const sizedLikeSpec: FormSpec<'sized_like'> = {
         ...lead,
         {
           labelKey: 'sized_parallel',
-          latex: `\\pm ${ratio} = \\pm ${surdTuple(along)},\\; ${surdTuple(sizedLike(data))}`,
+          latex: `\\pm ${ratio} = \\pm ${surdTuple(along)} \\;\\Rightarrow\\; ${surdTuple(sizedLike(data))}`,
           value: correct,
         },
       ];
