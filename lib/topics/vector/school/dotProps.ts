@@ -4,7 +4,7 @@ import { Surd } from '@/lib/core/surd';
 import { degrees, factor, num, surd } from '../latex';
 import { angleOfCos, cosOf } from '../ops';
 import type { Angle, DataOf } from '../types';
-import { asScalar, asSurd, isWhole, type FormSpec } from './form';
+import { asScalar, asSurd, isWhole, rootLatex, type FormSpec } from './form';
 
 // v_dot_props (docs/VECTORS.md §10.9): what |u ± v|² = |u|² ± 2u·v + |v|² gives when the vectors
 // themselves are never shown, only their lengths.
@@ -22,13 +22,6 @@ const whole = (value: number): Surd => Surd.rational(value);
 const signOf = (sign: 1 | -1): string => (sign === 1 ? '+' : '-');
 const named = (sign: 1 | -1): string => `|u ${signOf(sign)} v|`;
 const root = (value: number): string => surd(Surd.sqrt(value));
-
-/** √75 = 5√3, or just √61 when nothing comes out of the root. */
-function rooted(value: number): string {
-  const simple = Surd.sqrt(value);
-  const raw = `\\sqrt{${value}}`;
-  return simple.radicand === value ? raw : `${raw} = ${surd(simple)}`;
-}
 
 /** |u ± v|², which lies strictly between (|u| − |v|)² and (|u| + |v|)² unless u ∥ v. */
 const possible = (data: Norms, sq: number): boolean => {
@@ -67,7 +60,7 @@ export const normSum: FormSpec<'norm_sum'> = {
       },
       {
         labelKey: 'magnitude_root',
-        latex: `${named(sign)} = ${rooted(total)}`,
+        latex: `${named(sign)} = ${rootLatex(total)}`,
         value: correct,
       },
     ];
@@ -146,7 +139,7 @@ export const parallelogramLaw: FormSpec<'parallelogram_law'> = {
       },
       {
         labelKey: 'magnitude_root',
-        latex: `${named(other)} = ${rooted(left)}`,
+        latex: `${named(other)} = ${rootLatex(left)}`,
         value: correct,
       },
     ];

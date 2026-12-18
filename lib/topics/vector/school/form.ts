@@ -3,6 +3,7 @@ import { Surd } from '@/lib/core/surd';
 import type { Level } from '@/lib/core/types';
 import type { AnswerAffix } from '../display';
 import type { Given } from '../format';
+import { num, surd } from '../latex';
 import type { SkillId } from '../skills';
 import type { DataOf, SchoolFormId, VectorAnswer } from '../types';
 import type { Step } from '../worked';
@@ -90,4 +91,12 @@ export function affineLatex(a: number, b: number, name: string): string {
 }
 
 const ints = (values: readonly number[]): Rational[] => values.map((value) => Rational.of(value));
+/** √75 = 5√3 as a step shows it, or just √61 when nothing comes out of the root. */
+export function rootLatex(value: Rational | number): string {
+  const inside = typeof value === 'number' ? Rational.of(value) : value;
+  const raw = `\\sqrt{${num(inside)}}`;
+  const simple = surd(Surd.sqrt(inside));
+  return simple === raw ? raw : `${raw} = ${simple}`;
+}
+
 export { ints };

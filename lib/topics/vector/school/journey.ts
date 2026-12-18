@@ -17,7 +17,7 @@ import {
 import { degrees, num, surd } from '../latex';
 import { cosOf, isStandardAngle, sinOf } from '../ops';
 import type { Step } from '../worked';
-import { isWhole, type FormSpec } from './form';
+import { isWhole, rootLatex, type FormSpec } from './form';
 
 // v_bearing (docs/VECTORS.md §10.1): two legs at right angles along the compass, then two legs on
 // three-figure bearings.
@@ -51,7 +51,7 @@ export const resultantPerp: FormSpec<'resultant_perp'> = {
       { labelKey: 'journey_right_angle', latex: `d^2 = ${a}^2 + ${b}^2 = ${num(sum)}` },
       {
         labelKey: 'journey_root',
-        latex: `d = \\sqrt{${num(sum)}} = ${surd(Surd.sqrt(sum))}`,
+        latex: `d = ${rootLatex(sum)}`,
         value: correct,
       },
     ];
@@ -115,7 +115,6 @@ export const bearingWalk: FormSpec<'bearing_walk'> = {
     const { a, b, b1, b2 } = data;
     const [turn, inside] = [turnOf(data), insideOf(data)];
     const [high, low] = b2 > b1 ? [b2, b1] : [b1, b2];
-    const d = walkDistance(data);
     const toDistance: Step[] = [
       {
         labelKey: 'bearing_turn',
@@ -131,7 +130,7 @@ export const bearingWalk: FormSpec<'bearing_walk'> = {
       },
       {
         labelKey: 'journey_root',
-        latex: `d = \\sqrt{${num(walkSq(data))}} = ${surd(d)}`,
+        latex: `d = ${rootLatex(walkSq(data))}`,
         ...(data.ask === 'distance' && { value: correct }),
       },
     ];
