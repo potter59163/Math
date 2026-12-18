@@ -180,7 +180,8 @@ export const thVector = {
     V49_ZERO_SUM_SUPPLEMENT: 'มุมในสามเหลี่ยม',
     V50_DIRCOS_REVERSED: 'ใช้ BA แทน AB',
     V51_DIRCOS_NOT_DIVIDED: 'ยังไม่หารขนาด',
-    V52_DIRCOS_ANGLE_SUM: 'รวมมุมเป็น 180°',
+    // A path note never has a digit in it, so 180° is a straight angle here.
+    V52_DIRCOS_ANGLE_SUM: 'รวมมุมเป็นมุมตรง',
     V53_BASIS_ORDER: 'ลำดับ i j k ผิด',
     V54_SIN_AS_COS: 'ตอบ cos แทน sin',
     V55_SIN_NO_NORMS: 'ลืมหารขนาด',

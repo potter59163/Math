@@ -4,14 +4,15 @@ import { storeAnswer } from '@/lib/core/answerJson';
 import { exampleSeed } from '@/lib/core/prng';
 import { fillTokens } from '@/lib/core/tokens';
 import type { Answer, Item, Level } from '@/lib/core/types';
-import { longestUnseen, REVIEW_LEVEL, reviewDue } from '@/lib/learner/interleave';
+import { longestUnseen, reviewDue, reviewLevelOf } from '@/lib/learner/interleave';
+import { passLevelOf } from '@/lib/learner/mastery';
 import {
   isFixingMisconception,
   levelOf,
   openMisconceptions,
   skillStateOf,
 } from '@/lib/learner/profile';
-import { hasPassed, isUnlocked, nextSkill } from '@/lib/learner/progress';
+import { awaitsTopCheck, hasPassed, isUnlocked, nextSkill } from '@/lib/learner/progress';
 import type { AttemptOutcome, LearnerProfile } from '@/lib/learner/types';
 import { activeTopicOf, misconceptionShortOf, packOf, packOfSkill, skillOf } from '@/lib/topics';
 import type { MisconceptionId, SkillId } from '@/lib/topics/types';
@@ -164,7 +165,7 @@ function reviewRule(profile: LearnerProfile, { outcome }: AttemptContext): Draft
     {
       rule: 'R6',
       score: SCORE.review,
-      next: { skill: due, level: REVIEW_LEVEL, purpose: 'review' },
+      next: { skill: due, level: reviewLevelOf(due), purpose: 'review' },
       stepKind: 'review',
       ruleReason: reason('review', {
         skill: skillName(due),
@@ -293,7 +294,11 @@ function enterSkill(
   skill: SkillId,
 ): Pick<DraftCandidate, 'next' | 'stepKind' | 'misconception' | 'scene'> {
   const open = latestOpen(profile, skill);
-  const next = open ? probeOf(profile, skill, open) : itemStep(skill, levelOf(profile, skill));
+  // A skill passed before its topic asked for the top level comes back straight at that level.
+  const level = awaitsTopCheck(profile, skill)
+    ? (Math.max(levelOf(profile, skill), passLevelOf(skill)) as Level)
+    : levelOf(profile, skill);
+  const next = open ? probeOf(profile, skill, open) : itemStep(skill, level);
   const state = skillStateOf(profile, skill);
   const scene = needsLeadClip(profile, skill) ? leadClip(profile, next) : undefined;
   const shared = { next, ...(scene && { scene }) };
@@ -311,8 +316,9 @@ function enterSkill(
 function passedRule(profile: LearnerProfile, { item }: AttemptContext): DraftCandidate[] {
   const s = item.ref.skill;
   const following = nextSkill(profile);
+  // A skill that passes at its top level has already been answered there: no challenge is left.
   const challenge: DraftCandidate[] =
-    skillOf(s).maxLevel >= CHALLENGE_LEVEL
+    skillOf(s).maxLevel >= CHALLENGE_LEVEL && passLevelOf(s) < CHALLENGE_LEVEL
       ? [
           {
             rule: 'R4',
@@ -344,7 +350,7 @@ function passedRule(profile: LearnerProfile, { item }: AttemptContext): DraftCan
     {
       rule: 'R4',
       score: SCORE.advance,
-      next: { skill: oldest, level: REVIEW_LEVEL, purpose: 'review' },
+      next: { skill: oldest, level: reviewLevelOf(oldest), purpose: 'review' },
       stepKind: 'review',
       ruleReason: reason('all_passed', { skill: skillName(oldest) }),
     },
@@ -422,7 +428,7 @@ export function sessionStartCandidates(profile: LearnerProfile): Candidate[] {
       {
         rule: 'start',
         score: SCORE.only,
-        next: { skill: oldest, level: REVIEW_LEVEL, purpose: 'review' },
+        next: { skill: oldest, level: reviewLevelOf(oldest), purpose: 'review' },
         stepKind: 'review',
         ruleReason: reason('all_passed', { skill: skillName(oldest) }),
       },

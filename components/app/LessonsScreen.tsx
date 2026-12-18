@@ -23,6 +23,7 @@ import { flameOut, itemsOn, streakOf } from '@/lib/learner/activity';
 import { hasPretestMarks, isQuickCheck, pretestCheckOf } from '@/lib/learner/pretest';
 import { skillStateOf } from '@/lib/learner/profile';
 import {
+  awaitsTopCheck,
   itemsDoneIn,
   mapOf,
   nextSkill,
@@ -265,15 +266,29 @@ function MyPath({ steps, topic }: { steps: readonly PathStep[]; topic: TopicId }
   );
 }
 
-/** What the pre-test left on a skill that has not passed: a quick check, or a mistake to check first. */
-type Mark = { kind: 'quick' } | { kind: 'check'; misconception: MisconceptionId } | null;
+/**
+ * What is left on a skill that has not passed: from the pre-test a quick check or a mistake to check
+ * first, or, for a skill passed before it needed the exam's level, one item at that level.
+ */
+type Mark =
+  | { kind: 'quick' }
+  | { kind: 'top' }
+  | { kind: 'check'; misconception: MisconceptionId }
+  | null;
 
 function markOf(profile: Profile, id: SkillId, status: SkillStatus): Mark {
   if (status === 'passed') return null;
   const waiting = pretestCheckOf(profile, id);
   if (waiting) return { kind: 'check', misconception: waiting };
-  return isQuickCheck(profile, id) ? { kind: 'quick' } : null;
+  if (isQuickCheck(profile, id)) return { kind: 'quick' };
+  return awaitsTopCheck(profile, id) ? { kind: 'top' } : null;
 }
+
+const MARK_TEXT = {
+  quick: th.learn.markQuick,
+  top: th.learn.markTop,
+  check: th.learn.markCheck,
+} as const;
 
 const NODE_LOOK: Record<SkillStatus | 'quick', string> = {
   passed: 'bg-good text-on-brand shadow-[0_4px_0_var(--good-edge)]',
@@ -327,7 +342,8 @@ function SkillNode({
   index: number;
   onOpen(id: SkillId): void;
 }) {
-  const quick = mark?.kind === 'quick';
+  // Known, one item to show it: the pre-test's quick check and the check at the exam's level look alike.
+  const quick = mark?.kind === 'quick' || mark?.kind === 'top';
   const Icon = quick && status !== 'passed' ? FastForwardIcon : NODE_ICON[status];
   const look =
     quick && (status === 'open' || status === 'locked') ? NODE_LOOK.quick : NODE_LOOK[status];
@@ -364,7 +380,7 @@ function SkillNode({
           <span
             className={`-mt-1 rounded bg-canvas px-1 text-xs font-semibold ${quick ? 'text-good' : 'text-warn'}`}
           >
-            {quick ? th.learn.markQuick : th.learn.markCheck}
+            {MARK_TEXT[mark.kind]}
           </span>
         )}
       </button>
@@ -450,7 +466,7 @@ function SheetStatus({
     return <p className="text-muted">{th.learn.sheetNotStarted}</p>;
   }
   const percent = Math.round(state.pKnown * 100);
-  return (
+  const bar = (
     <div className="flex items-center gap-2 text-sm">
       <span
         role="progressbar"
@@ -468,6 +484,16 @@ function SheetStatus({
       <span className="shrink-0 text-muted">
         {fillTokens(th.learn.mastery, { p: String(percent) })}
       </span>
+    </div>
+  );
+  if (!awaitsTopCheck(profile, id)) return bar;
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="flex items-center gap-2 font-medium text-good">
+        <FastForwardIcon className="size-4 shrink-0" />
+        {th.learn.sheetTop}
+      </p>
+      {bar}
     </div>
   );
 }

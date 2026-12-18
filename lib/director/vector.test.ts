@@ -21,7 +21,13 @@ import { hintAt } from '@/lib/practice/hints';
 import { Surd } from '@/lib/core/surd';
 import { misconceptionAnswer } from '@/lib/sim/answers';
 import { answerItem, openItem } from '@/lib/sim/drive';
-import { activeTopicOf, packOfSkill, type TopicId } from '@/lib/topics';
+import {
+  activeTopicOf,
+  misconceptionShortOf,
+  packOf,
+  packOfSkill,
+  type TopicId,
+} from '@/lib/topics';
 import { generate as generateMatrix } from '@/lib/topics/matrix/generators';
 import { generate } from '@/lib/topics/vector/generators';
 
@@ -162,6 +168,14 @@ describe('with vectors as the active topic', () => {
     const { profile, turn } = beginSession({ ...onVectors, current: { ref, hintLevel: 0 } });
     expect(turn?.next?.topic).toBe('vector');
     expect(currentItem(settled(profile))?.ref.topic).toBe('vector');
+  });
+
+  it('names every vector misconception in a path note in at most 16 code units, with no digits', () => {
+    for (const { id } of packOf('vector').catalog) {
+      const short = misconceptionShortOf(id);
+      expect(short.length, id).toBeLessThanOrEqual(16);
+      expect(short, id).not.toMatch(DIGIT);
+    }
   });
 });
 

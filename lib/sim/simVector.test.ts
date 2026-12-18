@@ -5,13 +5,14 @@ vi.hoisted(() => {
   process.env.NEXT_PUBLIC_TOPICS = 'matrix,vector';
 });
 
-import { nextSkill } from '@/lib/learner/progress';
+import { passLevelOf } from '@/lib/learner/mastery';
+import { hasPassed, nextSkill } from '@/lib/learner/progress';
 import type { UnitId } from '@/lib/learner/types';
 import { packOfSkill } from '@/lib/topics';
 import { CATALOG, probeLevels } from '@/lib/topics/vector/misconceptions';
 import { SKILLS } from '@/lib/topics/vector/skills';
 import { runStudent } from './run';
-import { buggy, perfect, planned, randomStudent } from './students';
+import { buggy, perfect, planned, randomStudent, slipper } from './students';
 
 // Simulated vector learners, through the same director and learner model as the matrix ones. Their
 // results test the system, never real students.
@@ -29,10 +30,17 @@ describe('a perfect vector student', () => {
 
   it('passes every vector skill, in teaching order, breaking no rule', () => {
     expect(run.violations).toEqual([]);
-    for (const { id } of SKILLS) expect(run.profile.skills[id]?.passed, id).toBe(true);
+    for (const { id } of SKILLS) expect(hasPassed(run.profile, id), id).toBe(true);
     expect(nextSkill(run.profile)).toBeNull();
     const firstSeen = [...new Set(run.steps.map(({ ref }) => ref.skill))];
     expect(firstSeen).toEqual(SKILLS.map(({ id }) => id));
+  });
+
+  it('answers every skill at its top level, which is where the mock midterm asks it', () => {
+    for (const { id, maxLevel } of SKILLS) {
+      const asked = run.steps.filter(({ ref }) => ref.skill === id).map(({ ref }) => ref.difficulty);
+      expect(Math.max(...asked), id).toBe(maxLevel);
+    }
   });
 
   it('only ever gets vector items, and no matrix skill is touched', () => {
@@ -98,6 +106,26 @@ describe('the whole model on vectors under any answers', () => {
         });
         expect(violations).toEqual([]);
         expect(steps.every(({ ref }) => packOfSkill(ref.skill).id === 'vector')).toBe(true);
+      }
+    }
+  });
+
+  it('passes a skill only on a right answer at its top level (Potter, 18 Dec 2026)', () => {
+    const students = [perfect(), slipper(0.2, 7), slipper(0.2, 11), planned(0.85, 3)];
+    for (const [n, student] of students.entries()) {
+      const { steps, violations } = runStudent({
+        id: `VT-${n}`,
+        student,
+        units: MATRIX_UNITS,
+        topic: 'vector',
+        items: 300,
+      });
+      expect(violations).toEqual([]);
+      const passes = steps.filter(({ outcome }) => outcome.skillPassed !== null);
+      expect(passes.length, student.label).toBeGreaterThan(0);
+      for (const { ref, outcome } of passes) {
+        expect(outcome.classification.type, ref.skill).toBe('correct');
+        expect(ref.difficulty, ref.skill).toBeGreaterThanOrEqual(passLevelOf(ref.skill));
       }
     }
   });

@@ -2,11 +2,19 @@ import { CONFIG } from '@/lib/config';
 import type { Level } from '@/lib/core/types';
 import { activeTopicOf, packOf } from '@/lib/topics';
 import type { SkillId, TopicId } from '@/lib/topics/types';
+import { passLevelOf } from './mastery';
 import { hasPassed, inOpenUnit } from './progress';
 import type { LearnerConfig, LearnerProfile } from './types';
 
 /** SPEC §7.4. Every skill has an L2, so a review can always be built. */
 export const REVIEW_LEVEL: Level = 2;
+
+/**
+ * A review asks at least for the level the skill passed at, so a vector skill is kept at the level of
+ * the exam (Potter, 18 Dec 2026). Matrices review at L2 as before.
+ */
+export const reviewLevelOf = (skill: SkillId, config: LearnerConfig = CONFIG): Level =>
+  Math.max(REVIEW_LEVEL, passLevelOf(skill, config)) as Level;
 
 type Reviewing = Pick<LearnerProfile, 'student' | 'skills'>;
 

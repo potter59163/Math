@@ -168,6 +168,9 @@ export const th = {
     // TODO(review) under a known skill on the map: known, and one item to check, not passed yet.
     markQuick: 'รู้แล้ว เช็ก 1 ข้อ',
     markCheck: 'เช็กก่อน',
+    // TODO(review) a vector skill passed before it needed an item at the exam's level (Potter, 18 Dec 2026).
+    markTop: 'เช็กระดับข้อสอบ',
+    sheetTop: 'เคยผ่านแล้ว แต่ยังไม่ได้ทำโจทย์ระดับข้อสอบ ทำถูกเองหนึ่งข้อก็ผ่าน',
     pretestLink: 'ดูผลแบบทดสอบก่อนเรียน',
     // TODO(review) offered on a topic's tab until its first item, like the welcome screen's matrix offer.
     pretestOffer: {
