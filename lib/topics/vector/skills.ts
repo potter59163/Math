@@ -5,6 +5,7 @@ import type { Level } from '@/lib/core/types';
 export type SkillId =
   | 'v_quantity'
   | 'v_geom'
+  | 'v_bearing'
   | 'v_points'
   | 'v_linear'
   | 'v_parallel'
@@ -31,10 +32,11 @@ function skill(id: SkillId, unit: Skill['unit'], prereq: SkillId[], maxLevel: Le
   return { id, unit, nameTh: thVector.skills[id], prereq, maxLevel };
 }
 
-/** docs/VECTORS.md §2, in teaching order. */
+/** docs/VECTORS.md §2 and §10, in teaching order. */
 export const SKILLS: Skill[] = [
   skill('v_quantity', 11, []),
   skill('v_geom', 11, ['v_quantity']),
+  skill('v_bearing', 11, ['v_geom']),
   skill('v_points', 12, ['v_quantity']),
   skill('v_linear', 12, ['v_points', 'v_geom']),
   skill('v_parallel', 12, ['v_linear']),

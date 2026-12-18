@@ -6,6 +6,7 @@ import type { Answer } from '@/lib/core/types';
 import type { WorkedLine } from '@/lib/topics/types';
 import type { Given } from './format';
 import { figureExpr, num, term } from './latex';
+import { isSchool, school } from './school';
 import type { PointLabel, Slot, VectorItem } from './types';
 import type { Step } from './worked';
 
@@ -61,7 +62,7 @@ export type PromptPart = { text: string } | { latex: string };
 
 /** The question in pieces: plain words, and the named vectors of a figure with arrows over them. */
 export function promptParts({ prompt, data }: VectorItem): PromptPart[] {
-  const latexOf: Record<string, string> = {};
+  const latexOf: Record<string, string> = isSchool(data) ? school(data).promptLatex() : {};
   if (data.form === 'figure_equal') latexOf.v = term(data.of);
   if (data.form === 'figure_expr') latexOf.expr = figureExpr(data.expr);
 
@@ -94,9 +95,10 @@ export interface AnswerAffix {
   after?: string;
 }
 
-/** θ = □ องศา on an angle item, k = □ where the item asks for an unknown. Null for the rest. */
+/** θ = □ องศา on an angle item, k = □ for an unknown, □ กม. on a journey. Null for the rest. */
 export function answerAffix({ data }: Pick<VectorItem, 'data'>): AnswerAffix | null {
   const { answer } = thVector;
+  if (isSchool(data)) return school(data).affix();
   switch (data.form) {
     case 'angle':
       return { before: answer.angle, after: answer.degrees };

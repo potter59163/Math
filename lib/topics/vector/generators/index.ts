@@ -13,6 +13,7 @@ import type {
 } from '../types';
 import { angle } from './angle';
 import { area } from './area';
+import { bearing } from './bearing';
 import { cross } from './cross';
 import { dot } from './dot';
 import { geom } from './geom';
@@ -34,6 +35,7 @@ export const VECTOR_GENERATOR_VERSION = 1;
 const GENERATORS: Record<SkillId, SkillGenerator> = {
   v_quantity: quantity,
   v_geom: geom,
+  v_bearing: bearing,
   v_points: points,
   v_linear: linear,
   v_parallel: parallel,

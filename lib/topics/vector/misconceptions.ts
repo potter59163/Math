@@ -3,6 +3,7 @@ import { countDiffComponents, diagnosticsCollide } from '@/lib/core/classify';
 import { Rational } from '@/lib/core/rational';
 import { Surd } from '@/lib/core/surd';
 import type { DiagnosticAnswer, ItemKind, Level } from '@/lib/core/types';
+import { rationalCos, turnOf, walkOffset } from './bearing';
 import { figureKey } from './format';
 import { cross, det2, dot, isZeroVec, norm, normSq, sinOf, sub, sum, toSurds, triple } from './ops';
 import type { SkillId } from './skills';
@@ -203,6 +204,9 @@ function unitWrongDivisor(data: DataOf<UnitForm>, divisor: Rational): Diagnostic
 
 const unitForms: UnitForm[] = ['unit', 'scaled_unit', 'direction_cosines'];
 const magnitudeForms = ['magnitude', 'magnitude_combo', 'distance'] as const;
+
+/** A mistake with no drawing of its own: its clip is the item's worked solution. */
+const WORKED: SceneRef = { template: 'worked_solution' };
 
 function entry(
   fields: Omit<MisconceptionEntry, 'nameTh' | 'shortTh' | 'skills' | 'hintKey'>,
@@ -560,6 +564,54 @@ export const CATALOG: MisconceptionEntry[] = [
         // A right box gives |u||v||w| exactly, so the mistake would not show.
         applies: ({ u, v, w }) => !isRightBox(u, v, w),
         candidate: ({ u, v, w }) => asSurd(norm(u).mul(norm(v)).mul(norm(w))),
+      }),
+    ],
+  }),
+  // The skills added to match a school's own sheets (docs/VECTORS.md §10). Their clips are the worked
+  // solution opened on the student's answer, until each has a drawing of its own.
+  entry({
+    id: 'V27_RESULTANT_ADD',
+    scene: WORKED,
+    probes: [{ skill: 'v_bearing', levels: [1, 2, 3] }],
+    variants: [
+      on('resultant_perp', {
+        candidate: ({ first, second }) => asRational(Rational.of(first.size + second.size)),
+      }),
+      on('bearing_walk', {
+        applies: ({ ask }) => ask === 'distance',
+        candidate: ({ a, b }) => asRational(Rational.of(a + b)),
+      }),
+    ],
+  }),
+  entry({
+    id: 'V28_BEARING_TURN_AS_INSIDE',
+    scene: WORKED,
+    probes: [{ skill: 'v_bearing', levels: [2, 3] }],
+    variants: [
+      on('bearing_walk', {
+        // d² = a² + b² − 2ab cos(turn), with the angle between the headings where the triangle's
+        // own angle belongs. At 90° the two are the same angle.
+        applies: (data) => data.ask === 'distance' && turnOf(data) !== 90,
+        candidate: (data) => {
+          const { a, b } = data;
+          const cos = rationalCos(turnOf(data));
+          return asSurd(Surd.sqrt(Rational.of(a * a + b * b).sub(Rational.of(2 * a * b).mul(cos))));
+        },
+      }),
+    ],
+  }),
+  entry({
+    id: 'V29_BEARING_OFFSET_ONLY',
+    scene: WORKED,
+    probes: [{ skill: 'v_bearing', levels: [3] }],
+    variants: [
+      on('bearing_walk', {
+        // The angle at the start, not yet turned from north.
+        applies: ({ ask }) => ask === 'bearing',
+        candidate: (data) => {
+          const offset = walkOffset(data);
+          return offset === null ? null : asScalar(Rational.of(offset));
+        },
       }),
     ],
   }),

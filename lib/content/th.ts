@@ -1222,6 +1222,17 @@ export const th = {
       perp_norms: 'หาขนาดยกกำลังสองของทั้งสองตัว',
       perp_solve: 'แก้สมการ แล้วเลือกค่าที่เป็นบวก',
     },
+    // The steps of the skills added to match a school's sheets (docs/VECTORS.md §10). Not recorded
+    // yet: until it is, each beat lasts as long as its line would take. TODO(review)
+    v_more: {
+      right_angle: 'สองช่วงตั้งฉากกัน ใช้พีทาโกรัสได้',
+      resultant: 'ถอดรากที่สอง ได้ขนาดของเวกเตอร์ลัพธ์',
+      bearing_turn: 'มุมทิศวัดจากทิศเหนือ ตามเข็มนาฬิกา',
+      bearing_inside: 'มุมในสามเหลี่ยม คือมุมตรงลบมุมระหว่างทิศ',
+      bearing_cosine: 'ใช้กฎของโคไซน์ หาด้านที่สาม',
+      bearing_offset: 'หามุมที่จุดเริ่มต้น ด้วยกฎของโคไซน์',
+      bearing_result: 'นำมุมนี้ไปรวมกับมุมทิศแรก',
+    },
   },
 
   skills: {

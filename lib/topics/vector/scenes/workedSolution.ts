@@ -76,6 +76,13 @@ const STEP_VOICE: Record<VectorWorkedKey, VoiceId> = {
   volume_cross: 'v_area.base',
   volume_dot: 'v_area.dot',
   volume_abs: 'v_area.abs',
+  journey_right_angle: 'v_more.right_angle',
+  journey_root: 'v_more.resultant',
+  bearing_turn: 'v_more.bearing_turn',
+  bearing_inside: 'v_more.bearing_inside',
+  bearing_cosine: 'v_more.bearing_cosine',
+  bearing_offset: 'v_more.bearing_offset',
+  bearing_result: 'v_more.bearing_result',
 };
 
 /** Six taps at most, as for matrices. */

@@ -20,6 +20,7 @@ import {
   sub,
   triple,
 } from './ops';
+import { isSchool, school } from './school';
 import type { SkillId } from './skills';
 import {
   askedValue,
@@ -113,6 +114,8 @@ export function givenNumbers(data: VectorData): Rational[] {
       return [];
     case 'volume':
       return [...data.u, ...data.v, ...data.w];
+    default:
+      return school(data).numbers();
   }
 }
 
@@ -185,6 +188,8 @@ export function subproducts(data: VectorData): Surd[] {
     case 'points':
     case 'fourth_vertex':
       return [];
+    default:
+      return school(data).products();
   }
 }
 
@@ -220,8 +225,13 @@ function intermediates(data: VectorData): Surd[] {
     case 'perp_property':
       return asSurds([normSq(data.u)]);
     default:
-      return [];
+      return isSchool(data) ? school(data).between() : [];
   }
+}
+
+/** An answer read off in degrees, which the size limits do not bound. */
+export function answersInDegrees(data: VectorData): boolean {
+  return data.form === 'angle' || (isSchool(data) && school(data).degrees());
 }
 
 function answerValues(correct: VectorAnswer, data: VectorData): Surd[] {
@@ -231,8 +241,8 @@ function answerValues(correct: VectorAnswer, data: VectorData): Surd[] {
     case 'vector':
       return correct.value;
     case 'scalar':
-      // Degrees are not computed by hand; the angle list bounds them.
-      return data.form === 'angle' ? [] : [Surd.rational(correct.value)];
+      // Degrees are not computed by hand; the angle list, or the compass, bounds them.
+      return answersInDegrees(data) ? [] : [Surd.rational(correct.value)];
     case 'choice':
       return [];
   }
@@ -472,6 +482,8 @@ function checkShape(data: VectorData, skill: SkillId, level: Level): string | nu
         'v_volume L2 is negative before the absolute value',
       );
     }
+    default:
+      return school(data).shape(skill, level);
   }
 }
 
@@ -482,6 +494,10 @@ function fail(rule: 5 | 6, detail: string): ValidationFailure {
 /** Rule 6: checks the answer key against the maths, exactly, as A·A⁻¹ = I does for matrices. */
 function checkExact(item: VectorItem): ValidationFailure | null {
   const { data } = item;
+  if (isSchool(data)) {
+    const problem = school(data).exact(item.correct);
+    return problem === null ? null : fail(6, problem);
+  }
   switch (data.form) {
     case 'quantity_kind': {
       const [match] = quantityMatches(data);

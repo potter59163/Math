@@ -22,7 +22,10 @@ export type VectorItemKind = Extract<ItemKind, 'choice' | 'scalar' | 'surd' | 'v
 /** An answer key of a vector item. Students can still type any Answer. */
 export type VectorAnswer = Extract<Answer, { kind: 'choice' | 'scalar' | 'surd' | 'vector' }>;
 
-/** The 26 misconceptions of docs/VECTORS.md §4, in catalog order. */
+/**
+ * The misconceptions of docs/VECTORS.md, in catalog order: V01–V26 of §4, then those of the skills
+ * added to match a school's own sheets (§10).
+ */
 export type MisconceptionId =
   | 'V01_QUANTITY_MIX'
   | 'V02_EQUAL_IGNORES_DIRECTION'
@@ -49,7 +52,10 @@ export type MisconceptionId =
   | 'V23_TRIANGLE_NO_HALF'
   | 'V24_AREA_DOT'
   | 'V25_VOLUME_SIGNED'
-  | 'V26_VOLUME_MAG_PRODUCT';
+  | 'V26_VOLUME_MAG_PRODUCT'
+  | 'V27_RESULTANT_ADD'
+  | 'V28_BEARING_TURN_AS_INSIDE'
+  | 'V29_BEARING_OFFSET_ONLY';
 
 /** The only angles an item may ask for or give (docs/VECTORS.md §2). */
 export const STANDARD_ANGLES = [0, 30, 45, 60, 90, 120, 135, 150, 180] as const;
@@ -71,6 +77,15 @@ export type Quantity =
   | 'volume'
   | 'energy'
   | 'area';
+
+/** The four compass points a journey or a current can head for. */
+export type Compass = 'N' | 'E' | 'S' | 'W';
+
+/** One leg of a journey along the compass: so far, or so fast, that way. */
+export interface Leg {
+  dir: Compass;
+  size: number;
+}
 
 /** Point names in a geometry figure. */
 export type PointLabel = 'A' | 'B' | 'C' | 'D' | 'M' | 'N';
@@ -117,8 +132,8 @@ export type Unknown = 'k' | 'm' | 'n';
 /** A component that is either given or an unknown the student solves for. */
 export type Slot = Rational | Unknown;
 
-/** What the item shows the student. */
-export type VectorData =
+/** The item forms of docs/VECTORS.md §2. */
+export type CoreData =
   /** "Which is a vector (or scalar) quantity?" */
   | { form: 'quantity_kind'; ask: 'vector' | 'scalar'; options: Quantity[] }
   /** "Which vector equals `of`?" or, when `negative`, "Which is the negative of `of`?" */
@@ -156,7 +171,31 @@ export type VectorData =
   | { form: 'area_triangle'; A: Vec; B: Vec; C: Vec }
   | { form: 'volume'; u: Vec; v: Vec; w: Vec };
 
+/**
+ * The item forms of the skills added to match a school's own sheets (docs/VECTORS.md §10). Each has
+ * its solving, rules and worked steps in lib/topics/vector/school.
+ */
+export type SchoolData =
+  /** Two legs at right angles along the compass; asks for the size of the resultant. */
+  | { form: 'resultant_perp'; context: 'walk' | 'boat'; first: Leg; second: Leg }
+  /**
+   * `a` km on bearing `b1`, then `b` km on bearing `b2` (three-figure bearings, clockwise from north).
+   * Asks how far from the start, or on which bearing from it.
+   */
+  | {
+      form: 'bearing_walk';
+      a: number;
+      b: number;
+      b1: number;
+      b2: number;
+      ask: 'distance' | 'bearing';
+    };
+
+/** What the item shows the student. */
+export type VectorData = CoreData | SchoolData;
+
 export type FormId = VectorData['form'];
+export type SchoolFormId = SchoolData['form'];
 export type DataOf<F extends FormId> = Extract<VectorData, { form: F }>;
 
 export interface VectorItemRef extends ItemRef {

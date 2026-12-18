@@ -44,6 +44,7 @@ export const thVector = {
   skills: {
     v_quantity: 'ปริมาณเวกเตอร์ การเท่ากัน นิเสธ',
     v_geom: 'บวก ลบ คูณสเกลาร์ในรูป',
+    v_bearing: 'มุมทิศและเวกเตอร์ลัพธ์',
     v_points: 'เวกเตอร์จากจุดสองจุด',
     v_linear: 'บวก ลบ คูณสเกลาร์ในพิกัด',
     v_parallel: 'เวกเตอร์ขนานกัน',
@@ -85,6 +86,9 @@ export const thVector = {
     V24_AREA_DOT: 'ใช้ผลคูณเชิงสเกลาร์หาพื้นที่',
     V25_VOLUME_SIGNED: 'ตอบปริมาตรติดลบ',
     V26_VOLUME_MAG_PRODUCT: 'คูณขนาดทั้งสามแทน',
+    V27_RESULTANT_ADD: 'เอาระยะสองช่วงมาบวกกันตรงๆ',
+    V28_BEARING_TURN_AS_INSIDE: 'ใช้มุมระหว่างสองทิศเป็นมุมในสามเหลี่ยม',
+    V29_BEARING_OFFSET_ONLY: 'ตอบมุมในสามเหลี่ยมแทนมุมทิศ',
   },
 
   // TODO(review): short names, at most 16 code units so a path note fits one line.
@@ -115,6 +119,9 @@ export const thVector = {
     V24_AREA_DOT: 'ใช้ดอทหาพื้นที่',
     V25_VOLUME_SIGNED: 'ปริมาตรติดลบ',
     V26_VOLUME_MAG_PRODUCT: 'คูณขนาดสามตัว',
+    V27_RESULTANT_ADD: 'บวกระยะตรงๆ',
+    V28_BEARING_TURN_AS_INSIDE: 'ใช้มุมผิดตัว',
+    V29_BEARING_OFFSET_ONLY: 'ลืมบวกมุมทิศแรก',
   },
 
   // TODO(review): L2 hints, from docs/VECTORS.md §4.
@@ -145,6 +152,10 @@ export const thVector = {
     V24_AREA_DOT: 'พื้นที่ใช้ขนาดของ u × v',
     V25_VOLUME_SIGNED: 'ปริมาตร = |u · (v × w)| ไม่มีทางติดลบ',
     V26_VOLUME_MAG_PRODUCT: 'กล่องเอียงเตี้ยกว่ากล่องตั้งตรง ใช้ u · (v × w)',
+    V27_RESULTANT_ADD:
+      'ระยะห่างจากจุดเริ่มต้นคือด้านที่สามของสามเหลี่ยม ซึ่งสั้นกว่าสองช่วงรวมกันเสมอ',
+    V28_BEARING_TURN_AS_INSIDE: 'มุมในสามเหลี่ยมตรงจุดเลี้ยว คือ 180° ลบมุมระหว่างสองทิศ',
+    V29_BEARING_OFFSET_ONLY: 'มุมทิศวัดจากทิศเหนือ จึงต้องนำมุมที่หาได้ไปรวมกับมุมทิศของช่วงแรก',
   },
 
   // TODO(review): L1 hints, one principle per item form, with no tokens to fill.
@@ -172,6 +183,8 @@ export const thVector = {
     area_parallelogram: 'พื้นที่สี่เหลี่ยมด้านขนานคือขนาดของผลคูณเชิงเวกเตอร์ของด้านประชิด',
     area_triangle: 'พื้นที่สามเหลี่ยมเป็นครึ่งหนึ่งของสี่เหลี่ยมด้านขนาน',
     volume: 'ปริมาตรคือค่าสัมบูรณ์ของ u · (v × w)',
+    resultant_perp: 'สองช่วงตั้งฉากกัน ขนาดของเวกเตอร์ลัพธ์หาได้จากพีทาโกรัส',
+    bearing_walk: 'มุมทิศวัดจากทิศเหนือตามเข็มนาฬิกา วาดสามเหลี่ยมของการเดินทางก่อน',
   },
 
   // TODO(review): item prompts, kept short for a 360px screen. The givens show below the prompt.
@@ -202,6 +215,14 @@ export const thVector = {
     area_parallelogram: 'จงหาพื้นที่สี่เหลี่ยมด้านขนานที่มี u และ v เป็นด้านประชิด',
     area_triangle: 'จงหาพื้นที่สามเหลี่ยม ABC',
     volume_find: 'จงหาปริมาตรทรงสี่เหลี่ยมด้านขนานที่มี u, v, w เป็นด้าน',
+    resultant_walk:
+      'เดินไปทางทิศ{{first}} {{a}} กม. แล้วเดินต่อไปทางทิศ{{second}} {{b}} กม. อยู่ห่างจากจุดเริ่มต้นกี่กิโลเมตร',
+    resultant_boat:
+      'เรือแล่นไปทางทิศ{{first}}ด้วยอัตราเร็ว {{a}} กม./ชม. กระแสน้ำไหลไปทางทิศ{{second}} {{b}} กม./ชม. เรือเคลื่อนที่จริงด้วยอัตราเร็วเท่าใด',
+    bearing_distance:
+      'เดินทาง {{a}} กม. ในทิศ {{b1}}° แล้วเดินทางต่ออีก {{b}} กม. ในทิศ {{b2}}° อยู่ห่างจากจุดเริ่มต้นกี่กิโลเมตร',
+    bearing_direction:
+      'เดินทาง {{a}} กม. ในทิศ {{b1}}° แล้วเดินทางต่ออีก {{b}} กม. ในทิศ {{b2}}° จุดสุดท้ายอยู่ในทิศใดจากจุดเริ่มต้น',
   },
 
   // TODO(review): choice labels. Figure vectors are point names; the UI draws the arrow over them.
@@ -279,6 +300,13 @@ export const thVector = {
     volume_cross: 'หา v × w',
     volume_dot: 'ดอทกับ u',
     volume_abs: 'ปริมาตรคือค่าสัมบูรณ์',
+    journey_right_angle: 'สองช่วงตั้งฉากกัน จึงใช้พีทาโกรัส',
+    journey_root: 'ถอดรากที่สอง ได้ขนาดของเวกเตอร์ลัพธ์',
+    bearing_turn: 'มุมทิศวัดจากทิศเหนือตามเข็มนาฬิกา หามุมระหว่างสองทิศ',
+    bearing_inside: 'มุมในสามเหลี่ยมตรงจุดเลี้ยว คือ 180° ลบมุมระหว่างสองทิศ',
+    bearing_cosine: 'กฎของโคไซน์: d² = a² + b² − 2ab cos C',
+    bearing_offset: 'หามุมที่จุดเริ่มต้นด้วยกฎของโคไซน์',
+    bearing_result: 'นำมุมนี้ไปรวมกับมุมทิศของช่วงแรก ไปทางเดียวกับที่เลี้ยว',
   },
 
   // TODO(review): the lessons header and the topic tab.
@@ -300,6 +328,17 @@ export const thVector = {
     angle: 'θ =',
     degrees: 'องศา',
     unknown: '{{x}} =',
+    bearing: 'มุมทิศ',
+    km: 'กม.',
+    kmh: 'กม./ชม.',
+  },
+
+  // TODO(review): the four compass points, as a journey item names them after "ทิศ".
+  compass: {
+    N: 'เหนือ',
+    E: 'ตะวันออก',
+    S: 'ใต้',
+    W: 'ตะวันตก',
   },
 
   // Captions of the vector clips (docs/VECTORS.md §5), at most two lines at 360px. What is said over

@@ -39,6 +39,13 @@ const TABLE_4_1: { id: MisconceptionId; skill: SkillId; levels: Level[] }[] = [
   { id: 'V26_VOLUME_MAG_PRODUCT', skill: 'v_volume', levels: [1, 2] },
 ];
 
+// The same for docs/VECTORS.md §10.3, the skills added to match a school's sheets.
+const TABLE_10: typeof TABLE_4_1 = [
+  { id: 'V27_RESULTANT_ADD', skill: 'v_bearing', levels: [1, 2, 3] },
+  { id: 'V28_BEARING_TURN_AS_INSIDE', skill: 'v_bearing', levels: [2, 3] },
+  { id: 'V29_BEARING_OFFSET_ONLY', skill: 'v_bearing', levels: [3] },
+];
+
 const seedArb = fc.integer({ min: 0, max: 0xffffffff });
 
 function expectProbe(item: VectorItem, id: MisconceptionId, variant?: string) {
@@ -81,18 +88,20 @@ describe('probeLevel examples', () => {
 });
 
 describe('probeLevels', () => {
-  it.each(TABLE_4_1)('$id on $skill is $levels', ({ id, skill, levels }) => {
+  it.each([...TABLE_4_1, ...TABLE_10])('$id on $skill is $levels', ({ id, skill, levels }) => {
     expect(probeLevels(skill, id)).toEqual(levels);
   });
 
   it('has no row the table does not list', () => {
     const rows = CATALOG.flatMap((entry) => entry.probes.map((p) => `${entry.id}/${p.skill}`));
-    expect(rows.sort()).toEqual(TABLE_4_1.map((row) => `${row.id}/${row.skill}`).sort());
+    const listed = [...TABLE_4_1, ...TABLE_10].map((row) => `${row.id}/${row.skill}`);
+    expect(rows.sort()).toEqual(listed.sort());
   });
 
   it('covers all 26 misconceptions, in catalog order', () => {
     expect(new Set(TABLE_4_1.map((row) => row.id)).size).toBe(26);
-    expect(CATALOG.map((entry) => entry.id)).toEqual([...new Set(TABLE_4_1.map((row) => row.id))]);
+    const ids = [...TABLE_4_1, ...TABLE_10].map((row) => row.id);
+    expect(CATALOG.map((entry) => entry.id)).toEqual([...new Set(ids)]);
   });
 
   // The note under §4.1 names only V11, but its own table also puts V15 and V16 at L3 alone.

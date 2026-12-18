@@ -18,6 +18,7 @@ import {
   triple,
   unit,
 } from './ops';
+import { school } from './school';
 import type {
   DataOf,
   Figure,
@@ -254,5 +255,7 @@ export function solve(data: VectorData): VectorAnswer {
       return asSurd(norm(cross(...triangleSides(data))).div(2));
     case 'volume':
       return asSurd(Surd.rational(triple(data.u, data.v, data.w).abs()));
+    default:
+      return school(data).solve();
   }
 }
