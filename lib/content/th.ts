@@ -464,6 +464,9 @@ export const th = {
     prev: 'ข้อก่อน',
     next: 'ข้อต่อไป',
     toReview: 'ตรวจทาน',
+    // TODO(review): the keypad's own send key fits about four Thai letters at 360px, beside its tick.
+    keypadNext: 'ถัดไป',
+    keypadToReview: 'ตรวจ',
     overview: 'ภาพรวม',
     reviewTitle: 'ตรวจทานก่อนส่ง',
     answered: 'ตอบแล้ว {{n}} จาก {{total}} ข้อ',

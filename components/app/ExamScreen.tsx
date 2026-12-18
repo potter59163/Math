@@ -545,7 +545,7 @@ function ExamItem({
             digitsOnly={item.kind === 'dims' || item.kind === 'dims_or_undefined'}
             withRoot={takesRoot(item)}
             sendReady={state.ready}
-            sendLabel={isLast ? th.exam.toReview : th.exam.next}
+            sendLabel={isLast ? th.exam.keypadToReview : th.exam.keypadNext}
             onKey={(key) => onDraft(pressKey(draft, item, key))}
             onSend={() => onGo(index + 1)}
           />
