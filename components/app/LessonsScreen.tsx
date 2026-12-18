@@ -271,10 +271,7 @@ function MyPath({ steps, topic }: { steps: readonly PathStep[]; topic: TopicId }
  * first, or, for a skill passed before it needed the exam's level, one item at that level.
  */
 type Mark =
-  | { kind: 'quick' }
-  | { kind: 'top' }
-  | { kind: 'check'; misconception: MisconceptionId }
-  | null;
+  { kind: 'quick' } | { kind: 'top' } | { kind: 'check'; misconception: MisconceptionId } | null;
 
 function markOf(profile: Profile, id: SkillId, status: SkillStatus): Mark {
   if (status === 'passed') return null;

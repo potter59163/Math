@@ -38,7 +38,9 @@ describe('a perfect vector student', () => {
 
   it('answers every skill at its top level, which is where the mock midterm asks it', () => {
     for (const { id, maxLevel } of SKILLS) {
-      const asked = run.steps.filter(({ ref }) => ref.skill === id).map(({ ref }) => ref.difficulty);
+      const asked = run.steps
+        .filter(({ ref }) => ref.skill === id)
+        .map(({ ref }) => ref.difficulty);
       expect(Math.max(...asked), id).toBe(maxLevel);
     }
   });

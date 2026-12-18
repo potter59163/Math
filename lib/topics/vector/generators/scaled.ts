@@ -4,14 +4,7 @@ import { isParallel, norm, vec } from '../ops';
 import { limitProblem } from '../rules';
 import { likeVec, negativeCombo, oppositeUnit, sizedLikeSpec } from '../school/scaled';
 import { solve } from '../solve';
-import type {
-  DataOf,
-  ItemBody,
-  LinearTerm,
-  MisconceptionId,
-  SkillGenerator,
-  Vec,
-} from '../types';
+import type { DataOf, ItemBody, LinearTerm, MisconceptionId, SkillGenerator, Vec } from '../types';
 import {
   allVectors,
   drawUntil,
