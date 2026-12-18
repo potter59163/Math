@@ -35,7 +35,7 @@ describe('the topic registry', () => {
 
   it('refuses a topic it does not have', () => {
     expect(() => packOf('physics')).toThrow(/unknown topic physics/);
-    expect(() => packOfSkill('v_projection')).toThrow(/unknown skill/);
+    expect(() => packOfSkill('v_plane')).toThrow(/unknown skill/);
     expect(() => packOfMisconception('V01_SCALAR_VECTOR')).toThrow(/unknown misconception/);
     expect(() => packOfUnit(21)).toThrow(/unknown unit/);
   });

@@ -160,6 +160,10 @@ describe('slip and shape_error on vector items', () => {
         'v_space',
         'v_endpoint',
         'v_solve',
+        'v_scaled',
+        'v_projection',
+        'v_dircos',
+        'v_cross_use',
       ].sort(),
     );
   });

@@ -16,10 +16,15 @@ export type SkillId =
   | 'v_parallel'
   | 'v_magnitude'
   | 'v_unit'
+  | 'v_scaled'
   | 'v_dot'
+  | 'v_dot_props'
   | 'v_angle'
+  | 'v_dircos'
   | 'v_perp'
+  | 'v_projection'
   | 'v_cross'
+  | 'v_cross_use'
   | 'v_area'
   | 'v_volume';
 
@@ -53,10 +58,15 @@ export const SKILLS: Skill[] = [
   skill('v_parallel', 12, ['v_linear']),
   skill('v_magnitude', 13, ['v_points']),
   skill('v_unit', 13, ['v_magnitude', 'v_linear']),
+  skill('v_scaled', 13, ['v_unit']),
   skill('v_dot', 14, ['v_linear']),
+  skill('v_dot_props', 14, ['v_dot', 'v_magnitude']),
   skill('v_angle', 14, ['v_dot', 'v_magnitude']),
+  skill('v_dircos', 14, ['v_angle', 'v_unit']),
   skill('v_perp', 14, ['v_dot']),
+  skill('v_projection', 14, ['v_dot', 'v_magnitude']),
   skill('v_cross', 15, ['v_dot']),
+  skill('v_cross_use', 15, ['v_cross', 'v_unit']),
   skill('v_area', 15, ['v_cross', 'v_magnitude']),
   // L3 ("find a variable from a given volume") is ☆.
   skill('v_volume', 15, ['v_cross', 'v_dot'], 2),

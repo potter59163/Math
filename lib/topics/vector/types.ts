@@ -65,7 +65,23 @@ export type MisconceptionId =
   | 'V36_SPACE_SIGNED_DISTANCE'
   | 'V37_ENDPOINT_WRONG_WAY'
   | 'V38_SECTION_SWAPPED'
-  | 'V39_SOLVE_TRANSPOSED';
+  | 'V39_SOLVE_TRANSPOSED'
+  | 'V40_NEGATIVE_PARTIAL'
+  | 'V41_OPPOSITE_NOT_NEGATED'
+  | 'V42_SCALED_NOT_UNIT'
+  | 'V43_PROJ_DIVIDE_NORM'
+  | 'V44_PROJ_WRONG_ONTO'
+  | 'V45_FOOT_VECTOR_ONLY'
+  | 'V46_NORM_SUM_NO_CROSS'
+  | 'V47_NORM_SUM_SIGN'
+  | 'V48_DOT_NO_HALF'
+  | 'V49_ZERO_SUM_SUPPLEMENT'
+  | 'V50_DIRCOS_REVERSED'
+  | 'V51_DIRCOS_NOT_DIVIDED'
+  | 'V52_DIRCOS_ANGLE_SUM'
+  | 'V53_BASIS_ORDER'
+  | 'V54_SIN_AS_COS'
+  | 'V55_SIN_NO_NORMS';
 
 /** The only angles an item may ask for or give (docs/VECTORS.md §2). */
 export const STANDARD_ANGLES = [0, 30, 45, 60, 90, 120, 135, 150, 180] as const;
@@ -231,7 +247,45 @@ export type SchoolData =
   /** P on the segment AB with AP : PB = m : n; asks for P. */
   | { form: 'point_along'; A: Vec; B: Vec; m: number; n: number }
   /** xu + yv (+ zw) = a, with the vectors in `vectors`; asks for the coefficients. */
-  | { form: 'combo_solve'; vectors: Vec[]; a: Vec };
+  | { form: 'combo_solve'; vectors: Vec[]; a: Vec }
+  /** The negative of pu + qv. */
+  | { form: 'negative_combo'; terms: LinearTerm[] }
+  /** The vector of this length that points the opposite way to v. */
+  | { form: 'opposite_unit'; v: Vec; length: number }
+  /**
+   * A vector as long as pu + qv (`size` is [p, q]) that points the way of ru + sv (`like` is [r, s]),
+   * or against it.
+   */
+  | {
+      form: 'sized_like';
+      u: Vec;
+      v: Vec;
+      size: [number, number];
+      like: [number, number];
+      opposite: boolean;
+    }
+  /** The vector projection of u on v. */
+  | { form: 'projection'; u: Vec; v: Vec }
+  /** The foot H of the perpendicular from A to the line BC. */
+  | { form: 'foot'; A: Vec; B: Vec; C: Vec }
+  /** |u + v| (sign 1) or |u − v| (sign −1) from |u|, |v| and u·v. */
+  | { form: 'norm_sum'; normU: number; normV: number; dot: number; sign: 1 | -1 }
+  /** u·v from |u|, |v| and |u ± v| = √knownSq. */
+  | { form: 'dot_from_norms'; normU: number; normV: number; knownSq: number; sign: 1 | -1 }
+  /** |u ∓ v| from |u|, |v| and |u ± v| = √knownSq; `sign` is that of the one given. */
+  | { form: 'parallelogram_law'; normU: number; normV: number; knownSq: number; sign: 1 | -1 }
+  /** u + v + w = 0 with |u|, |v| and |w| = √wSq; asks for the angle between u and v. */
+  | { form: 'zero_sum_angle'; normU: number; normV: number; wSq: number }
+  /** The direction cosines of the vector AB. */
+  | { form: 'dircos_points'; A: Vec; B: Vec }
+  /** A vector makes α with the X axis and β with the Y axis; asks for its angle with the Z axis. */
+  | { form: 'dircos_third'; alpha: Angle; beta: Angle; obtuse: boolean }
+  /** u × v, with u and v written in i, j and k. */
+  | { form: 'basis_cross'; u: Vec; v: Vec }
+  /** sin θ for the angle θ between u and v. */
+  | { form: 'sin_from_cross'; u: Vec; v: Vec }
+  /** The vector of this length at right angles to u and to v whose first component is positive. */
+  | { form: 'perp_both'; u: Vec; v: Vec; length: number };
 
 /** What the item shows the student. */
 export type VectorData = CoreData | SchoolData;

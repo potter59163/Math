@@ -7,6 +7,7 @@ import { rationalCos, turnOf, walkOffset } from './bearing';
 import { figureKey } from './format';
 import {
   add,
+  cosAngle,
   cross,
   det2,
   dot,
@@ -18,10 +19,16 @@ import {
   sum,
   toSurds,
   triple,
+  unit,
 } from './ops';
 import { cramer, transposed } from './school/combo';
+import { perpNotUnit } from './school/crossUse';
+import { angleSumGuess } from './school/dircos';
+import { dotFromNorms, normSumSq, zeroSumAngle } from './school/dotProps';
 import { along } from './school/endpoint';
 import { expressed, withRatioSwapped, withoutHalves } from './school/express';
+import { footAlong, projectionByNorm, projectionOf } from './school/projection';
+import { opposite, partlyNegated, sizedLike, sizedNotUnit } from './school/scaled';
 import { dropped, gap, isPlane, projected } from './school/space';
 import type { SkillId } from './skills';
 import {
@@ -751,6 +758,151 @@ export const CATALOG: MisconceptionEntry[] = [
         },
       }),
     ],
+  }),
+  entry({
+    id: 'V40_NEGATIVE_PARTIAL',
+    scene: WORKED,
+    probes: [{ skill: 'v_scaled', levels: [1] }],
+    variants: [
+      on('negative_combo', { candidate: (data) => asVector(toSurds(partlyNegated(data))) }),
+    ],
+  }),
+  entry({
+    id: 'V41_OPPOSITE_NOT_NEGATED',
+    scene: WORKED,
+    probes: [{ skill: 'v_scaled', levels: [2, 3] }],
+    variants: [
+      on('opposite_unit', {
+        candidate: (data) => asVector(opposite(data).map((part) => part.neg())),
+      }),
+      on('sized_like', {
+        applies: ({ opposite: against }) => against,
+        candidate: (data) => asVector(sizedLike(data).map((part) => part.neg())),
+      }),
+    ],
+  }),
+  entry({
+    id: 'V42_SCALED_NOT_UNIT',
+    scene: WORKED,
+    probes: [
+      { skill: 'v_scaled', levels: [2, 3] },
+      { skill: 'v_cross_use', levels: [3] },
+    ],
+    variants: [
+      on('opposite_unit', {
+        candidate: ({ v, length }) => asVector(toSurds(v).map((part) => part.mul(-length))),
+      }),
+      on('sized_like', { candidate: (data) => asVector(sizedNotUnit(data)) }),
+      on('perp_both', { candidate: (data) => asVector(perpNotUnit(data)) }),
+    ],
+  }),
+  entry({
+    id: 'V43_PROJ_DIVIDE_NORM',
+    scene: WORKED,
+    probes: [{ skill: 'v_projection', levels: [1, 2] }],
+    variants: [on('projection', { candidate: ({ u, v }) => asVector(projectionByNorm(u, v)) })],
+  }),
+  entry({
+    id: 'V44_PROJ_WRONG_ONTO',
+    scene: WORKED,
+    probes: [{ skill: 'v_projection', levels: [1, 2] }],
+    variants: [
+      on('projection', { candidate: ({ u, v }) => asVector(toSurds(projectionOf(v, u))) }),
+    ],
+  }),
+  entry({
+    id: 'V45_FOOT_VECTOR_ONLY',
+    scene: WORKED,
+    probes: [{ skill: 'v_projection', levels: [3] }],
+    variants: [on('foot', { candidate: (data) => asVector(toSurds(footAlong(data))) })],
+  }),
+  entry({
+    id: 'V46_NORM_SUM_NO_CROSS',
+    scene: WORKED,
+    probes: [{ skill: 'v_dot_props', levels: [1] }],
+    variants: [
+      on('norm_sum', {
+        candidate: ({ normU, normV }) => asSurd(Surd.sqrt(normU * normU + normV * normV)),
+      }),
+    ],
+  }),
+  entry({
+    id: 'V47_NORM_SUM_SIGN',
+    scene: WORKED,
+    probes: [{ skill: 'v_dot_props', levels: [1, 2] }],
+    variants: [
+      on('norm_sum', {
+        candidate: (data) =>
+          asSurd(Surd.sqrt(normSumSq({ ...data, sign: data.sign === 1 ? -1 : 1 }))),
+      }),
+      on('dot_from_norms', { candidate: (data) => asScalar(dotFromNorms(data).neg()) }),
+    ],
+  }),
+  entry({
+    id: 'V48_DOT_NO_HALF',
+    scene: WORKED,
+    probes: [{ skill: 'v_dot_props', levels: [2] }],
+    variants: [
+      on('dot_from_norms', {
+        candidate: (data) => asScalar(dotFromNorms(data).mul(Rational.of(2))),
+      }),
+    ],
+  }),
+  entry({
+    id: 'V49_ZERO_SUM_SUPPLEMENT',
+    scene: WORKED,
+    probes: [{ skill: 'v_dot_props', levels: [3] }],
+    variants: [
+      on('zero_sum_angle', {
+        candidate: (data) => {
+          const theta = zeroSumAngle(data);
+          return theta === null || theta === 90 ? null : asScalar(Rational.of(180 - theta));
+        },
+      }),
+    ],
+  }),
+  entry({
+    id: 'V50_DIRCOS_REVERSED',
+    scene: WORKED,
+    probes: [{ skill: 'v_dircos', levels: [1, 2] }],
+    variants: [on('dircos_points', { candidate: ({ A, B }) => asVector(unit(sub(A, B))) })],
+  }),
+  entry({
+    id: 'V51_DIRCOS_NOT_DIVIDED',
+    scene: WORKED,
+    probes: [{ skill: 'v_dircos', levels: [1, 2] }],
+    variants: [on('dircos_points', { candidate: ({ A, B }) => asVector(toSurds(sub(B, A))) })],
+  }),
+  entry({
+    id: 'V52_DIRCOS_ANGLE_SUM',
+    scene: WORKED,
+    probes: [{ skill: 'v_dircos', levels: [3] }],
+    variants: [
+      on('dircos_third', {
+        candidate: (data) => {
+          const guess = angleSumGuess(data);
+          return guess === null ? null : asScalar(Rational.of(guess));
+        },
+      }),
+    ],
+  }),
+  entry({
+    id: 'V53_BASIS_ORDER',
+    scene: WORKED,
+    probes: [{ skill: 'v_cross_use', levels: [1] }],
+    variants: [on('basis_cross', { candidate: ({ u, v }) => asVector(toSurds(cross(v, u))) })],
+  }),
+  entry({
+    id: 'V54_SIN_AS_COS',
+    scene: WORKED,
+    probes: [{ skill: 'v_cross_use', levels: [2] }],
+    variants: [on('sin_from_cross', { candidate: ({ u, v }) => asSurd(cosAngle(u, v)) })],
+  }),
+  entry({
+    id: 'V55_SIN_NO_NORMS',
+    scene: WORKED,
+    probes: [{ skill: 'v_cross_use', levels: [2] }],
+    variants: [on('sin_from_cross', { candidate: ({ u, v }) => asSurd(norm(cross(u, v))) })],
   }),
 ];
 

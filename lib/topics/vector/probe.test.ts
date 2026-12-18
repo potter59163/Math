@@ -54,6 +54,23 @@ const TABLE_10: typeof TABLE_4_1 = [
   { id: 'V37_ENDPOINT_WRONG_WAY', skill: 'v_endpoint', levels: [1, 2] },
   { id: 'V38_SECTION_SWAPPED', skill: 'v_endpoint', levels: [3] },
   { id: 'V39_SOLVE_TRANSPOSED', skill: 'v_solve', levels: [1, 2, 3] },
+  { id: 'V40_NEGATIVE_PARTIAL', skill: 'v_scaled', levels: [1] },
+  { id: 'V41_OPPOSITE_NOT_NEGATED', skill: 'v_scaled', levels: [2, 3] },
+  { id: 'V42_SCALED_NOT_UNIT', skill: 'v_scaled', levels: [2, 3] },
+  { id: 'V42_SCALED_NOT_UNIT', skill: 'v_cross_use', levels: [3] },
+  { id: 'V43_PROJ_DIVIDE_NORM', skill: 'v_projection', levels: [1, 2] },
+  { id: 'V44_PROJ_WRONG_ONTO', skill: 'v_projection', levels: [1, 2] },
+  { id: 'V45_FOOT_VECTOR_ONLY', skill: 'v_projection', levels: [3] },
+  { id: 'V46_NORM_SUM_NO_CROSS', skill: 'v_dot_props', levels: [1] },
+  { id: 'V47_NORM_SUM_SIGN', skill: 'v_dot_props', levels: [1, 2] },
+  { id: 'V48_DOT_NO_HALF', skill: 'v_dot_props', levels: [2] },
+  { id: 'V49_ZERO_SUM_SUPPLEMENT', skill: 'v_dot_props', levels: [3] },
+  { id: 'V50_DIRCOS_REVERSED', skill: 'v_dircos', levels: [1, 2] },
+  { id: 'V51_DIRCOS_NOT_DIVIDED', skill: 'v_dircos', levels: [1, 2] },
+  { id: 'V52_DIRCOS_ANGLE_SUM', skill: 'v_dircos', levels: [3] },
+  { id: 'V53_BASIS_ORDER', skill: 'v_cross_use', levels: [1] },
+  { id: 'V54_SIN_AS_COS', skill: 'v_cross_use', levels: [2] },
+  { id: 'V55_SIN_NO_NORMS', skill: 'v_cross_use', levels: [2] },
 ];
 
 const seedArb = fc.integer({ min: 0, max: 0xffffffff });

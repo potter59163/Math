@@ -7,11 +7,16 @@ import type { SkillId } from '../skills';
 import type { SchoolData, SchoolFormId, VectorAnswer, VectorData } from '../types';
 import type { Step } from '../worked';
 import { comboSolve } from './combo';
+import { basisCross, perpBothSpec, sinFromCross } from './crossUse';
+import { dircosPoints, dircosThird } from './dircos';
+import { dotFromNormsSpec, normSum, parallelogramLaw, zeroSumAngleSpec } from './dotProps';
 import { endpoint, pointAlong } from './endpoint';
 import { eqCoeff, eqParallel, eqRatio } from './equation';
 import { express } from './express';
 import type { FormSpec } from './form';
 import { bearingWalk, resultantPerp } from './journey';
+import { foot, projection } from './projection';
+import { negativeCombo, oppositeUnit, sizedLikeSpec } from './scaled';
 import { spaceDistance, spaceProjection } from './space';
 
 // The item forms of the skills added to match a school's own sheets (docs/VECTORS.md §10). The rest
@@ -29,6 +34,20 @@ const FORMS: { [F in SchoolFormId]: FormSpec<F> } = {
   endpoint,
   point_along: pointAlong,
   combo_solve: comboSolve,
+  negative_combo: negativeCombo,
+  opposite_unit: oppositeUnit,
+  sized_like: sizedLikeSpec,
+  projection,
+  foot,
+  norm_sum: normSum,
+  dot_from_norms: dotFromNormsSpec,
+  parallelogram_law: parallelogramLaw,
+  zero_sum_angle: zeroSumAngleSpec,
+  dircos_points: dircosPoints,
+  dircos_third: dircosThird,
+  basis_cross: basisCross,
+  sin_from_cross: sinFromCross,
+  perp_both: perpBothSpec,
 };
 
 export function isSchool(data: VectorData): data is SchoolData {

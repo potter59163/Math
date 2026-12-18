@@ -27,6 +27,11 @@ const column = (...parts: (number | [number, number])[]): Answer => ({
   ),
 });
 const ids = (built: VectorItem): MisconceptionId[] => built.diagnostics.map(({ id }) => id);
+/** A vector answer of surds, each [coefficient numerator, denominator, radicand]. */
+const roots = (...parts: [number, number, number][]): Answer => ({
+  kind: 'vector',
+  value: parts.map(([n, d, radicand]) => Surd.of(Rational.of(n, d), radicand)),
+});
 
 const item = (skill: SkillId, level: Level, data: VectorData): VectorItem => {
   const built = assemble(skill, level, data);
@@ -414,5 +419,253 @@ describe('v_solve: the numbers that make xu + yv = a (§10.6)', () => {
         a: vec(3, 6),
       });
     expect(built).toThrow();
+  });
+});
+
+describe('v_scaled: a vector made to order (§10.7)', () => {
+  it('L1: the negative of 2u − 3v changes both signs', () => {
+    const built = item('v_scaled', 1, {
+      form: 'negative_combo',
+      terms: [
+        { k: 2, name: 'u', vec: vec(2, -1) },
+        { k: -3, name: 'v', vec: vec(1, 3) },
+      ],
+    });
+    // 2u − 3v = (1, −11).
+    expect(built.correct).toEqual(column(-1, 11));
+    expect(caught(built, 'V40_NEGATIVE_PARTIAL')).toEqual(column(-7, -7));
+    expect(built.prompt.params).toEqual({ expr: '2u − 3v' });
+    expectWorked(built, 2);
+  });
+
+  it('L2: 3 units against (2, −3, 6), which is 7 long, is −3/7 of it', () => {
+    const built = item('v_scaled', 2, { form: 'opposite_unit', v: vec(2, -3, 6), length: 3 });
+    expect(built.correct).toEqual(column([-6, 7], [9, 7], [-18, 7]));
+    expect(caught(built, 'V41_OPPOSITE_NOT_NEGATED')).toEqual(column([6, 7], [-9, 7], [18, 7]));
+    expect(caught(built, 'V42_SCALED_NOT_UNIT')).toEqual(column(-6, 9, -18));
+  });
+
+  it('L2: 2 units against (3, −4) is (−6/5, 8/5)', () => {
+    const built = item('v_scaled', 2, { form: 'opposite_unit', v: vec(3, -4), length: 2 });
+    expect(built.correct).toEqual(column([-6, 5], [8, 5]));
+    expectWorked(built, 3);
+  });
+
+  it('L3: as long as u + v = (4, 4) and pointing like u − v = (2, −2) is twice u − v', () => {
+    const data = {
+      form: 'sized_like',
+      u: vec(3, 1),
+      v: vec(1, 3),
+      size: [1, 1],
+      like: [1, -1],
+    } as const;
+    const same = item('v_scaled', 3, { ...data, size: [1, 1], like: [1, -1], opposite: false });
+    expect(same.correct).toEqual(column(4, -4));
+    expect(ids(same)).toEqual(['V42_SCALED_NOT_UNIT']);
+    // 4√2 times (2, −2), with no division by 2√2.
+    expect(caught(same, 'V42_SCALED_NOT_UNIT')).toEqual(roots([8, 1, 2], [-8, 1, 2]));
+    const against = item('v_scaled', 3, { ...data, size: [1, 1], like: [1, -1], opposite: true });
+    expect(against.correct).toEqual(column(-4, 4));
+    expect(caught(against, 'V41_OPPOSITE_NOT_NEGATED')).toEqual(column(4, -4));
+    expect(against.prompt).toEqual({
+      key: 'sized_like_opposite',
+      params: { size: 'u + v', like: 'u − v' },
+    });
+  });
+
+  it('L3: as long as u = (2, 1) and pointing like u + v = (2, 2) has √10 in it', () => {
+    const built = item('v_scaled', 3, {
+      form: 'sized_like',
+      u: vec(2, 1),
+      v: vec(0, 1),
+      size: [1, 0],
+      like: [1, 1],
+      opposite: false,
+    });
+    // √5 / 2√2 = √10 / 4.
+    expect(built.correct).toEqual(roots([1, 2, 10], [1, 2, 10]));
+    expect(built.prompt.params).toEqual({ size: 'u', like: 'u + v' });
+  });
+});
+
+describe('v_projection: one vector on another (§10.8)', () => {
+  it('L1: (3, 4) on (1, 2) is 11/5 of (1, 2)', () => {
+    const built = item('v_projection', 1, { form: 'projection', u: vec(3, 4), v: vec(1, 2) });
+    expect(built.correct).toEqual(column([11, 5], [22, 5]));
+    expect(caught(built, 'V43_PROJ_DIVIDE_NORM')).toEqual(roots([11, 5, 5], [22, 5, 5]));
+    expect(caught(built, 'V44_PROJ_WRONG_ONTO')).toEqual(column([33, 25], [44, 25]));
+    expectWorked(built, 3);
+  });
+
+  it('L2: (1, 2, 3) on (1, 1, 1) is (2, 2, 2)', () => {
+    const built = item('v_projection', 2, {
+      form: 'projection',
+      u: vec(1, 2, 3),
+      v: vec(1, 1, 1),
+    });
+    expect(built.correct).toEqual(column(2, 2, 2));
+    expect(caught(built, 'V43_PROJ_DIVIDE_NORM')).toEqual(roots([2, 1, 3], [2, 1, 3], [2, 1, 3]));
+    expect(caught(built, 'V44_PROJ_WRONG_ONTO')).toEqual(column([3, 7], [6, 7], [9, 7]));
+  });
+
+  it('L1 refuses a vector at right angles, whose projection is nothing', () => {
+    const built = assemble('v_projection', 1, { form: 'projection', u: vec(2, -1), v: vec(1, 2) });
+    expect(validateVectorItem(built).ok).toBe(false);
+  });
+
+  it('L3: from A(4, 5) the foot on the line through B(1, 1) and C(7, 1) is (4, 1)', () => {
+    const built = item('v_projection', 3, {
+      form: 'foot',
+      A: vec(4, 5),
+      B: vec(1, 1),
+      C: vec(7, 1),
+    });
+    expect(built.correct).toEqual(column(4, 1));
+    expect(caught(built, 'V45_FOOT_VECTOR_ONLY')).toEqual(column(3, 0));
+    expectWorked(built, 4);
+  });
+
+  it('L3: in space, from A(3, 1, 5) the foot on B(1, 1, 0)C(3, 3, 0) is (2, 2, 0)', () => {
+    const built = item('v_projection', 3, {
+      form: 'foot',
+      A: vec(3, 1, 5),
+      B: vec(1, 1, 0),
+      C: vec(3, 3, 0),
+    });
+    expect(built.correct).toEqual(column(2, 2, 0));
+    expect(caught(built, 'V45_FOOT_VECTOR_ONLY')).toEqual(column(1, 1, 0));
+  });
+});
+
+describe('v_dot_props: lengths and dot products without the vectors (§10.9)', () => {
+  const norms = { normU: 3, normV: 4 };
+
+  it('L1: |u| = 3, |v| = 4 and u·v = 6 give |u + v| = √37 and |u − v| = √13', () => {
+    const plus = item('v_dot_props', 1, { form: 'norm_sum', ...norms, dot: 6, sign: 1 });
+    expect(plus.correct).toEqual(surd(1, 37));
+    expect(caught(plus, 'V46_NORM_SUM_NO_CROSS')).toEqual(surd(5));
+    expect(caught(plus, 'V47_NORM_SUM_SIGN')).toEqual(surd(1, 13));
+    const minus = item('v_dot_props', 1, { form: 'norm_sum', ...norms, dot: 6, sign: -1 });
+    expect(minus.correct).toEqual(surd(1, 13));
+    expect(plus.prompt.params).toEqual({ a: '3', b: '4', dot: '6', target: 'u + v' });
+    expectWorked(plus, 2);
+  });
+
+  it('L1 refuses a dot product no two such vectors can have', () => {
+    const built = assemble('v_dot_props', 1, { form: 'norm_sum', ...norms, dot: 12, sign: 1 });
+    expect(validateVectorItem(built).ok).toBe(false);
+  });
+
+  it('L2: |u + v| = √37 gives u·v = 6, and |u − v| = √37 gives −6', () => {
+    const data = { form: 'dot_from_norms', ...norms, knownSq: 37 } as const;
+    const plus = item('v_dot_props', 2, { ...data, sign: 1 });
+    expect(plus.correct).toEqual(scalar(6));
+    expect(caught(plus, 'V47_NORM_SUM_SIGN')).toEqual(scalar(-6));
+    expect(caught(plus, 'V48_DOT_NO_HALF')).toEqual(scalar(12));
+    expect(item('v_dot_props', 2, { ...data, sign: -1 }).correct).toEqual(scalar(-6));
+    expect(plus.prompt.params).toEqual({ a: '3', b: '4', known: 'u + v', value: '√37' });
+  });
+
+  it('L3: |u + v| = √37 leaves |u − v| = √13, from 2·9 + 2·16 − 37', () => {
+    const built = item('v_dot_props', 3, {
+      form: 'parallelogram_law',
+      ...norms,
+      knownSq: 37,
+      sign: 1,
+    });
+    expect(built.correct).toEqual(surd(1, 13));
+    expect(built.prompt.params).toMatchObject({ known: 'u + v', target: 'u − v' });
+    expectWorked(built, 3);
+  });
+
+  it('L3: u + v + w = 0 with lengths 3, 5 and 7 puts 60° between u and v, not 120°', () => {
+    const built = item('v_dot_props', 3, { form: 'zero_sum_angle', normU: 3, normV: 5, wSq: 49 });
+    expect(built.correct).toEqual(degrees(60));
+    expect(caught(built, 'V49_ZERO_SUM_SUPPLEMENT')).toEqual(degrees(120));
+    expectWorked(built, 4);
+  });
+
+  it('L3: lengths 3, 4 and 5 make a right angle, which has no other reading', () => {
+    const built = item('v_dot_props', 3, { form: 'zero_sum_angle', ...norms, wSq: 25 });
+    expect(built.correct).toEqual(degrees(90));
+    expect(ids(built)).toEqual([]);
+  });
+});
+
+describe('v_dircos: direction cosines (§10.10)', () => {
+  it('L1: from A(1, 2, 3) to B(3, 5, 9) is (2, 3, 6), 7 long', () => {
+    const built = item('v_dircos', 1, { form: 'dircos_points', A: vec(1, 2, 3), B: vec(3, 5, 9) });
+    expect(built.correct).toEqual(column([2, 7], [3, 7], [6, 7]));
+    expect(caught(built, 'V50_DIRCOS_REVERSED')).toEqual(column([-2, 7], [-3, 7], [-6, 7]));
+    expect(caught(built, 'V51_DIRCOS_NOT_DIVIDED')).toEqual(column(2, 3, 6));
+    expectWorked(built, 3);
+  });
+
+  it('L2: from A(1, 0, 2) to B(2, −1, 4) is (1, −1, 2), √6 long', () => {
+    const built = item('v_dircos', 2, { form: 'dircos_points', A: vec(1, 0, 2), B: vec(2, -1, 4) });
+    expect(built.correct).toEqual(roots([1, 6, 6], [-1, 6, 6], [1, 3, 6]));
+  });
+
+  it('L3: 60° and 45° leave cos²γ = ¼, so γ is 60° or 120°, not 75°', () => {
+    const acute = item('v_dircos', 3, { form: 'dircos_third', alpha: 60, beta: 45, obtuse: false });
+    expect(acute.correct).toEqual(degrees(60));
+    expect(caught(acute, 'V52_DIRCOS_ANGLE_SUM')).toEqual(degrees(75));
+    const obtuse = item('v_dircos', 3, { form: 'dircos_third', alpha: 60, beta: 45, obtuse: true });
+    expect(obtuse.correct).toEqual(degrees(120));
+    expect(obtuse.prompt).toEqual({
+      key: 'dircos_third_obtuse',
+      params: { alpha: '60', beta: '45' },
+    });
+    expectWorked(acute, 3);
+  });
+
+  it('L3: 90° and 60° leave 30°, where adding to 180° happens to agree', () => {
+    const built = item('v_dircos', 3, { form: 'dircos_third', alpha: 90, beta: 60, obtuse: false });
+    expect(built.correct).toEqual(degrees(30));
+    expect(ids(built)).toEqual([]);
+  });
+
+  it('L3 refuses angles no vector makes', () => {
+    const built = () =>
+      assemble('v_dircos', 3, { form: 'dircos_third', alpha: 30, beta: 45, obtuse: false });
+    expect(built).toThrow();
+  });
+});
+
+describe('v_cross_use: what a cross product is for (§10.11)', () => {
+  it('L1: (2i + 3j) × 4k = 12i − 8j', () => {
+    const built = item('v_cross_use', 1, {
+      form: 'basis_cross',
+      u: vec(2, 3, 0),
+      v: vec(0, 0, 4),
+    });
+    expect(built.correct).toEqual(column(12, -8, 0));
+    expect(caught(built, 'V53_BASIS_ORDER')).toEqual(column(-12, 8, 0));
+    expect(built.prompt.params).toEqual({ left: '(2i + 3j)', right: '4k' });
+    expectWorked(built, 3);
+  });
+
+  it('L2: (1, 2, 2) and (2, 1, 2) have sin θ = √17/9 beside cos θ = 8/9', () => {
+    const built = item('v_cross_use', 2, {
+      form: 'sin_from_cross',
+      u: vec(1, 2, 2),
+      v: vec(2, 1, 2),
+    });
+    expect(built.correct).toEqual(surd(Rational.of(1, 9), 17));
+    expect(caught(built, 'V54_SIN_AS_COS')).toEqual(surd(Rational.of(8, 9)));
+    expect(caught(built, 'V55_SIN_NO_NORMS')).toEqual(surd(1, 17));
+    expectWorked(built, 3);
+  });
+
+  it('L3: 6 units at right angles to (1, 2, 2) and (2, 1, −2) is (4, −4, 2)', () => {
+    // u × v = (−6, 6, −3), 9 long, and it is turned round so that its first component is positive.
+    const data = { form: 'perp_both', u: vec(1, 2, 2), v: vec(2, 1, -2) } as const;
+    const built = item('v_cross_use', 3, { ...data, length: 6 });
+    expect(built.correct).toEqual(column(4, -4, 2));
+    expect(caught(built, 'V42_SCALED_NOT_UNIT')).toEqual(column(36, -36, 18));
+    expectWorked(built, 4);
+    const unit = item('v_cross_use', 3, { ...data, length: 1 });
+    expect(unit.correct).toEqual(column([2, 3], [-2, 3], [1, 3]));
+    expect(unit.prompt).toEqual({ key: 'perp_both_unit' });
   });
 });
