@@ -3,21 +3,21 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import type { VoiceTake } from './voice';
 import {
-  VOICE_ID,
-  VOICE_MODEL,
   VOICE_PAUSE,
   VOICE_STABILITY,
   linesOf,
   spokenOf,
   takeHash,
   takeText,
+  voiceOf,
 } from './voice.take';
 
 // What `npm run voice` does for one topic. Each topic has its own takes, manifest and folder, so that
 // recording one never re-records or moves a line of another. A raw take is saved before anything else,
 // so cutting it again never costs a second recording, and a take whose lines and files are as recorded
 // is left alone: nothing is asked of ElevenLabs, and no file is rewritten. Before anything is spent, the
-// characters it would send are printed, and VOICE_DRY=1 stops there.
+// characters it would send are printed, and VOICE_DRY=1 stops there. VOICE_SKIP leaves takes whose
+// text is not final alone. Each take is read in its topic's voice and model (voiceOf).
 
 const RAW_DIR = '.voice-raw';
 const API = 'https://api.elevenlabs.io/v1';
@@ -115,17 +115,18 @@ export function describeEstimate(
   ].join('\n');
 }
 
-async function record(text: string): Promise<Take> {
+async function record(take: VoiceTake, text: string): Promise<Take> {
   const key = process.env.ELEVENLABS_API_KEY;
   if (!key) throw new Error('ELEVENLABS_API_KEY is not set');
+  const voice = voiceOf(take);
   const response = await fetch(
-    `${API}/text-to-speech/${VOICE_ID}/with-timestamps?output_format=mp3_44100_128`,
+    `${API}/text-to-speech/${voice.id}/with-timestamps?output_format=mp3_44100_128`,
     {
       method: 'POST',
       headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         text,
-        model_id: VOICE_MODEL,
+        model_id: voice.model,
         voice_settings: { stability: VOICE_STABILITY, speed: 1 },
       }),
     },
@@ -170,7 +171,7 @@ async function recordAndCut(topic: VoiceTopic, take: VoiceTake, manifest: Manife
     console.log(`${take}: already recorded, so no credits are spent`);
   } else {
     console.log(`${take}: recording ${text.length} characters`);
-    writeFileSync(rawPath, JSON.stringify(await record(text)));
+    writeFileSync(rawPath, JSON.stringify(await record(take, text)));
   }
   const raw: Take = JSON.parse(readFileSync(rawPath, 'utf8'));
   const {
@@ -242,11 +243,29 @@ async function recordAndCut(topic: VoiceTopic, take: VoiceTake, manifest: Manife
   writeFileSync(topic.manifest, `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
+/**
+ * The takes of the topic named in VOICE_SKIP (comma-separated, e.g. `VOICE_SKIP=v_more`): ones whose
+ * text is not final yet, so they are neither recorded nor cut, and keep whatever the manifest has.
+ * A name of another topic's take is ignored, so one list serves `npm run voice` for every topic.
+ */
+export function skippedTakes(topic: VoiceTopic, list = process.env.VOICE_SKIP ?? ''): VoiceTake[] {
+  const names = new Set(
+    list
+      .split(',')
+      .map((name) => name.trim())
+      .filter(Boolean),
+  );
+  return topic.takes.filter((take) => names.has(take));
+}
+
 /** Records and cuts every take of the topic that has changed, after saying what it will spend. */
 export async function recordTopic(topic: VoiceTopic): Promise<void> {
   const before = readManifest(topic.manifest);
-  const plan = estimate(topic, before);
-  console.log(describeEstimate(topic, plan));
+  const skipped = skippedTakes(topic);
+  const active: VoiceTopic = { ...topic, takes: topic.takes.filter((t) => !skipped.includes(t)) };
+  const plan = estimate(active, before);
+  console.log(describeEstimate(active, plan));
+  for (const take of skipped) console.log(`  skip ${take}: named in VOICE_SKIP, so left as it is`);
   if (process.env.VOICE_DRY === '1') {
     console.log(`${topic.name}: dry run, so nothing is recorded or written`);
     return;
@@ -256,17 +275,18 @@ export async function recordTopic(topic: VoiceTopic): Promise<void> {
     return;
   }
   mkdirSync(RAW_DIR, { recursive: true });
-  // The takes that are as recorded keep their lines and files exactly; the rest are cut anew.
+  // The takes that are as recorded, or skipped, keep their lines and files exactly; the rest are cut anew.
   const manifest: Manifest = { takes: {}, lines: {} };
   for (const take of topic.takes) {
-    if (isCurrent(take, before)) {
-      manifest.takes[take] = before.takes[take];
+    if (skipped.includes(take) || isCurrent(take, before)) {
+      if (before.takes[take] !== undefined) manifest.takes[take] = before.takes[take];
       for (const line of linesOf(take)) {
-        manifest.lines[`${take}.${line}`] = before.lines[`${take}.${line}`];
+        const file = before.lines[`${take}.${line}`];
+        if (file) manifest.lines[`${take}.${line}`] = file;
       }
     }
   }
-  for (const take of topic.takes) {
+  for (const take of active.takes) {
     if (!isCurrent(take, before)) await recordAndCut(topic, take, manifest);
   }
   writeFileSync(topic.manifest, `${JSON.stringify(manifest, null, 2)}\n`);
