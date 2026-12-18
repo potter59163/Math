@@ -88,6 +88,8 @@ describe('v_bearing: journeys and three-figure bearings (§10.1)', () => {
     });
     expect(built.correct).toEqual(surd(2, 10));
     expect(built.prompt.key).toBe('resultant_boat');
+    // A speed over the ground, not a distance.
+    expect(workedSteps(built).map((step) => step.latex.split(' ')[0])).toEqual(['v^2', 'v']);
   });
 
   it('L2: 4 km on 040° then 6 km on 160° makes 60° at the turn, so d = 2√7', () => {
@@ -549,6 +551,13 @@ describe('v_dot_props: lengths and dot products without the vectors (§10.9)', (
     expect(minus.correct).toEqual(surd(1, 13));
     expect(plus.prompt.params).toEqual({ a: '3', b: '4', dot: '6', target: 'u + v' });
     expectWorked(plus, 2);
+  });
+
+  it('L1 writes 2 · u·v as a product, so u·v = 9 never reads as 29', () => {
+    const minus = item('v_dot_props', 1, { form: 'norm_sum', normU: 3, normV: 5, dot: 9, sign: -1 });
+    expect(workedSteps(minus)[0].latex).toContain('3^2 - 2 \\cdot 9 + 5^2 = 16');
+    const negative = item('v_dot_props', 1, { form: 'norm_sum', ...norms, dot: -2, sign: 1 });
+    expect(workedSteps(negative)[0].latex).toContain('3^2 + 2 \\cdot (-2) + 4^2 = 21');
   });
 
   it('L1 refuses a dot product no two such vectors can have', () => {

@@ -56,7 +56,7 @@ export const normSum: FormSpec<'norm_sum'> = {
     return [
       {
         labelKey: 'norm_expand',
-        latex: `${expanded(sign)} = ${normU}^2 ${signOf(sign)} 2${factor(Rational.of(dot))} + ${normV}^2 = ${total}`,
+        latex: `${expanded(sign)} = ${normU}^2 ${signOf(sign)} 2 \\cdot ${factor(Rational.of(dot))} + ${normV}^2 = ${total}`,
       },
       {
         labelKey: 'magnitude_root',

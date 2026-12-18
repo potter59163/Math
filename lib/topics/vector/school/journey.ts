@@ -47,11 +47,13 @@ export const resultantPerp: FormSpec<'resultant_perp'> = {
   steps(data, correct) {
     const [a, b] = [data.first.size, data.second.size];
     const sum = perpSq(data);
+    // A walk ends a distance d away; a boat in a current has a speed v over the ground.
+    const name = data.context === 'walk' ? 'd' : 'v';
     return [
-      { labelKey: 'journey_right_angle', latex: `d^2 = ${a}^2 + ${b}^2 = ${num(sum)}` },
+      { labelKey: 'journey_right_angle', latex: `${name}^2 = ${a}^2 + ${b}^2 = ${num(sum)}` },
       {
         labelKey: 'journey_root',
-        latex: `d = ${rootLatex(sum)}`,
+        latex: `${name} = ${rootLatex(sum)}`,
         value: correct,
       },
     ];
