@@ -119,6 +119,8 @@ const STEP_VOICE: Record<VectorWorkedKey, VoiceId> = {
   sized_size: 'v_more.sized_size',
   sized_direction: 'v_more.sized_direction',
   sized_result: 'v_unit.scale',
+  // Recorded for perp_sign, and it says the same: take the way the item names, times the length.
+  sized_parallel: 'v_more.perp_sign',
   proj_dot: 'v_angle.dot',
   proj_normsq: 'v_more.proj_normsq',
   proj_result: 'v_more.proj_result',

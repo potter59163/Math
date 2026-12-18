@@ -1,8 +1,9 @@
 import { Rational } from '@/lib/core/rational';
 import { Surd } from '@/lib/core/surd';
 import { squares, surd, surdTuple, tuple } from '../latex';
-import { combine, isZeroVec, neg, norm, normSq, scale, unit } from '../ops';
+import { combine, isParallel, isZeroVec, neg, norm, normSq, scale, unit } from '../ops';
 import type { DataOf, LinearTerm, Vec } from '../types';
+import type { Step } from '../worked';
 import {
   allCells,
   asSurdVector,
@@ -154,9 +155,15 @@ export const sizedLikeSpec: FormSpec<'sized_like'> = {
     if (![2, 3].includes(u.length) || u.length !== v.length) return 'u and v share a size';
     if (!whole(u) || !whole(v)) return 'u and v have whole components';
     if (!isPair(size) || !isPair(like)) return 'coefficients are whole, up to ±3';
+    if (isZeroVec(u) || isZeroVec(v)) return 'u and v are not zero';
+    if (isParallel(u, v)) return 'u and v are not parallel';
     if (size[0] === like[0] && size[1] === like[1]) return 'the length and direction differ';
     if (isZeroVec(sizeVec(data))) return 'the length is not zero';
-    return nonZero(likeVec(data)) >= 2 ? null : 'the direction has two non-zero components';
+    if (nonZero(likeVec(data)) < 2) return 'the direction has two non-zero components';
+    if (!data.parallel) return null;
+    const first = likeVec(data)[0].sign();
+    if (first === 0) return 'a parallel item goes by a first component that is not zero';
+    return data.opposite === first < 0 ? null : 'a parallel item names a positive first component';
   },
 
   givens: ({ u, v }) => [
@@ -182,12 +189,28 @@ export const sizedLikeSpec: FormSpec<'sized_like'> = {
     const [sizeName, likeName] = [data.size, data.like].map((k) => linearLatex(ints(k), NAMES));
     const measured = (name: string, w: Vec): string =>
       `${name} = ${tuple(w)},\\; |${name}| = ${surd(norm(w))}`;
-    return [
+    const ratio = `\\frac{${surd(norm(a))}}{${surd(norm(b))}}${tuple(b)}`;
+    const lead: Step[] = [
       { labelKey: 'sized_size', latex: measured(sizeName, a), cells: allCells(a.length) },
       { labelKey: 'sized_direction', latex: measured(likeName, b) },
+    ];
+    if (data.parallel) {
+      // Both ways are parallel; the item names the one whose first component is positive.
+      const along = sizedLike({ ...data, opposite: false });
+      return [
+        ...lead,
+        {
+          labelKey: 'sized_parallel',
+          latex: `\\pm ${ratio} = \\pm ${surdTuple(along)},\\; ${surdTuple(sizedLike(data))}`,
+          value: correct,
+        },
+      ];
+    }
+    return [
+      ...lead,
       {
         labelKey: 'sized_result',
-        latex: `${data.opposite ? '-' : ''}\\frac{${surd(norm(a))}}{${surd(norm(b))}}${tuple(b)} = ${surdTuple(sizedLike(data))}`,
+        latex: `${data.opposite ? '-' : ''}${ratio} = ${surdTuple(sizedLike(data))}`,
         value: correct,
       },
     ];

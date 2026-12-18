@@ -8,7 +8,7 @@ import { Surd } from '@/lib/core/surd';
 import type { Answer, Level } from '@/lib/core/types';
 import { figureKey } from '../format';
 import { CATALOG, probeLevels, variantsOf } from '../misconceptions';
-import { dot, triple } from '../ops';
+import { dot, isParallel, isZeroVec, triple } from '../ops';
 import { answersInDegrees, givenNumbers, validateVectorItem, VECTOR_LIMITS } from '../rules';
 import { SKILLS, levelsOf, type SkillId } from '../skills';
 import { askedValue, exprValue, QUANTITY_KIND, termValue } from '../solve';
@@ -132,7 +132,13 @@ describe('every skill × level', () => {
 
   it.each(SKILL_LEVELS)('%s L%i keeps the requested seed in its ref', (skill, difficulty) => {
     const item = generate({ skill, difficulty, seed: 123 });
-    expect(item.ref).toEqual({ topic: 'vector', skill, difficulty, seed: 123, gv: 1 });
+    expect(item.ref).toEqual({
+      topic: 'vector',
+      skill,
+      difficulty,
+      seed: 123,
+      gv: VECTOR_GENERATOR_VERSION,
+    });
   });
 
   it.each(SKILL_LEVELS)('%s L%i works for seeds from deriveSeed', (skill, difficulty) => {
@@ -307,10 +313,56 @@ describe('levels mix what docs/VECTORS.md §2 says they mix', () => {
     expect(counts.get('1:3')).toBeGreaterThan(100);
   });
 
-  it('v_magnitude L3 mixes |pu + qv| and distances', () => {
+  it('v_magnitude L3 mixes |pu + qv| and distances, mostly the first', () => {
     const counts = tally({ skill: 'v_magnitude', difficulty: 3 }, (item) => item.data.form);
-    expect(counts.get('magnitude_combo')).toBeGreaterThan(100);
-    expect(counts.get('distance')).toBeGreaterThan(100);
+    expect(counts.get('magnitude_combo')).toBeGreaterThan(250);
+    expect(counts.get('distance')).toBeGreaterThan(60);
+  });
+
+  // A school test asks for lengths such as |3u − 2v| (Potter, 18 Dec 2026).
+  it('v_magnitude L3 asks for differences and threes, such as |3u − 2v|', () => {
+    const counts = tally({ skill: 'v_magnitude', difficulty: 3 }, ({ data }) =>
+      data.form === 'magnitude_combo' ? data.terms.map(({ k }) => k).join(',') : data.form,
+    );
+    const difference = [...counts].filter(([ks]) => /,-/.test(ks));
+    expect(difference.reduce((total, [, n]) => total + n, 0)).toBeGreaterThan(100);
+    expect(counts.get('3,-2')).toBeGreaterThan(5);
+    expect([...counts.keys()].some((ks) => ks.split(',').includes('3'))).toBe(true);
+  });
+
+  it('v_magnitude L3 keeps V11 to sums, where |u| + |v| is the wrong answer to catch', () => {
+    for (let seed = 0; seed < 100; seed += 1) {
+      const { data } = generate({
+        skill: 'v_magnitude',
+        difficulty: 3,
+        seed,
+        target: 'V11_MAG_ADDITIVE',
+      });
+      if (data.form !== 'magnitude_combo') throw new Error(data.form);
+      expect(data.terms.every(({ k }) => k > 0)).toBe(true);
+    }
+  });
+
+  // "Parallel" points either way on a school sheet (Potter, 18 Dec 2026).
+  it('v_scaled L3 asks for the same way, the opposite way, and parallel either way', () => {
+    const counts = tally({ skill: 'v_scaled', difficulty: 3 }, ({ prompt, data }) =>
+      data.form === 'sized_like' && data.parallel
+        ? `${prompt.key}:${data.opposite ? 'against' : 'along'}`
+        : prompt.key,
+    );
+    expect(counts.get('sized_like_same')).toBeGreaterThan(60);
+    expect(counts.get('sized_like_opposite')).toBeGreaterThan(60);
+    expect(counts.get('sized_like_parallel:along')).toBeGreaterThan(50);
+    expect(counts.get('sized_like_parallel:against')).toBeGreaterThan(50);
+  });
+
+  it('v_scaled L3 never gives a zero vector, or two parallel ones', () => {
+    for (let seed = 0; seed < 400; seed += 1) {
+      const { data } = generate({ skill: 'v_scaled', difficulty: 3, seed: seed * 7919 });
+      if (data.form !== 'sized_like') throw new Error(data.form);
+      expect([data.u, data.v].some(isZeroVec)).toBe(false);
+      expect(isParallel(data.u, data.v)).toBe(false);
+    }
   });
 
   it('v_unit L3 mixes unit vectors, scaled ones and direction cosines', () => {
@@ -387,7 +439,8 @@ describe('levels mix what docs/VECTORS.md §2 says they mix', () => {
 
 describe('generate guards', () => {
   it('has its own generator version, apart from the matrix pack', () => {
-    expect(VECTOR_GENERATOR_VERSION).toBe(1);
+    // 2 since 18 Dec 2026: harder L3 items for v_bearing, v_magnitude and v_scaled.
+    expect(VECTOR_GENERATOR_VERSION).toBe(2);
   });
 
   it('has no L3 for v_volume (☆)', () => {

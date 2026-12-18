@@ -40,7 +40,7 @@ import { volume } from './volume';
  * The vector pack's own generator version (docs/VECTORS.md §6.1), apart from the matrix one, so a
  * change here never invalidates a stored matrix item. Bump it on any generator change.
  */
-export const VECTOR_GENERATOR_VERSION = 1;
+export const VECTOR_GENERATOR_VERSION = 2;
 
 const GENERATORS: Record<SkillId, SkillGenerator> = {
   v_quantity: quantity,

@@ -2,9 +2,16 @@ import type { Rng } from '@/lib/core/prng';
 import { linearExprText } from '../format';
 import { isParallel, norm, vec } from '../ops';
 import { limitProblem } from '../rules';
-import { negativeCombo, oppositeUnit, sizedLikeSpec } from '../school/scaled';
+import { likeVec, negativeCombo, oppositeUnit, sizedLikeSpec } from '../school/scaled';
 import { solve } from '../solve';
-import type { DataOf, ItemBody, LinearTerm, SkillGenerator, Vec } from '../types';
+import type {
+  DataOf,
+  ItemBody,
+  LinearTerm,
+  MisconceptionId,
+  SkillGenerator,
+  Vec,
+} from '../types';
 import {
   allVectors,
   drawUntil,
@@ -64,23 +71,42 @@ const PAIRS: [number, number][] = [
   [0, 1],
 ];
 
-function sized(rng: Rng, opposite: boolean): DataOf<'sized_like'> {
+/**
+ * The way the answer points: along ru + sv, against it, or parallel to it, which is either and so goes
+ * by the sign of the first component (Potter, 18 Dec 2026). `against` keeps only parallel items whose
+ * answer points against ru + sv, where reading parallel as one way alone shows (V56).
+ */
+type Way = 'same' | 'opposite' | 'parallel' | 'against';
+
+function sized(rng: Rng, way: Way): DataOf<'sized_like'> {
   return drawUntil(
     () => {
       const dim = rng.chance(1, 2) ? 2 : 3;
       const [size, like] = rng.sample(PAIRS, 2);
-      return {
+      const base = {
         form: 'sized_like',
         u: drawVec(rng, dim, range(-3, 3)),
         v: drawVec(rng, dim, range(-3, 3)),
         size,
         like,
-        opposite,
       } as const;
+      if (way === 'same' || way === 'opposite') return { ...base, opposite: way === 'opposite' };
+      const first = likeVec({ ...base, opposite: false })[0];
+      return { ...base, opposite: first.sign() < 0, parallel: true } as const;
     },
-    (data) => sizedLikeSpec.shape(data, SKILL, 3) === null && limitProblem(data) === null,
+    (data) =>
+      sizedLikeSpec.shape(data, SKILL, 3) === null &&
+      limitProblem(data) === null &&
+      (way !== 'against' || data.opposite),
     2000,
   );
+}
+
+function wayOf(rng: Rng, target: MisconceptionId | undefined): Way {
+  if (target === 'V41_OPPOSITE_NOT_NEGATED') return 'opposite';
+  if (target === 'V56_PARALLEL_ONE_WAY') return 'against';
+  if (rng.chance(1, 2)) return 'parallel';
+  return rng.chance(1, 2) ? 'opposite' : 'same';
 }
 
 /** pu + qv as it is read aloud, with a zero term left out. */
@@ -96,7 +122,7 @@ export const scaled: SkillGenerator = {
   sample(rng, level, { target }) {
     if (level === 1) return negative(rng);
     if (level === 2) return against(rng);
-    return sized(rng, target === 'V41_OPPOSITE_NOT_NEGATED' || rng.chance(1, 2));
+    return sized(rng, wayOf(rng, target));
   },
 
   body(data): ItemBody {
@@ -121,7 +147,11 @@ export const scaled: SkillGenerator = {
         return {
           kind: 'vector',
           prompt: {
-            key: data.opposite ? 'sized_like_opposite' : 'sized_like_same',
+            key: data.parallel
+              ? 'sized_like_parallel'
+              : data.opposite
+                ? 'sized_like_opposite'
+                : 'sized_like_same',
             params: { size: named(data.size), like: named(data.like) },
           },
           data,

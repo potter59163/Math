@@ -28,6 +28,13 @@ interface ExamRow {
 const notZero = ({ correct }: VectorItem) =>
   !(correct.kind === 'surd' || correct.kind === 'scalar') || !correct.value.isZero();
 
+/** The length of a difference, such as |3u − 2v|, as the school's test asks (Potter, 18 Dec 2026). */
+const difference = ({ data }: VectorItem) =>
+  data.form === 'magnitude_combo' && data.terms.some(({ k }) => k < 0);
+
+/** A vector parallel to another, which points either way, as the school's test asks. */
+const parallel = ({ data }: VectorItem) => data.form === 'sized_like' && data.parallel === true;
+
 /**
  * Every skill with written answers, in teaching order, except v_linear and v_unit, whose L3 items are
  * steps of v_solve, v_scaled and v_cross_use. v_quantity and v_geom only ask choices at L3.
@@ -41,8 +48,8 @@ export const EXAM_BLUEPRINT: readonly ExamRow[] = [
   { skill: 'v_endpoint' },
   { skill: 'v_solve' },
   { skill: 'v_parallel' },
-  { skill: 'v_magnitude' },
-  { skill: 'v_scaled' },
+  { skill: 'v_magnitude', fits: difference },
+  { skill: 'v_scaled', fits: parallel },
   { skill: 'v_dot', fits: notZero },
   { skill: 'v_dot_props' },
   { skill: 'v_angle' },

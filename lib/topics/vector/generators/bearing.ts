@@ -76,9 +76,10 @@ export const bearing: SkillGenerator = {
     if (level === 1) return rightAngle(rng);
     const turns = target === 'V28_BEARING_TURN_AS_INSIDE' ? SLANTED : TURNS;
     if (level === 2) return distance(rng, SHORT, turns);
-    if (target === 'V29_BEARING_OFFSET_ONLY') return direction(rng);
-    if (target !== undefined) return distance(rng, TENS, turns);
-    return rng.chance(1, 2) ? direction(rng) : distance(rng, TENS, turns);
+    // The bearing of the end, which takes the distance on the way, as a school test asks for both
+    // (Potter, 18 Dec 2026). A probe for a mistake in the distance asks for the distance alone.
+    if (target === undefined || target === 'V29_BEARING_OFFSET_ONLY') return direction(rng);
+    return distance(rng, TENS, turns);
   },
 
   body(data): ItemBody {

@@ -53,7 +53,8 @@ describe('the vector pack in the registry', () => {
 
   it('has its own generator version, and leaves the matrix one alone', () => {
     expect(pack.generatorVersion).toBe(VECTOR_GENERATOR_VERSION);
-    expect(pack.generatorVersion).toBe(1);
+    // 2 since 18 Dec 2026, from harder L3 items; the matrix pack stays at its own 2.
+    expect(pack.generatorVersion).toBe(2);
     expect(packOf('matrix').generatorVersion).toBe(2);
   });
 
@@ -67,7 +68,7 @@ describe('the vector pack in the registry', () => {
     const item = pack.generate(request);
     expect(item).toEqual(generate(request));
     expect(pack.regenerate(item.ref)).toEqual(regenerate(generate(request).ref));
-    expect(item.ref).toMatchObject({ topic: 'vector', gv: 1 });
+    expect(item.ref).toMatchObject({ topic: 'vector', gv: VECTOR_GENERATOR_VERSION });
   });
 
   it('probes at the levels of VECTORS §4.1', () => {
