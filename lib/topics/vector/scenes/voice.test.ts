@@ -107,11 +107,13 @@ describe('the voice of the vector clips', () => {
     expect(total).toBeLessThanOrEqual(8000);
   });
 
-  // The steps of the skills added for a school's sheets (VECTORS §10.12) are one more take, which
-  // Potter has not agreed to record yet. This is what recording it would add.
-  it('keeps the take of §10 to the credits §10.12 says it would cost', () => {
+  // The steps of the skills added for a school's sheets (VECTORS §10.12) are one more take, recorded
+  // in the vector voice once its lines were final (18 Dec 2026), within what §10.12 said it would cost.
+  it('keeps the take of §10 recorded, to the credits §10.12 says it would cost', () => {
     expect(VECTOR_TAKES).toContain(SCHOOL_TAKE);
-    expect((vectorRecorded.takes as Record<string, string>)[SCHOOL_TAKE]).toBeUndefined();
+    expect((vectorRecorded.takes as Record<string, string>)[SCHOOL_TAKE]).toBe(
+      takeHash(SCHOOL_TAKE),
+    );
     const { total, lines } = estimate({ ...VECTOR_VOICE, takes: [SCHOOL_TAKE] });
     expect(lines).toBeLessThanOrEqual(60);
     expect(total).toBeLessThanOrEqual(2600);

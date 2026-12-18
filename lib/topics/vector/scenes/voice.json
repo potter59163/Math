@@ -10,7 +10,8 @@
     "v_angle": "d8515fa2d3f9",
     "v_cross": "9df0284da1c9",
     "v_area": "5aa9abb40a7a",
-    "v_worked": "5991a1086636"
+    "v_worked": "5991a1086636",
+    "v_more": "388709beab8f"
   },
   "lines": {
     "v_sort.compare": {
@@ -700,6 +701,186 @@
     "v_worked.perp_solve": {
       "src": "/voice/vector/v_worked/perp_solve-5991a1086636.mp3",
       "ms": 2534
+    },
+    "v_more.right_angle": {
+      "src": "/voice/vector/v_more/right_angle-388709beab8f.mp3",
+      "ms": 3422
+    },
+    "v_more.resultant": {
+      "src": "/voice/vector/v_more/resultant-388709beab8f.mp3",
+      "ms": 2952
+    },
+    "v_more.bearing_turn": {
+      "src": "/voice/vector/v_more/bearing_turn-388709beab8f.mp3",
+      "ms": 2952
+    },
+    "v_more.bearing_inside": {
+      "src": "/voice/vector/v_more/bearing_inside-388709beab8f.mp3",
+      "ms": 3370
+    },
+    "v_more.bearing_cosine": {
+      "src": "/voice/vector/v_more/bearing_cosine-388709beab8f.mp3",
+      "ms": 2586
+    },
+    "v_more.bearing_offset": {
+      "src": "/voice/vector/v_more/bearing_offset-388709beab8f.mp3",
+      "ms": 2900
+    },
+    "v_more.bearing_result": {
+      "src": "/voice/vector/v_more/bearing_result-388709beab8f.mp3",
+      "ms": 3422
+    },
+    "v_more.express_position": {
+      "src": "/voice/vector/v_more/express_position-388709beab8f.mp3",
+      "ms": 2351
+    },
+    "v_more.hexagon_position": {
+      "src": "/voice/vector/v_more/hexagon_position-388709beab8f.mp3",
+      "ms": 3840
+    },
+    "v_more.box_walk": {
+      "src": "/voice/vector/v_more/box_walk-388709beab8f.mp3",
+      "ms": 3187
+    },
+    "v_more.box_edges": {
+      "src": "/voice/vector/v_more/box_edges-388709beab8f.mp3",
+      "ms": 2508
+    },
+    "v_more.collect": {
+      "src": "/voice/vector/v_more/collect-388709beab8f.mp3",
+      "ms": 2038
+    },
+    "v_more.move_terms": {
+      "src": "/voice/vector/v_more/move_terms-388709beab8f.mp3",
+      "ms": 2691
+    },
+    "v_more.divide_coeff": {
+      "src": "/voice/vector/v_more/divide_coeff-388709beab8f.mp3",
+      "ms": 2429
+    },
+    "v_more.compare": {
+      "src": "/voice/vector/v_more/compare-388709beab8f.mp3",
+      "ms": 2978
+    },
+    "v_more.solve_each": {
+      "src": "/voice/vector/v_more/solve_each-388709beab8f.mp3",
+      "ms": 1515
+    },
+    "v_more.same_ratio": {
+      "src": "/voice/vector/v_more/same_ratio-388709beab8f.mp3",
+      "ms": 3109
+    },
+    "v_more.cross_multiply": {
+      "src": "/voice/vector/v_more/cross_multiply-388709beab8f.mp3",
+      "ms": 2508
+    },
+    "v_more.space_zero": {
+      "src": "/voice/vector/v_more/space_zero-388709beab8f.mp3",
+      "ms": 3500
+    },
+    "v_more.space_point": {
+      "src": "/voice/vector/v_more/space_point-388709beab8f.mp3",
+      "ms": 3866
+    },
+    "v_more.space_foot": {
+      "src": "/voice/vector/v_more/space_foot-388709beab8f.mp3",
+      "ms": 1698
+    },
+    "v_more.space_gap": {
+      "src": "/voice/vector/v_more/space_gap-388709beab8f.mp3",
+      "ms": 2952
+    },
+    "v_more.endpoint_start": {
+      "src": "/voice/vector/v_more/endpoint_start-388709beab8f.mp3",
+      "ms": 2873
+    },
+    "v_more.along_fraction": {
+      "src": "/voice/vector/v_more/along_fraction-388709beab8f.mp3",
+      "ms": 3683
+    },
+    "v_more.solve_system": {
+      "src": "/voice/vector/v_more/solve_system-388709beab8f.mp3",
+      "ms": 2612
+    },
+    "v_more.solve_det": {
+      "src": "/voice/vector/v_more/solve_det-388709beab8f.mp3",
+      "ms": 1802
+    },
+    "v_more.solve_cramer": {
+      "src": "/voice/vector/v_more/solve_cramer-388709beab8f.mp3",
+      "ms": 2900
+    },
+    "v_more.negative_all": {
+      "src": "/voice/vector/v_more/negative_all-388709beab8f.mp3",
+      "ms": 1933
+    },
+    "v_more.opposite": {
+      "src": "/voice/vector/v_more/opposite-388709beab8f.mp3",
+      "ms": 2299
+    },
+    "v_more.sized_size": {
+      "src": "/voice/vector/v_more/sized_size-388709beab8f.mp3",
+      "ms": 2090
+    },
+    "v_more.sized_direction": {
+      "src": "/voice/vector/v_more/sized_direction-388709beab8f.mp3",
+      "ms": 2011
+    },
+    "v_more.proj_normsq": {
+      "src": "/voice/vector/v_more/proj_normsq-388709beab8f.mp3",
+      "ms": 3631
+    },
+    "v_more.proj_result": {
+      "src": "/voice/vector/v_more/proj_result-388709beab8f.mp3",
+      "ms": 3370
+    },
+    "v_more.norm_expand": {
+      "src": "/voice/vector/v_more/norm_expand-388709beab8f.mp3",
+      "ms": 3318
+    },
+    "v_more.dot_isolate": {
+      "src": "/voice/vector/v_more/dot_isolate-388709beab8f.mp3",
+      "ms": 2011
+    },
+    "v_more.law_add": {
+      "src": "/voice/vector/v_more/law_add-388709beab8f.mp3",
+      "ms": 2821
+    },
+    "v_more.substitute": {
+      "src": "/voice/vector/v_more/substitute-388709beab8f.mp3",
+      "ms": 1541
+    },
+    "v_more.zero_move": {
+      "src": "/voice/vector/v_more/zero_move-388709beab8f.mp3",
+      "ms": 2273
+    },
+    "v_more.dircos_identity": {
+      "src": "/voice/vector/v_more/dircos_identity-388709beab8f.mp3",
+      "ms": 3004
+    },
+    "v_more.dircos_pick": {
+      "src": "/voice/vector/v_more/dircos_pick-388709beab8f.mp3",
+      "ms": 2743
+    },
+    "v_more.basis_distribute": {
+      "src": "/voice/vector/v_more/basis_distribute-388709beab8f.mp3",
+      "ms": 1959
+    },
+    "v_more.basis_cycle": {
+      "src": "/voice/vector/v_more/basis_cycle-388709beab8f.mp3",
+      "ms": 2769
+    },
+    "v_more.sin_ratio": {
+      "src": "/voice/vector/v_more/sin_ratio-388709beab8f.mp3",
+      "ms": 3657
+    },
+    "v_more.perp_cross": {
+      "src": "/voice/vector/v_more/perp_cross-388709beab8f.mp3",
+      "ms": 3082
+    },
+    "v_more.perp_sign": {
+      "src": "/voice/vector/v_more/perp_sign-388709beab8f.mp3",
+      "ms": 2664
     }
   }
 }
