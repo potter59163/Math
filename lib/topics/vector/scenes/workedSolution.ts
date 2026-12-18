@@ -2,6 +2,7 @@ import { thVector, type VectorWorkedKey } from '@/lib/content/th.vector';
 import { fillTokens } from '@/lib/core/tokens';
 import type { Answer } from '@/lib/core/types';
 import type { SceneSpecOf, WorkedBeat, WorkedSceneStep } from '@/lib/topics/matrix/scenes/types';
+import { hasDrawing } from '../display';
 import type { VectorItem } from '../types';
 import { workedSteps, type Step } from '../worked';
 import type { ScenePurpose } from './types';
@@ -200,7 +201,10 @@ export function vectorWorkedScene(
   >;
   return {
     template: 'worked_solution',
-    params: { steps },
+    params: {
+      steps,
+      ...(hasDrawing(item.data) && { givens: { topic: 'vector', data: item.data } }),
+    },
     beats,
     captions: {},
     beatMs: voicedBeats(Object.fromEntries(beats.map((beat) => [beat, STEP_MS])), voice),

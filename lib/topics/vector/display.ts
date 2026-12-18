@@ -7,7 +7,7 @@ import type { WorkedLine } from '@/lib/topics/types';
 import type { Given } from './format';
 import { figureExpr, num, term } from './latex';
 import { isSchool, school } from './school';
-import type { PointLabel, Slot, VectorItem } from './types';
+import type { PointLabel, Slot, VectorData, VectorItem } from './types';
 import type { Step } from './worked';
 
 // How a vector item is shown on screen, worked out here so the components only place it. Every number
@@ -35,6 +35,11 @@ function ijkLatex(parts: readonly Slot[]): string {
 }
 
 /** A point as A(1, −2, 3), a vector as a column in square brackets or as ai + bj + ck. */
+/** An item with a picture: a geometry figure, or the fixed hexagon or box of v_express. */
+export function hasDrawing(data: VectorData): boolean {
+  return 'figure' in data || data.form === 'express_hexagon' || data.form === 'express_box';
+}
+
 export function givenLatex({ label, kind, value, notation }: Given): string {
   if (kind === 'point') return `${label}\\left(${value.map(slot).join(', ')}\\right)`;
   if (notation === 'ijk') return `${label} = ${ijkLatex(value)}`;

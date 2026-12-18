@@ -77,8 +77,7 @@ function expectPlayable(spec: VectorScene) {
 const textOf = (spec: VectorScene): string => JSON.stringify(spec.params);
 
 /** A mistake of VECTORS §10 has no drawing of its own yet: its clip is the worked solution. */
-const isWorked = ({ id }: { id: MisconceptionId }) =>
-  sceneFor(id).template === 'worked_solution';
+const isWorked = ({ id }: { id: MisconceptionId }) => sceneFor(id).template === 'worked_solution';
 const OWN_CLIPS = VECTOR_SCENE_COMBOS.filter((combo) => !isWorked(combo));
 const WORKED_CLIPS = VECTOR_SCENE_COMBOS.filter(isWorked);
 
@@ -272,6 +271,29 @@ describe('reveal clips ("ดูวิธีทำ")', () => {
         }
       }
     }
+  });
+
+  it('keep the figure on screen above the steps, since the clip covers the item', () => {
+    const drawn = new Set<string>();
+    for (const { id } of SKILLS) {
+      for (const level of levelsOf(id)) {
+        for (const seed of SEEDS.slice(0, 8)) {
+          const item = generate({ skill: id, difficulty: level, seed });
+          const spec = revealScene(item);
+          const givens = spec.template === 'worked_solution' ? spec.params.givens : undefined;
+          if (!givens) continue;
+          drawn.add(item.data.form);
+          expect(givens).toEqual({ topic: 'vector', data: item.data });
+        }
+      }
+    }
+    expect([...drawn].sort()).toEqual([
+      'express',
+      'express_box',
+      'express_hexagon',
+      'figure_equal',
+      'figure_expr',
+    ]);
   });
 
   it('no mistake of §4 opens a worked solution in place of its own clip, and those of §10 do', () => {

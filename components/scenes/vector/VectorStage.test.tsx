@@ -1,9 +1,11 @@
 import { LazyMotion, domAnimation } from 'motion/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import type { Level } from '@/lib/core/types';
 import type { SceneSpec } from '@/lib/topics/types';
-import { SKILLS, levelsOf } from '@/lib/topics/vector/skills';
-import { VECTOR_UNITS, conceptScene, introScene } from '@/lib/topics/vector/scenes';
+import { generate } from '@/lib/topics/vector/generators';
+import { SKILLS, levelsOf, type SkillId } from '@/lib/topics/vector/skills';
+import { VECTOR_UNITS, conceptScene, introScene, revealScene } from '@/lib/topics/vector/scenes';
 import { VECTOR_SCENE_COMBOS, vectorCaughtExample } from '@/lib/topics/vector/scenes/catalog';
 import { SceneStage } from '../SceneStage';
 import { BeatClockContext } from '../svg';
@@ -77,5 +79,30 @@ describe('the vector templates on SceneStage', () => {
     for (const spec of specs) {
       for (const beat of spec.waits ?? []) expect(frame(spec, beat)).toContain('role="button"');
     }
+  });
+});
+
+describe('a worked solution of a vector item', () => {
+  const first = (skill: SkillId, level: Level, form: string) => {
+    for (let seed = 1; seed < 200; seed += 1) {
+      const item = generate({ skill, difficulty: level, seed });
+      if (item.data.form === form) return item;
+    }
+    throw new Error(`no ${form} item in 200 seeds`);
+  };
+
+  it('keeps the picture of the item above its steps from the first beat', () => {
+    for (const [level, form, name] of [
+      [1, 'express_box', 'ABCDEFGH'],
+      [2, 'express_hexagon', 'ABCDEF'],
+    ] as const) {
+      const spec = revealScene(first('v_express', level, form));
+      expect(frame(spec, spec.beats[0])).toContain(`aria-label="${name}"`);
+    }
+  });
+
+  it('draws no picture for an item without one', () => {
+    const spec = revealScene(generate({ skill: 'v_dot', difficulty: 1, seed: 1 }));
+    expect(frame(spec, spec.beats[0])).not.toContain('role="img"');
   });
 });
