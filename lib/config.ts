@@ -17,6 +17,11 @@ export const CONFIG = {
     minFirstTryCorrect: 3,
     minFirstTryCorrectIfPretestCorrect: 1,
     minLevelToPass: 2,
+    /**
+     * Topics whose skills pass only with a clean answer at their top level, the level of the mock
+     * midterm, so that finishing the topic means being able to do the school's exam (Potter, 18 Dec 2026).
+     */
+    topLevelToPass: ['vector'] as readonly string[],
   },
   difficulty: { window: 6, upAt: 0.85, downAt: 0.5, minAttemptsAtLevel: 2 },
   misconception: { activeAtCount: 2, resolveAfterTargetedCorrect: 2 },

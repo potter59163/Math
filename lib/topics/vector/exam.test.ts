@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Answer } from '@/lib/core/types';
 import { buildExam, EXAM_BLUEPRINT, EXAM_SETS, examItems, examScore, markExam } from './exam';
 import { regenerate } from './generators';
+import { isZeroVec } from './ops';
 import { validateVectorItem } from './rules';
 import { skillById } from './skills';
 
@@ -36,6 +37,21 @@ describe('the mock midterm', () => {
       items.forEach((item, index) => {
         expect(EXAM_BLUEPRINT[index].fits?.(item) ?? true, `row ${index + 1}`).toBe(true);
       });
+    }
+  });
+
+  // As the school's test asks them (Potter, 18 Dec 2026): the bearing of the end of a journey, the
+  // length of a difference such as 3u − 2v, and a vector parallel to another, which points either way.
+  it('asks for a bearing in item 1, |pu − qv| in item 9 and a parallel vector in item 10', () => {
+    for (const items of sets) {
+      expect(items[0].data).toMatchObject({ form: 'bearing_walk', ask: 'bearing' });
+      const ninth = items[8].data;
+      if (ninth.form !== 'magnitude_combo') throw new Error(`item 9 is ${ninth.form}`);
+      expect(ninth.terms.some(({ k }) => k < 0)).toBe(true);
+      const tenth = items[9].data;
+      if (tenth.form !== 'sized_like') throw new Error(`item 10 is ${tenth.form}`);
+      expect(tenth.parallel).toBe(true);
+      expect([tenth.u, tenth.v].some(isZeroVec)).toBe(false);
     }
   });
 

@@ -81,7 +81,8 @@ export type MisconceptionId =
   | 'V52_DIRCOS_ANGLE_SUM'
   | 'V53_BASIS_ORDER'
   | 'V54_SIN_AS_COS'
-  | 'V55_SIN_NO_NORMS';
+  | 'V55_SIN_NO_NORMS'
+  | 'V56_PARALLEL_ONE_WAY';
 
 /** The only angles an item may ask for or give (docs/VECTORS.md §2). */
 export const STANDARD_ANGLES = [0, 30, 45, 60, 90, 120, 135, 150, 180] as const;
@@ -267,7 +268,8 @@ export type SchoolData =
   | { form: 'opposite_unit'; v: Vec; length: number }
   /**
    * A vector as long as pu + qv (`size` is [p, q]) that points the way of ru + sv (`like` is [r, s]),
-   * or against it.
+   * or against it. When `parallel` is set the item asks for one parallel to ru + sv, which points either
+   * way, and names the one whose first component is positive; `opposite` then says which way that is.
    */
   | {
       form: 'sized_like';
@@ -276,6 +278,7 @@ export type SchoolData =
       size: [number, number];
       like: [number, number];
       opposite: boolean;
+      parallel?: true;
     }
   /** The vector projection of u on v. */
   | { form: 'projection'; u: Vec; v: Vec }

@@ -71,6 +71,7 @@ const TABLE_10: typeof TABLE_4_1 = [
   { id: 'V53_BASIS_ORDER', skill: 'v_cross_use', levels: [1] },
   { id: 'V54_SIN_AS_COS', skill: 'v_cross_use', levels: [2] },
   { id: 'V55_SIN_NO_NORMS', skill: 'v_cross_use', levels: [2] },
+  { id: 'V56_PARALLEL_ONE_WAY', skill: 'v_scaled', levels: [3] },
 ];
 
 const seedArb = fc.integer({ min: 0, max: 0xffffffff });

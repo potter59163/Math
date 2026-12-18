@@ -9,24 +9,30 @@ export function rollingRate(attempts: FirstAttempt[], config: LearnerConfig = CO
   return recent.filter(({ countsCorrect }) => countsCorrect).length / recent.length;
 }
 
-/** The level of the skill after its latest attempt, one step at most (SPEC §7.3). */
+/**
+ * The level of the skill after its latest attempt, one step at most (SPEC §7.3). Below the level the
+ * skill passes at, P(L) ≥ 0.95 is enough to go up, as it always was from L1: a skill that passes at
+ * its top level then gets there without six right answers in a row after one slip.
+ */
 export function nextLevel(
   level: Level,
   attempts: FirstAttempt[],
   pKnown: number,
   maxLevel: Level,
   config: LearnerConfig = CONFIG,
+  passLevel: Level = config.mastery.minLevelToPass as Level,
 ): Level {
   if (attempts.length === 0) return level;
   const { upAt, downAt, minAttemptsAtLevel } = config.difficulty;
   const rolling = rollingRate(attempts, config);
+  const latest = attempts[attempts.length - 1];
 
-  if (!attempts[attempts.length - 1].countsCorrect) {
+  if (!latest.countsCorrect) {
     return rolling <= downAt && level > 1 ? ((level - 1) as Level) : level;
   }
   if (level >= maxLevel) return level;
   const doneHere = attempts.filter((attempt) => attempt.level === level).length;
   const steady = rolling >= upAt && doneHere >= minAttemptsAtLevel;
-  const sureOfL1 = level === 1 && pKnown >= config.mastery.pKnown;
-  return steady || sureOfL1 ? ((level + 1) as Level) : level;
+  const sure = level < passLevel && latest.level >= level && pKnown >= config.mastery.pKnown;
+  return steady || sure ? ((level + 1) as Level) : level;
 }

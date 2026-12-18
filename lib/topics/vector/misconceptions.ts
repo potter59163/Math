@@ -783,7 +783,8 @@ export const CATALOG: MisconceptionEntry[] = [
         candidate: (data) => asVector(opposite(data).map((part) => part.neg())),
       }),
       on('sized_like', {
-        applies: ({ opposite: against }) => against,
+        // An item that says "opposite". One that says "parallel" points against it under V56.
+        applies: ({ opposite: against, parallel }) => against && !parallel,
         candidate: (data) => asVector(sizedLike(data).map((part) => part.neg())),
       }),
     ],
@@ -910,6 +911,18 @@ export const CATALOG: MisconceptionEntry[] = [
     scene: WORKED,
     probes: [{ skill: 'v_cross_use', levels: [2] }],
     variants: [on('sin_from_cross', { candidate: ({ u, v }) => asSurd(norm(cross(u, v))) })],
+  }),
+  entry({
+    id: 'V56_PARALLEL_ONE_WAY',
+    scene: WORKED,
+    probes: [{ skill: 'v_scaled', levels: [3] }],
+    variants: [
+      on('sized_like', {
+        // Parallel read as the same way alone, when the vector the item names points against ru + sv.
+        applies: ({ parallel, opposite: against }) => parallel === true && against,
+        candidate: (data) => asVector(sizedLike(data).map((part) => part.neg())),
+      }),
+    ],
   }),
 ];
 

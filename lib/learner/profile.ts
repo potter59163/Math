@@ -14,9 +14,9 @@ import type { MisconceptionId, SkillId } from '@/lib/topics/types';
 import { logActivity } from './activity';
 import { guessRate, updateKnown } from './bkt';
 import { nextLevel } from './difficulty';
-import { meetsMastery } from './mastery';
+import { meetsMastery, passLevelOf } from './mastery';
 import { isOpen, onCaught, onTargetedAnswer } from './misconceptionStatus';
-import { isUnitPassed, nextSkill } from './progress';
+import { hasPassed, isUnitPassed, nextSkill } from './progress';
 import type {
   AttemptEvent,
   AttemptOutcome,
@@ -117,9 +117,10 @@ export function applyPretest<P extends LearnerProfile>(
   for (const [id, result] of Object.entries(results)) {
     if (!result) continue;
     if (result.outcome === 'correct') {
+      // Its one-item check is at the level it passes at, so one right answer there passes it.
       skills[id] = {
         ...newSkillState(correct),
-        level: config.mastery.minLevelToPass as Level,
+        level: passLevelOf(id, config),
         pretestCorrect: true,
       };
       continue;
@@ -176,7 +177,8 @@ export function applyAttempt<P extends LearnerProfile>(
   ];
   const pKnown = updateKnown(before.pKnown, countsCorrect, guessRate(item, config), config);
   const { maxLevel, unit } = skillOf(skill);
-  const level = nextLevel(before.level, attempts, pKnown, maxLevel, config);
+  const passLevel = passLevelOf(skill, config);
+  const level = nextLevel(before.level, attempts, pKnown, maxLevel, config, passLevel);
   // Any right answer ends the streak: the screen has just said so, even if BKT reads a deep hint as
   // wrong. R7 then starts counting again, so a stuck student is not sent to the solution every time.
   const streak = correct ? 0 : before.wrongStreak + 1;
@@ -191,7 +193,7 @@ export function applyAttempt<P extends LearnerProfile>(
     lastSeen: itemNo,
   };
   const hasOpen = openMisconceptions({ misconceptions }, skill).length > 0;
-  const passed = before.passed || meetsMastery(state, hasOpen, config);
+  const passed = before.passed || meetsMastery(state, hasOpen, config, passLevel);
 
   const xp = xpFor(correct, hintLevel);
   const combo = comboAfter(profile.combo, correct, hintLevel);
@@ -207,7 +209,8 @@ export function applyAttempt<P extends LearnerProfile>(
     activity: logActivity(profile.activity, at, xp + bonusXp),
   };
 
-  const justPassed = passed && !before.passed;
+  // Not the latch alone: a skill passed before its topic asked for the top level passes again here.
+  const justPassed = hasPassed(next, skill, config) && !hasPassed(profile, skill, config);
   return {
     profile: next,
     outcome: {

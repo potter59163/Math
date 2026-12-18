@@ -13,10 +13,11 @@ import type { LearnerProfile, MisconceptionState, SkillState } from '@/lib/learn
 import { packOf, unitOf } from '@/lib/topics';
 import { badgesOf, type Badge } from './rewards';
 
+// A vector skill passes only with a clean answer at its top level (Potter, 18 Dec 2026).
 const passed: SkillState = {
   pKnown: 0.99,
-  level: 2,
-  attempts: [],
+  level: 3,
+  attempts: [{ level: 3, countsCorrect: true, clean: true, timeMs: 1000 }],
   passed: true,
   wrongStreak: 0,
   stuck: false,

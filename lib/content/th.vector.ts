@@ -125,6 +125,8 @@ export const thVector = {
     V53_BASIS_ORDER: 'สลับลำดับของ i, j, k แล้วไม่เปลี่ยนเครื่องหมาย',
     V54_SIN_AS_COS: 'หา cos θ จากผลคูณเชิงสเกลาร์ แทน sin θ',
     V55_SIN_NO_NORMS: 'ตอบ |u × v| โดยไม่หารด้วย |u||v|',
+    // TODO(review) a vector parallel to another may point either way (Potter, 18 Dec 2026).
+    V56_PARALLEL_ONE_WAY: 'คิดว่าเวกเตอร์ที่ขนานกันต้องมีทิศเดียวกันเท่านั้น',
   },
 
   // TODO(review): short names, at most 16 code units so a path note fits one line.
@@ -180,10 +182,12 @@ export const thVector = {
     V49_ZERO_SUM_SUPPLEMENT: 'มุมในสามเหลี่ยม',
     V50_DIRCOS_REVERSED: 'ใช้ BA แทน AB',
     V51_DIRCOS_NOT_DIVIDED: 'ยังไม่หารขนาด',
-    V52_DIRCOS_ANGLE_SUM: 'รวมมุมเป็น 180°',
+    // A path note never has a digit in it, so 180° is a straight angle here.
+    V52_DIRCOS_ANGLE_SUM: 'รวมมุมเป็นมุมตรง',
     V53_BASIS_ORDER: 'ลำดับ i j k ผิด',
     V54_SIN_AS_COS: 'ตอบ cos แทน sin',
     V55_SIN_NO_NORMS: 'ลืมหารขนาด',
+    V56_PARALLEL_ONE_WAY: 'ขนานแค่ทิศเดียว',
   },
 
   // TODO(review): L2 hints, from docs/VECTORS.md §4.
@@ -249,6 +253,8 @@ export const thVector = {
     V53_BASIS_ORDER: 'i × j = k, j × k = i, k × i = j ถ้าสลับลำดับ ผลคูณจะกลับทิศ เช่น j × i = −k',
     V54_SIN_AS_COS: 'sin θ มาจากขนาดของผลคูณเชิงเวกเตอร์: |u × v| = |u||v| sin θ',
     V55_SIN_NO_NORMS: '|u × v| = |u||v| sin θ จึงต้องหารด้วย |u||v|',
+    V56_PARALLEL_ONE_WAY:
+      'เวกเตอร์ที่ขนานกันมีได้ทั้งทิศเดียวกันและทิศตรงข้าม ดูว่าโจทย์ต้องการตัวไหน',
   },
 
   // TODO(review): L1 hints, one principle per item form, with no tokens to fill.
@@ -371,6 +377,9 @@ export const thVector = {
     opposite_unit: 'จงหาเวกเตอร์ที่ยาว {{length}} หน่วย และมีทิศตรงข้ามกับ v',
     sized_like_same: 'จงหาเวกเตอร์ที่มีขนาดเท่ากับขนาดของ {{size}} และมีทิศเดียวกับ {{like}}',
     sized_like_opposite: 'จงหาเวกเตอร์ที่มีขนาดเท่ากับขนาดของ {{size}} และมีทิศตรงข้ามกับ {{like}}',
+    // TODO(review) a vector parallel to another, which points either way (Potter, 18 Dec 2026).
+    sized_like_parallel:
+      'จงหาเวกเตอร์ที่มีขนาดเท่ากับขนาดของ {{size}} และขนานกับ {{like}} โดยองค์ประกอบแรกเป็นจำนวนบวก',
     projection: 'จงหาเวกเตอร์ภาพฉายของ u บน v',
     foot: 'H เป็นจุดบนเส้นตรง BC ที่ทำให้ AH ตั้งฉากกับ BC จงหาจุด H',
     norm_sum: 'กำหนด |u| = {{a}}, |v| = {{b}} และ u · v = {{dot}} จงหา |{{target}}|',
@@ -509,6 +518,8 @@ export const thVector = {
     sized_size: 'หาขนาดที่โจทย์ต้องการก่อน',
     sized_direction: 'หาเวกเตอร์ที่บอกทิศทาง และขนาดของมัน',
     sized_result: 'ทำให้ยาวหนึ่งหน่วย แล้วคูณด้วยขนาดที่ต้องการ',
+    // TODO(review) the last step of a parallel item (Potter, 18 Dec 2026).
+    sized_parallel: 'ขนานได้ทั้งทิศเดียวกันและทิศตรงข้าม เลือกตัวที่องค์ประกอบแรกเป็นบวก',
     proj_dot: 'หาผลคูณเชิงสเกลาร์ของเวกเตอร์ทั้งสอง',
     proj_normsq: 'หาขนาดกำลังสองของ v ซึ่งเป็นเวกเตอร์ที่รับภาพฉาย',
     proj_result: 'ภาพฉายคืออัตราส่วนนี้ คูณกับ v',

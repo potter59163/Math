@@ -3,6 +3,7 @@ import { classify } from '@/lib/core/classify';
 import { Rational } from '@/lib/core/rational';
 import { Surd } from '@/lib/core/surd';
 import type { Answer, Level } from '@/lib/core/types';
+import { promptParts } from './display';
 import { assemble, generate } from './generators';
 import { validateVectorItem } from './rules';
 import type { SkillId } from './skills';
@@ -154,12 +155,29 @@ describe('v_bearing: journeys and three-figure bearings (§10.1)', () => {
     expect(invalid(1, walk(4, 40, 6, 160, 'distance'))).toBe(false);
   });
 
-  it('L3 asks for the distance and for the bearing', () => {
+  // A student passes a skill at its top level (Potter, 18 Dec 2026), so L3 asks for the bearing of the
+  // end, whose working finds the distance first, as a school test asks for both.
+  it('L3 asks for the bearing, and a probe for V28 asks for the distance', () => {
     const counts = tally('v_bearing', 3, ({ data }) =>
       data.form === 'bearing_walk' ? data.ask : data.form,
     );
-    expect(counts.get('distance')).toBeGreaterThan(100);
-    expect(counts.get('bearing')).toBeGreaterThan(100);
+    expect([...counts]).toEqual([['bearing', 400]]);
+    for (let seed = 0; seed < 20; seed += 1) {
+      const probe = generate({
+        skill: 'v_bearing',
+        difficulty: 3,
+        seed,
+        target: 'V28_BEARING_TURN_AS_INSIDE',
+      });
+      expect(probe.data).toMatchObject({ form: 'bearing_walk', ask: 'distance' });
+    }
+  });
+
+  it('L3 finds the distance on the way to the bearing', () => {
+    const built = item('v_bearing', 3, walk(20, 40, 10, 160, 'bearing'));
+    const labels = workedSteps(built).map(({ labelKey }) => labelKey);
+    expect(labels.indexOf('journey_root')).toBeGreaterThan(-1);
+    expect(labels.indexOf('journey_root')).toBeLessThan(labels.indexOf('bearing_result'));
   });
 
   it('writes a bearing in three figures and names the compass in Thai', () => {
@@ -603,6 +621,87 @@ describe('v_scaled: a vector made to order (§10.7)', () => {
     // √5 / 2√2 = √10 / 4.
     expect(built.correct).toEqual(roots([1, 2, 10], [1, 2, 10]));
     expect(built.prompt.params).toEqual({ size: 'u', like: 'u + v' });
+  });
+
+  // A school sheet asks for a vector parallel to another, which points either way (Potter, 18 Dec 2026).
+  // The answer box takes one vector, so the item names the one whose first component is positive.
+  const parallelTo = {
+    form: 'sized_like' as const,
+    u: vec(1, 3),
+    v: vec(3, 1),
+    size: [1, 1] as [number, number],
+    like: [1, -1] as [number, number],
+    parallel: true as const,
+  };
+
+  it('L3: parallel to u − v = (−2, 2) and as long as u + v = (4, 4) is ±(4, −4), so (4, −4)', () => {
+    // |u + v| = 4√2 and |u − v| = 2√2, so ±2(u − v); the positive first component is against u − v.
+    const built = item('v_scaled', 3, { ...parallelTo, opposite: true });
+    expect(built.correct).toEqual(column(4, -4));
+    expect(ids(built)).toEqual(['V42_SCALED_NOT_UNIT', 'V56_PARALLEL_ONE_WAY']);
+    // Parallel read as the same direction only: twice u − v.
+    expect(caught(built, 'V56_PARALLEL_ONE_WAY')).toEqual(column(-4, 4));
+    expect(caught(built, 'V42_SCALED_NOT_UNIT')).toEqual(roots([8, 1, 2], [-8, 1, 2]));
+    expect(built.prompt).toEqual({
+      key: 'sized_like_parallel',
+      params: { size: 'u + v', like: 'u − v' },
+    });
+    expectWorked(built, 3);
+    expect(workedSteps(built).at(-1)?.labelKey).toBe('sized_parallel');
+    // Both signs, then an arrow to the one the item names: a comma read as a list of two answers.
+    expect(workedSteps(built).at(-1)?.latex).toMatch(/^\\pm .* = \\pm .* \\;\\Rightarrow\\; /);
+  });
+
+  it('keeps u + v and u − v each on one line of the question', () => {
+    // At the edge of a 360px screen "u +" and "v" on two lines read as two expressions.
+    const built = item('v_scaled', 3, { ...parallelTo, opposite: true });
+    const words = promptParts(built)
+      .map((part) => ('text' in part ? part.text : ''))
+      .join('');
+    expect(words).toContain('u\u00a0+\u00a0v');
+    expect(words).toContain('u\u00a0−\u00a0v');
+    expect(words).not.toMatch(/[u-v] [+−] [u-v]/);
+  });
+
+  it('L3: parallel along the vector named, when its first component is already positive', () => {
+    // Parallel to u + v = (4, 4), 4√2 long, and as long as u − v = (−2, 2), 2√2 long: ±½(4, 4).
+    const built = item('v_scaled', 3, {
+      ...parallelTo,
+      size: [1, -1],
+      like: [1, 1],
+      opposite: false,
+    });
+    // 2√2 / 4√2 = 1/2 of (4, 4).
+    expect(built.correct).toEqual(column(2, 2));
+    expect(ids(built)).toEqual(['V42_SCALED_NOT_UNIT']);
+  });
+
+  it('L3 refuses a parallel item that points the wrong way or has no first component to go by', () => {
+    const invalid = (data: VectorData) => validateVectorItem(assemble('v_scaled', 3, data)).ok;
+    expect(invalid({ ...parallelTo, opposite: false })).toBe(false);
+    // u − v = (0, 2, −1) names no sign for a first component, though it may give a direction.
+    const flat = { u: vec(1, 2, 1), v: vec(1, 0, 2), opposite: false } as const;
+    expect(invalid({ ...parallelTo, ...flat })).toBe(false);
+    expect(invalid({ form: 'sized_like', size: [1, 1], like: [1, -1], ...flat })).toBe(true);
+  });
+
+  it('L3 refuses a zero vector or two parallel ones among those given', () => {
+    const invalid = (u: [number, number], v: [number, number]) =>
+      validateVectorItem(
+        assemble('v_scaled', 3, {
+          form: 'sized_like',
+          u: vec(...u),
+          v: vec(...v),
+          size: [1, 1],
+          like: [1, -1],
+          opposite: false,
+        }),
+      ).ok;
+    expect(invalid([0, 0], [1, 3])).toBe(false);
+    expect(invalid([2, 1], [0, 0])).toBe(false);
+    expect(invalid([1, 2], [2, 4])).toBe(false);
+    // u + v = (3, 1) and u − v = (−1, 3) are both √10 long.
+    expect(invalid([1, 2], [2, -1])).toBe(true);
   });
 });
 
