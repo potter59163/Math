@@ -44,6 +44,16 @@ const TABLE_10: typeof TABLE_4_1 = [
   { id: 'V27_RESULTANT_ADD', skill: 'v_bearing', levels: [1, 2, 3] },
   { id: 'V28_BEARING_TURN_AS_INSIDE', skill: 'v_bearing', levels: [2, 3] },
   { id: 'V29_BEARING_OFFSET_ONLY', skill: 'v_bearing', levels: [3] },
+  { id: 'V30_EXPRESS_REVERSED', skill: 'v_express', levels: [1, 2, 3] },
+  { id: 'V31_EXPRESS_NO_HALF', skill: 'v_express', levels: [2] },
+  { id: 'V32_EXPRESS_RATIO_SWAPPED', skill: 'v_express', levels: [3] },
+  { id: 'V33_EQ_MOVE_SIGN', skill: 'v_vector_eq', levels: [1, 2] },
+  { id: 'V34_EQ_RATIO_FLIP', skill: 'v_vector_eq', levels: [1, 3] },
+  { id: 'V35_SPACE_COMPLEMENT', skill: 'v_space', levels: [1, 2] },
+  { id: 'V36_SPACE_SIGNED_DISTANCE', skill: 'v_space', levels: [2] },
+  { id: 'V37_ENDPOINT_WRONG_WAY', skill: 'v_endpoint', levels: [1, 2] },
+  { id: 'V38_SECTION_SWAPPED', skill: 'v_endpoint', levels: [3] },
+  { id: 'V39_SOLVE_TRANSPOSED', skill: 'v_solve', levels: [1, 2, 3] },
 ];
 
 const seedArb = fc.integer({ min: 0, max: 0xffffffff });

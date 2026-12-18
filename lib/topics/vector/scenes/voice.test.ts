@@ -23,6 +23,9 @@ import { VECTOR_TAKES, VECTOR_VOICE, estimatedMs } from './voice';
 
 const SEEDS = [1, 20261124, 7919, 31337, 4242, 99];
 
+/** The take that holds the steps of the skills of VECTORS §10. */
+const SCHOOL_TAKE: VoiceTake = 'v_more';
+
 const scenes = [
   ...SEEDS.flatMap((seed) =>
     VECTOR_SCENE_COMBOS.map((combo) => vectorCaughtExample(combo, seed)?.spec),
@@ -98,9 +101,20 @@ describe('the voice of the vector clips', () => {
   });
 
   it('comes to about the credits VECTORS §5 planned for', () => {
-    const { total, lines } = estimate(VECTOR_VOICE);
+    const takes = VECTOR_TAKES.filter((take) => take !== SCHOOL_TAKE);
+    const { total, lines } = estimate({ ...VECTOR_VOICE, takes });
     expect(lines).toBeLessThanOrEqual(180);
     expect(total).toBeLessThanOrEqual(8000);
+  });
+
+  // The steps of the skills added for a school's sheets (VECTORS §10.12) are one more take, which
+  // Potter has not agreed to record yet. This is what recording it would add.
+  it('keeps the take of §10 to the credits §10.12 says it would cost', () => {
+    expect(VECTOR_TAKES).toContain(SCHOOL_TAKE);
+    expect((vectorRecorded.takes as Record<string, string>)[SCHOOL_TAKE]).toBeUndefined();
+    const { total, lines } = estimate({ ...VECTOR_VOICE, takes: [SCHOOL_TAKE] });
+    expect(lines).toBeLessThanOrEqual(60);
+    expect(total).toBeLessThanOrEqual(2600);
   });
 });
 

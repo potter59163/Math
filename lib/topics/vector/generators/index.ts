@@ -14,8 +14,11 @@ import type {
 import { angle } from './angle';
 import { area } from './area';
 import { bearing } from './bearing';
+import { combo } from './combo';
 import { cross } from './cross';
 import { dot } from './dot';
+import { endpoint } from './endpoint';
+import { express } from './express';
 import { geom } from './geom';
 import { linear } from './linear';
 import { magnitude } from './magnitude';
@@ -23,7 +26,9 @@ import { parallel } from './parallel';
 import { perp } from './perp';
 import { points } from './points';
 import { quantity } from './quantity';
+import { space } from './space';
 import { unit } from './unit';
+import { vectorEq } from './vectorEq';
 import { volume } from './volume';
 
 /**
@@ -36,8 +41,13 @@ const GENERATORS: Record<SkillId, SkillGenerator> = {
   v_quantity: quantity,
   v_geom: geom,
   v_bearing: bearing,
+  v_express: express,
+  v_vector_eq: vectorEq,
+  v_space: space,
   v_points: points,
+  v_endpoint: endpoint,
   v_linear: linear,
+  v_solve: combo,
   v_parallel: parallel,
   v_magnitude: magnitude,
   v_unit: unit,

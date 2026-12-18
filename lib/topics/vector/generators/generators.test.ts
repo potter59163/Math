@@ -150,7 +150,17 @@ describe('slip and shape_error on vector items', () => {
 
   it('covers every skill whose answer is a vector', () => {
     expect([...new Set(VECTOR_SKILL_LEVELS.map(([skill]) => skill))].sort()).toEqual(
-      ['v_cross', 'v_linear', 'v_points', 'v_unit'].sort(),
+      [
+        'v_cross',
+        'v_linear',
+        'v_points',
+        'v_unit',
+        'v_express',
+        'v_vector_eq',
+        'v_space',
+        'v_endpoint',
+        'v_solve',
+      ].sort(),
     );
   });
 

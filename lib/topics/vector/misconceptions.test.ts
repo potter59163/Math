@@ -599,12 +599,17 @@ describe('the catalog', () => {
   });
 
   it('then has those of §10, appended so no earlier diagnostic changes its place', () => {
-    expect(CATALOG.slice(26).map((entry) => entry.id)).toEqual([
+    const added = CATALOG.slice(26);
+    expect(added.slice(0, 3).map((entry) => entry.id)).toEqual([
       'V27_RESULTANT_ADD',
       'V28_BEARING_TURN_AS_INSIDE',
       'V29_BEARING_OFFSET_ONLY',
     ]);
-    for (const entry of CATALOG.slice(26)) {
+    // Numbered in the order they were added, with no gap: V27, V28, …
+    expect(added.map((entry) => Number(entry.id.slice(1, 3)))).toEqual(
+      added.map((_, index) => 27 + index),
+    );
+    for (const entry of added) {
       expect(sceneFor(entry.id).template).toBe('worked_solution');
     }
   });

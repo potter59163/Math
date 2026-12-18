@@ -5,7 +5,24 @@ import { Surd } from '@/lib/core/surd';
 import type { DiagnosticAnswer, ItemKind, Level } from '@/lib/core/types';
 import { rationalCos, turnOf, walkOffset } from './bearing';
 import { figureKey } from './format';
-import { cross, det2, dot, isZeroVec, norm, normSq, sinOf, sub, sum, toSurds, triple } from './ops';
+import {
+  add,
+  cross,
+  det2,
+  dot,
+  isZeroVec,
+  norm,
+  normSq,
+  sinOf,
+  sub,
+  sum,
+  toSurds,
+  triple,
+} from './ops';
+import { cramer, transposed } from './school/combo';
+import { along } from './school/endpoint';
+import { expressed, withRatioSwapped, withoutHalves } from './school/express';
+import { dropped, gap, isPlane, projected } from './school/space';
 import type { SkillId } from './skills';
 import {
   askedValue,
@@ -611,6 +628,126 @@ export const CATALOG: MisconceptionEntry[] = [
         candidate: (data) => {
           const offset = walkOffset(data);
           return offset === null ? null : asScalar(Rational.of(offset));
+        },
+      }),
+    ],
+  }),
+  entry({
+    id: 'V30_EXPRESS_REVERSED',
+    scene: WORKED,
+    probes: [{ skill: 'v_express', levels: [1, 2, 3] }],
+    variants: [on('express', { candidate: (data) => asVector(toSurds(negate(expressed(data)))) })],
+  }),
+  entry({
+    id: 'V31_EXPRESS_NO_HALF',
+    scene: WORKED,
+    probes: [{ skill: 'v_express', levels: [2] }],
+    variants: [
+      on('express', {
+        candidate: (data) => {
+          const doubled = withoutHalves(data);
+          return doubled && asVector(toSurds(doubled));
+        },
+      }),
+    ],
+  }),
+  entry({
+    id: 'V32_EXPRESS_RATIO_SWAPPED',
+    scene: WORKED,
+    probes: [{ skill: 'v_express', levels: [3] }],
+    variants: [
+      on('express', {
+        candidate: (data) => {
+          const swapped = withRatioSwapped(data);
+          return swapped && asVector(toSurds(swapped));
+        },
+      }),
+    ],
+  }),
+  entry({
+    id: 'V33_EQ_MOVE_SIGN',
+    scene: WORKED,
+    probes: [{ skill: 'v_vector_eq', levels: [1, 2] }],
+    variants: [
+      on('eq_ratio', {
+        // pu + ru = sv + qv: each term crossed the equals sign with its sign unchanged.
+        candidate: ({ p, q, r, s }) => (p + r === 0 ? null : asScalar(Rational.of(s + q, p + r))),
+      }),
+      on('eq_coeff', {
+        candidate: ({ x, y, right }) =>
+          asVector(
+            toSurds([Rational.of(right[0] + x[1], x[0]), Rational.of(right[1] + y[1], y[0])]),
+          ),
+      }),
+    ],
+  }),
+  entry({
+    id: 'V34_EQ_RATIO_FLIP',
+    scene: WORKED,
+    probes: [{ skill: 'v_vector_eq', levels: [1, 3] }],
+    variants: [
+      on('eq_ratio', { candidate: ({ p, q, r, s }) => asScalar(Rational.of(p - r, s - q)) }),
+      // a : c = k : b, with k on the wrong side of its ratio.
+      on('eq_parallel', { candidate: ({ a, b, c }) => asScalar(Rational.of(a * b, c)) }),
+    ],
+  }),
+  entry({
+    id: 'V35_SPACE_COMPLEMENT',
+    scene: WORKED,
+    probes: [{ skill: 'v_space', levels: [1, 2] }],
+    variants: [
+      on('space_projection', {
+        candidate: ({ P, onto }) => asVector(toSurds(dropped(P, onto))),
+      }),
+      on('space_distance', {
+        candidate: ({ P, from }) => (from === 'origin' ? null : asSurd(norm(projected(P, from)))),
+      }),
+    ],
+  }),
+  entry({
+    id: 'V36_SPACE_SIGNED_DISTANCE',
+    scene: WORKED,
+    probes: [{ skill: 'v_space', levels: [2] }],
+    variants: [
+      on('space_distance', {
+        applies: ({ from }) => isPlane(from),
+        candidate: (data) => {
+          const coordinate = gap(data).find((part) => !part.isZero());
+          return coordinate && coordinate.sign() < 0 ? asRational(coordinate) : null;
+        },
+      }),
+    ],
+  }),
+  entry({
+    id: 'V37_ENDPOINT_WRONG_WAY',
+    scene: WORKED,
+    probes: [{ skill: 'v_endpoint', levels: [1, 2] }],
+    variants: [
+      on('endpoint', {
+        candidate: ({ known, v, ask }) =>
+          asVector(toSurds(ask === 'end' ? sub(known, v) : add(known, v))),
+      }),
+    ],
+  }),
+  entry({
+    id: 'V38_SECTION_SWAPPED',
+    scene: WORKED,
+    probes: [{ skill: 'v_endpoint', levels: [3] }],
+    variants: [
+      on('point_along', {
+        candidate: (data) => asVector(toSurds(along({ ...data, m: data.n, n: data.m }))),
+      }),
+    ],
+  }),
+  entry({
+    id: 'V39_SOLVE_TRANSPOSED',
+    scene: WORKED,
+    probes: [{ skill: 'v_solve', levels: [1, 2, 3] }],
+    variants: [
+      on('combo_solve', {
+        candidate: ({ vectors, a }) => {
+          const found = cramer(transposed(vectors), a);
+          return found && asVector(toSurds(found));
         },
       }),
     ],

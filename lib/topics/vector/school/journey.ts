@@ -121,7 +121,10 @@ export const bearingWalk: FormSpec<'bearing_walk'> = {
         labelKey: 'bearing_turn',
         latex: `${degrees(high)} - ${degrees(low)} = ${degrees(turn)}`,
       },
-      { labelKey: 'bearing_inside', latex: `C = 180^\\circ - ${degrees(turn)} = ${degrees(inside)}` },
+      {
+        labelKey: 'bearing_inside',
+        latex: `C = 180^\\circ - ${degrees(turn)} = ${degrees(inside)}`,
+      },
       {
         labelKey: 'bearing_cosine',
         latex: `d^2 = ${a}^2 + ${b}^2 - 2(${a})(${b})\\cos ${degrees(inside)} = ${num(walkSq(data))}`,

@@ -6,8 +6,13 @@ export type SkillId =
   | 'v_quantity'
   | 'v_geom'
   | 'v_bearing'
+  | 'v_express'
+  | 'v_vector_eq'
+  | 'v_space'
   | 'v_points'
+  | 'v_endpoint'
   | 'v_linear'
+  | 'v_solve'
   | 'v_parallel'
   | 'v_magnitude'
   | 'v_unit'
@@ -37,8 +42,14 @@ export const SKILLS: Skill[] = [
   skill('v_quantity', 11, []),
   skill('v_geom', 11, ['v_quantity']),
   skill('v_bearing', 11, ['v_geom']),
+  skill('v_express', 11, ['v_geom']),
+  skill('v_vector_eq', 11, ['v_express']),
+  // The school's sheet on space has no third kind of question.
+  skill('v_space', 12, ['v_quantity'], 2),
   skill('v_points', 12, ['v_quantity']),
+  skill('v_endpoint', 12, ['v_points']),
   skill('v_linear', 12, ['v_points', 'v_geom']),
+  skill('v_solve', 12, ['v_linear']),
   skill('v_parallel', 12, ['v_linear']),
   skill('v_magnitude', 13, ['v_points']),
   skill('v_unit', 13, ['v_magnitude', 'v_linear']),

@@ -55,7 +55,17 @@ export type MisconceptionId =
   | 'V26_VOLUME_MAG_PRODUCT'
   | 'V27_RESULTANT_ADD'
   | 'V28_BEARING_TURN_AS_INSIDE'
-  | 'V29_BEARING_OFFSET_ONLY';
+  | 'V29_BEARING_OFFSET_ONLY'
+  | 'V30_EXPRESS_REVERSED'
+  | 'V31_EXPRESS_NO_HALF'
+  | 'V32_EXPRESS_RATIO_SWAPPED'
+  | 'V33_EQ_MOVE_SIGN'
+  | 'V34_EQ_RATIO_FLIP'
+  | 'V35_SPACE_COMPLEMENT'
+  | 'V36_SPACE_SIGNED_DISTANCE'
+  | 'V37_ENDPOINT_WRONG_WAY'
+  | 'V38_SECTION_SWAPPED'
+  | 'V39_SOLVE_TRANSPOSED';
 
 /** The only angles an item may ask for or give (docs/VECTORS.md §2). */
 export const STANDARD_ANGLES = [0, 30, 45, 60, 90, 120, 135, 150, 180] as const;
@@ -86,6 +96,9 @@ export interface Leg {
   dir: Compass;
   size: number;
 }
+
+/** A coordinate plane or axis of space, named by the coordinates a point keeps on it. */
+export type SpaceTarget = 'xy' | 'yz' | 'xz' | 'x' | 'y' | 'z';
 
 /** Point names in a geometry figure. */
 export type PointLabel = 'A' | 'B' | 'C' | 'D' | 'M' | 'N';
@@ -189,7 +202,36 @@ export type SchoolData =
       b1: number;
       b2: number;
       ask: 'distance' | 'bearing';
-    };
+    }
+  /**
+   * In a figure, `of` written as xu + yv, where u and v leave `origin` for the points `u` and `v`.
+   * `cut` is a point that divides a side m : n, measured from the side's first end.
+   */
+  | {
+      form: 'express';
+      figure: Figure;
+      origin: PointLabel;
+      u: PointLabel;
+      v: PointLabel;
+      of: [PointLabel, PointLabel];
+      cut?: { point: PointLabel; side: [PointLabel, PointLabel]; m: number; n: number };
+    }
+  /** pu + qv = ru + sv, so u = kv; asks for k. */
+  | { form: 'eq_ratio'; p: number; q: number; r: number; s: number }
+  /** (ax + b)u + (cy + d)v = eu + fv with u ∦ v, as x: [a, b], y: [c, d], right: [e, f]. */
+  | { form: 'eq_coeff'; x: [number, number]; y: [number, number]; right: [number, number] }
+  /** au + bv ∥ cu + kv with u ∦ v; asks for k. */
+  | { form: 'eq_parallel'; a: number; b: number; c: number }
+  /** The projection of P on a coordinate plane or axis. */
+  | { form: 'space_projection'; P: Vec; onto: SpaceTarget }
+  /** How far P is from a coordinate plane, an axis or the origin. */
+  | { form: 'space_distance'; P: Vec; from: SpaceTarget | 'origin' }
+  /** The vector AB is `v` and one of its ends is `known`; asks for the other end. */
+  | { form: 'endpoint'; known: Vec; v: Vec; ask: 'end' | 'start' }
+  /** P on the segment AB with AP : PB = m : n; asks for P. */
+  | { form: 'point_along'; A: Vec; B: Vec; m: number; n: number }
+  /** xu + yv (+ zw) = a, with the vectors in `vectors`; asks for the coefficients. */
+  | { form: 'combo_solve'; vectors: Vec[]; a: Vec };
 
 /** What the item shows the student. */
 export type VectorData = CoreData | SchoolData;

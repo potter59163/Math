@@ -108,7 +108,12 @@ export const bearing: SkillGenerator = {
           b2: bearingText(data.b2),
         };
         return data.ask === 'distance'
-          ? { kind: 'surd', prompt: { key: 'bearing_distance', params }, data, correct: solve(data) }
+          ? {
+              kind: 'surd',
+              prompt: { key: 'bearing_distance', params },
+              data,
+              correct: solve(data),
+            }
           : {
               kind: 'scalar',
               prompt: { key: 'bearing_direction', params },
