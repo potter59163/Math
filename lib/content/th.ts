@@ -495,6 +495,10 @@ export const th = {
     playWorked: 'ดูคลิปอธิบายทีละขั้น',
     // TODO(review)
     clipTitle: 'วิธีทำข้อ {{n}}',
+    // TODO(review)
+    clipStep: 'ขั้นที่ {{n}} จาก {{total}}',
+    // TODO(review)
+    clipSoFar: 'ได้แล้ว',
     review: 'เรื่องที่ควรทบทวน',
     reviewNone: 'ถูกทุกข้อ เก่งมาก ลองชุดอื่นต่อได้เลย',
     nextSet: 'ทำชุดที่ {{set}} ต่อ',

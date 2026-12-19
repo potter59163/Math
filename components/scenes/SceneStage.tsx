@@ -15,6 +15,7 @@ import { ArrowChain } from './vector/ArrowChain';
 import { ComponentSteps } from './vector/ComponentSteps';
 import { CrossCover } from './vector/CrossCover';
 import { DotPairs } from './vector/DotPairs';
+import { ExamWalk } from './vector/ExamWalk';
 import { MagnitudeBox } from './vector/MagnitudeBox';
 import { ParallelScale } from './vector/ParallelScale';
 import { QuantitySort } from './vector/QuantitySort';
@@ -67,5 +68,7 @@ export function SceneStage({ spec, beat }: { spec: SceneSpec; beat: string }) {
       return <CrossCover spec={spec} beat={beat as (typeof spec.beats)[number]} />;
     case 'area_volume':
       return <AreaVolume spec={spec} beat={beat as (typeof spec.beats)[number]} />;
+    case 'exam_walk':
+      return <ExamWalk spec={spec} beat={beat as (typeof spec.beats)[number]} />;
   }
 }

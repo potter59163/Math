@@ -28,6 +28,9 @@ export interface ScenePlayerProps {
 
 const NO_BEATS: readonly string[] = [];
 
+/** Clips laid out in HTML, which take the height the player has rather than the drawing's shape. */
+const FREE_HEIGHT = new Set<string>(['worked_solution', 'exam_walk']);
+
 /** The recorded line of each beat it has one for. A line not recorded yet is simply silent. */
 function linesOf(scene: AnyScene): Partial<Record<string, ClipVoiceLine>> {
   const lines: Partial<Record<string, ClipVoiceLine>> = {};
@@ -58,7 +61,7 @@ export function ScenePlayer({
       beats={scene.beats}
       beatMs={scene.beatMs}
       waits={scene.waits ?? NO_BEATS}
-      aspect={spec.template === 'worked_solution' ? undefined : STAGE_ASPECT}
+      aspect={FREE_HEIGHT.has(spec.template) ? undefined : STAGE_ASPECT}
       voice={voice}
       waitForTap={!clipVoice.isUnlocked()}
       caption={(beat) => scene.captions[beat]}

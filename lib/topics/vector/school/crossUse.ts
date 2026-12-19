@@ -184,6 +184,7 @@ export const perpBothSpec: FormSpec<'perp_both'> = {
         labelKey: 'perp_cross',
         latex: crossLatex(data.u, data.v, 'u \\times v', tuple(n)),
         cells: allCells(3),
+        visual: { kind: 'cross', a: data.u, b: data.v, names: ['u', 'v'] },
       },
       { labelKey: 'perp_norm', latex: normChain('u \\times v', n) },
     ];

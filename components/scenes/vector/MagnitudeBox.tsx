@@ -36,6 +36,7 @@ export function MagnitudeBox({ spec, beat }: Props) {
     walkLine,
     sumLine,
     student,
+    name = 'v',
     try: question,
   } = spec.params;
   const now = spec.beats.indexOf(beat);
@@ -160,7 +161,7 @@ export function MagnitudeBox({ spec, beat }: Props) {
             show={!walking || beat === 'compare'}
             start={0.1}
             width={4}
-            label={<VecName name="v" size={17} className="fill-good" />}
+            label={<VecName name={name} size={17} className="fill-good" />}
             labelSide={-1}
           />
         </g>

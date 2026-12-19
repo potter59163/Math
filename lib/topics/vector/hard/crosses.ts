@@ -46,14 +46,19 @@ const tidy = (value: Surd): boolean => value.coeff.d <= 12 && value.radicand <= 
 const sizeOf = (v: Vec): Surd => Surd.sqrt(normSq(v));
 const SIGNED = [-3, -2, -1, 1, 2, 3] as const;
 
+const isPlain = (name: string): boolean => /^[A-Za-z]{1,2}$/.test(name);
+
 /** x × y worked by the determinant, ending on the vector. */
 function crossStep(x: Vec, y: Vec, [xn, yn]: [string, string], [xt, yt]: [string, string]): Step {
   const name = `${xn} \\times ${yn}`;
-  return {
+  const step: Step = {
     labelKey: 'h_cross',
     params: { a: xt, b: yt },
     latex: crossLatex(x, y, name, tupleOf(cross(x, y))),
   };
+  // A clip animates the product only when both factors have a short plain name (u, AB), not u × v.
+  if (isPlain(xt) && isPlain(yt)) step.visual = { kind: 'cross', a: x, b: y, names: [xt, yt] };
+  return step;
 }
 
 /** lm + k with the m term first, tidily: 2m − 4, −m + 3, 5. */
@@ -332,8 +337,18 @@ export const sinAngle = hard({
       sidesStep(A, B, C),
       crossStep(vec(ab), vec(ac), [AB, AC], ['AB', 'AC']),
       { labelKey: 'h_norm', params: { a: 'AB × AC' }, latex: normChain(`${AB} \\times ${AC}`, n) },
-      { labelKey: 'h_norm', params: { a: 'AB' }, latex: normChain(AB, vec(ab)) },
-      { labelKey: 'h_norm', params: { a: 'AC' }, latex: normChain(AC, vec(ac)) },
+      {
+        labelKey: 'h_norm',
+        params: { a: 'AB' },
+        latex: normChain(AB, vec(ab)),
+        visual: { kind: 'norm', v: vec(ab), name: 'AB' },
+      },
+      {
+        labelKey: 'h_norm',
+        params: { a: 'AC' },
+        latex: normChain(AC, vec(ac)),
+        visual: { kind: 'norm', v: vec(ac), name: 'AC' },
+      },
       {
         labelKey: 'h_sin_cross',
         latex: `\\sin\\theta = \\frac{|${AB} \\times ${AC}|}{|${AB}||${AC}|} = ${ratioChain(sizeOf(n), sizeOf(vec(ab)).mul(sizeOf(vec(ac))))}`,
@@ -375,7 +390,12 @@ export const parallelogramHeight = hard({
     return [
       crossStep(vec(u), vec(v), [AB, AD], ['AB', 'AD']),
       { labelKey: 'h_area_parallelogram', latex: normChain(`${AB} \\times ${AD}`, n) },
-      { labelKey: 'h_norm', params: { a: 'AB' }, latex: normChain(AB, vec(u)) },
+      {
+        labelKey: 'h_norm',
+        params: { a: 'AB' },
+        latex: normChain(AB, vec(u)),
+        visual: { kind: 'norm', v: vec(u), name: 'AB' },
+      },
       {
         labelKey: 'h_height_area',
         latex: `h = \\frac{|${AB} \\times ${AD}|}{|${AB}|} = ${ratioChain(sizeOf(n), sizeOf(vec(u)))}`,

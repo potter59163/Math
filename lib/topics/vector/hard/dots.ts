@@ -457,14 +457,29 @@ function angleSteps(
   theta: number,
 ): Step[] {
   const bottom = Surd.sqrt(normSq(x)).mul(Surd.sqrt(normSq(y)));
+  // A clip animates these only for short plain names (x, BA).
+  const plain = [xt, yt].every((name) => /^[A-Za-z]{1,2}$/.test(name));
   return [
     {
       labelKey: 'h_dot',
       params: { a: xt, b: yt },
       latex: `${xn} \\cdot ${yn} = ${dotChain(x, y)}`,
+      ...(plain && {
+        visual: { kind: 'dot' as const, a: x, b: y, names: [xt, yt] as [string, string] },
+      }),
     },
-    { labelKey: 'h_norm', params: { a: xt }, latex: normChain(xn, x) },
-    { labelKey: 'h_norm', params: { a: yt }, latex: normChain(yn, y) },
+    {
+      labelKey: 'h_norm',
+      params: { a: xt },
+      latex: normChain(xn, x),
+      ...(plain && { visual: { kind: 'norm' as const, v: x, name: xt } }),
+    },
+    {
+      labelKey: 'h_norm',
+      params: { a: yt },
+      latex: normChain(yn, y),
+      ...(plain && { visual: { kind: 'norm' as const, v: y, name: yt } }),
+    },
     { labelKey: 'h_cos_from_dot', latex: `\\cos\\theta = ${ratioChain(S(dot(x, y)), bottom)}` },
     { labelKey: 'h_cos_angle', latex: `\\theta = ${theta}^\\circ` },
   ];

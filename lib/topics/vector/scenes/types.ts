@@ -176,6 +176,8 @@ export interface MagnitudeBoxParams {
   mode: MagnitudeMode;
   /** The vector whose length is asked: v, pu + qv, or B − A. */
   v: Vec;
+  /** Its name on the arrow, v unless an exam step names it otherwise (AB). */
+  name?: string;
   /** How the item gave it. */
   from?:
     | { kind: 'points'; A: Vec; B: Vec; line: string }
@@ -240,6 +242,8 @@ export type DotMode = 'pairs' | 'angle' | 'perp';
 
 export interface DotPairsParams {
   mode: DotMode;
+  /** The two factors' names, u and v unless an exam step names them otherwise (BA, BC). */
+  names?: [string, string];
   /** Components, k standing for the unknown on perp items. */
   u?: Slot[];
   v?: Slot[];
@@ -365,6 +369,36 @@ export interface AreaVolumeParams {
   try?: TryChoice;
 }
 
+// ---- exam_walk
+
+/** Step n of a walkthrough, or one moment of the animation step n plays (s2_cover_i). */
+export type WalkBeat = `s${number}` | `s${number}_${string}`;
+
+/** The lesson animations a walkthrough step can play, built for that step's own numbers. */
+export type WalkScene =
+  VectorSceneOf<'cross_cover'> | VectorSceneOf<'dot_pairs'> | VectorSceneOf<'magnitude_box'>;
+
+export interface WalkSegment {
+  /** What the step does, filled in Thai. */
+  text: string;
+  /** The step's working, cut at its top-level =, ⇒ and commas so it is written a piece at a time. */
+  parts: string[];
+  /** Rows of a block, each on its own line, rather than one line that wraps. */
+  rows: boolean;
+  /** What the step found, such as "AB = (−2, −1, 3)", kept small above the next step. */
+  result?: string;
+  /** This step's beats, in order: one, or one per moment of its animation. */
+  beats: WalkBeat[];
+  /** The animation the step plays, and the beat of it each of the step's beats shows. */
+  scene?: { spec: WalkScene; at: Partial<Record<WalkBeat, string>> };
+}
+
+export interface ExamWalkParams {
+  segments: WalkSegment[];
+  /** The item's figure, kept small above the steps. */
+  givens?: { topic: string; data: unknown };
+}
+
 // ---- the template map
 
 export interface VectorBeatsByTemplate {
@@ -378,6 +412,7 @@ export interface VectorBeatsByTemplate {
   angle_fan: AngleBeat;
   cross_cover: CrossBeat;
   area_volume: AreaBeat;
+  exam_walk: WalkBeat;
 }
 
 export interface VectorParamsByTemplate {
@@ -391,6 +426,7 @@ export interface VectorParamsByTemplate {
   angle_fan: AngleFanParams;
   cross_cover: CrossCoverParams;
   area_volume: AreaVolumeParams;
+  exam_walk: ExamWalkParams;
 }
 
 /** The ten templates of VECTORS §5. Reveal clips use the shared `worked_solution`. */

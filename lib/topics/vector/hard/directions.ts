@@ -220,7 +220,12 @@ export const dircosMidpoint = hard({
         params: { a: 'AM' },
         latex: `${arrow('A', 'M')} = ${subChain(M, vec(A))}`,
       },
-      { labelKey: 'h_norm', params: { a: 'AM' }, latex: normChain(arrow('A', 'M'), AM) },
+      {
+        labelKey: 'h_norm',
+        params: { a: 'AM' },
+        latex: normChain(arrow('A', 'M'), AM),
+        visual: { kind: 'norm', v: AM, name: 'AM' },
+      },
       {
         labelKey: 'h_dircos_divide',
         latex: `(\\cos\\alpha, \\cos\\beta, \\cos\\gamma) = \\frac{1}{${surd(size)}}${tupleOf(AM)} = ${tupleOf(unitOf(AM))}`,
@@ -554,8 +559,14 @@ export const resolvePerp = hard({
         labelKey: 'h_dot',
         params: { a: 'u', b: 'v' },
         latex: `${U} \\cdot ${V} = ${dotChain(vec(u), vec(v))}`,
+        visual: { kind: 'dot', a: vec(u), b: vec(v), names: ['u', 'v'] },
       },
-      { labelKey: 'h_norm_sq', params: { a: 'u' }, latex: `|${U}|^2 = ${squaresChain(vec(u))}` },
+      {
+        labelKey: 'h_norm_sq',
+        params: { a: 'u' },
+        latex: `|${U}|^2 = ${squaresChain(vec(u))}`,
+        visual: { kind: 'norm', v: vec(u), name: 'u' },
+      },
       {
         labelKey: 'h_proj_vector',
         latex: `k = \\frac{${num(dot(vec(u), vec(v)))}}{${num(normSq(vec(u)))}} = ${num(k)},\\; ${a} = ${scaleChain(k, vec(u))}`,
@@ -641,7 +652,13 @@ export const distanceToLine = hard({
     return [
       ...footSteps(A, d, P),
       { labelKey: 'h_points', params: { a: 'PF' }, latex: `${PFarrow} = ${subChain(F, vec(P))}` },
-      { labelKey: 'h_norm', params: { a: 'PF' }, latex: normChain(PFarrow, PF), value: correct },
+      {
+        labelKey: 'h_norm',
+        params: { a: 'PF' },
+        latex: normChain(PFarrow, PF),
+        value: correct,
+        visual: { kind: 'norm', v: PF, name: 'PF' },
+      },
     ];
   },
 });

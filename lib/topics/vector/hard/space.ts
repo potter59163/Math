@@ -445,7 +445,13 @@ export const centroidMedian = hard({
         params: { a: 'CM' },
         latex: `${arrow('C', 'M')} = ${subChain(M, vec(C))}`,
       },
-      { labelKey: 'h_norm', params: { a: 'CM' }, latex: normChain('CM', CM), value: correct },
+      {
+        labelKey: 'h_norm',
+        params: { a: 'CM' },
+        latex: normChain('CM', CM),
+        value: correct,
+        visual: { kind: 'norm', v: CM, name: 'CM' },
+      },
     ];
   },
 });
@@ -573,7 +579,12 @@ export const pointAtLength = hard({
         params: { a: 'AB' },
         latex: `${arrow('A', 'B')} = ${subChain(B, vec(A))}`,
       },
-      { labelKey: 'h_norm', params: { a: 'AB' }, latex: normChain(arrow('A', 'B'), AB) },
+      {
+        labelKey: 'h_norm',
+        params: { a: 'AB' },
+        latex: normChain(arrow('A', 'B'), AB),
+        visual: { kind: 'norm', v: AB, name: 'AB' },
+      },
       { labelKey: 'h_unit_vector', latex: `\\frac{1}{${s * L}}${tupleOf(AB)} = ${tupleOf(unit)}` },
       {
         labelKey: 'h_length_times',

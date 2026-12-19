@@ -341,13 +341,28 @@ export const bisectorUnit = hard({
     const s = bisectorSum(U, Lu, W, Lv);
     const size = Surd.sqrt(normSq(s));
     return [
-      { labelKey: 'h_norm', params: { a: 'u' }, latex: normChain(bold('u'), U) },
-      { labelKey: 'h_norm', params: { a: 'v' }, latex: normChain(bold('v'), W) },
+      {
+        labelKey: 'h_norm',
+        params: { a: 'u' },
+        latex: normChain(bold('u'), U),
+        visual: { kind: 'norm', v: U, name: 'u' },
+      },
+      {
+        labelKey: 'h_norm',
+        params: { a: 'v' },
+        latex: normChain(bold('v'), W),
+        visual: { kind: 'norm', v: W, name: 'v' },
+      },
       {
         labelKey: 'h_unit_sum',
         latex: `${bold('s')} = \\frac{${bold('u')}}{${Lu}} + \\frac{${bold('v')}}{${Lv}} = ${tupleOf(hu)} + ${tupleOf(hv)} = ${addChain(hu, hv)}`,
       },
-      { labelKey: 'h_norm', params: { a: 's' }, latex: normChain(bold('s'), s) },
+      {
+        labelKey: 'h_norm',
+        params: { a: 's' },
+        latex: normChain(bold('s'), s),
+        visual: { kind: 'norm', v: s, name: 's' },
+      },
       {
         labelKey: 'h_divide_len',
         latex: `\\frac{1}{|${bold('s')}|} = ${inverseLatex(size)},\\; \\frac{${bold('s')}}{|${bold('s')}|} = ${surd(size.inv())}${tupleOf(s)} = ${tupleOf(unitOf(s))}`,
@@ -403,6 +418,7 @@ export const scaledDotTarget = hard({
         labelKey: 'h_dot',
         params: { a: 'u', b: 'v' },
         latex: `${bold('u')} \\cdot ${bold('v')} = ${dotChain(U, W)}`,
+        visual: { kind: 'dot', a: U, b: W, names: ['u', 'v'] },
       },
       {
         labelKey: 'h_solve_s',

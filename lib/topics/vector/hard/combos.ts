@@ -114,6 +114,7 @@ export const coplanarM = hard({
         labelKey: 'h_cross',
         params: { a: 'u', b: 'v' },
         latex: crossLatex(vec(u), vec(v), '\\mathbf{u} \\times \\mathbf{v}', ijk(n)),
+        visual: { kind: 'cross', a: vec(u), b: vec(v), names: ['u', 'v'] },
       },
       {
         labelKey: 'h_dot',
