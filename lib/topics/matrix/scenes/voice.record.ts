@@ -34,7 +34,12 @@ export interface VoiceTopic {
   manifest: string;
   /** Where the cut lines go, inside public/, and so the start of each line's src. */
   folder: string;
+  /** The longest a line of this take may be, when it is not LINE_MAX_S (a beat it plays over is longer). */
+  lineMaxSeconds?: (take: VoiceTake) => number;
 }
+
+/** A line longer than this is most likely two lines cut as one. */
+const LINE_MAX_S = 9;
 
 interface Take {
   audio_base64: string;
@@ -221,10 +226,11 @@ async function recordAndCut(topic: VoiceTopic, take: VoiceTake, manifest: Manife
   }));
 
   const keep = new Set<string>();
+  const longest = topic.lineMaxSeconds?.(take) ?? LINE_MAX_S;
   for (const [index, line] of names.entries()) {
     const { start, end } = cuts[index];
     const seconds = end - start;
-    if (seconds < 0.3 || seconds > 9) throw new Error(`${take}.${line} is ${seconds} s long`);
+    if (seconds < 0.3 || seconds > longest) throw new Error(`${take}.${line} is ${seconds} s long`);
     const name = `${line}-${hash}.mp3`;
     keep.add(name);
     const fade = `afade=t=in:d=0.02,afade=t=out:st=${(seconds - 0.04).toFixed(3)}:d=0.04`;

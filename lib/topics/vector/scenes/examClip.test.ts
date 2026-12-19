@@ -6,6 +6,7 @@ import { EXAM_SETS, examItems } from '../exam';
 import { workedSteps } from '../worked';
 import {
   EXAM_BEAT_MAX_MS,
+  EXAM_LINE_MAX_S,
   EXAM_MOMENT_MS,
   EXAM_STEP_MS,
   examBeats,
@@ -17,6 +18,7 @@ import {
   walkScene,
 } from './examClip';
 import { VECTOR_TAKES, VECTOR_VOICE, estimatedMs, type VoiceId } from './voice';
+import vectorRecorded from './voice.json';
 
 const voice = th.voice as unknown as Record<string, Record<string, string>>;
 
@@ -158,6 +160,14 @@ describe('the exam narration as a whole', () => {
 
   it('comes to no more credits than Potter set aside for it', () => {
     expect(estimate({ ...VECTOR_VOICE, takes }).total).toBeLessThanOrEqual(EXAM_CREDITS);
+  });
+
+  it('has every recorded line short enough for its beat to hold it and the tail', () => {
+    expect(EXAM_LINE_MAX_S * 1000 + VOICE_TAIL_MS).toBe(EXAM_BEAT_MAX_MS);
+    for (const [id, { ms }] of Object.entries(vectorRecorded.lines)) {
+      if (isExamTake(id.split('.')[0]))
+        expect(ms + VOICE_TAIL_MS, id).toBeLessThanOrEqual(EXAM_BEAT_MAX_MS);
+    }
   });
 
   // Each take says the numbers of one item. If a worked step changes, this snapshot changes with it:

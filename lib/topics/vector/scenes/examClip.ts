@@ -31,6 +31,9 @@ export const EXAM_MOMENT_MS = 2400;
 /** The longest one beat may be talked about. */
 export const EXAM_BEAT_MAX_MS = 14000;
 
+/** The longest a recorded exam line may be, so that its beat still holds it and the tail after it. */
+export const EXAM_LINE_MAX_S = (EXAM_BEAT_MAX_MS - VOICE_TAIL_MS) / 1000;
+
 /** Exam takes are named for their set and item, v_x2_07, and are vector takes (VECTORS §5). */
 export const EXAM_TAKE = /^v_x[1-4]_\d{2}$/;
 
