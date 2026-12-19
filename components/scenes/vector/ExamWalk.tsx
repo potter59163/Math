@@ -125,25 +125,19 @@ function Working({ parts, rows }: { parts: string[]; rows: boolean }) {
   );
 }
 
-/** The lesson animation of the step at the moment this beat shows, and at the end what it came to. */
+/** The lesson animation of the step, at the moment this beat shows. */
 function Animated({ segment, beat }: { segment: WalkSegment; beat: WalkBeat }) {
   const scene = segment.scene!;
   const moment = scene.at[beat] ?? scene.spec.beats[0];
-  const last = beat === segment.beats[segment.beats.length - 1];
+  // The picture writes the working and what it comes to, which the next step keeps at the top.
   return (
-    <div className="flex min-h-0 flex-1 flex-col items-center gap-2">
+    <div className="flex min-h-0 flex-1 flex-col items-center">
       <div
         className="min-h-0 w-full max-w-[340px] flex-1 [&>svg]:h-full [&>svg]:w-full"
         style={{ aspectRatio: STAGE_ASPECT }}
       >
         <SceneStage spec={scene.spec} beat={moment} />
       </div>
-      {/* The picture has shown the working, so only what it came to is written under it. */}
-      {last && segment.result && (
-        <p className="shrink-0 rounded bg-marker/60 px-2 text-lg text-brand motion-safe:animate-rise">
-          <LazyInlineFormula latex={segment.result} />
-        </p>
-      )}
     </div>
   );
 }
