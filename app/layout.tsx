@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Sans_Thai, Kodchasan, Mitr, Playpen_Sans_Thai } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { SoundUnlock } from '@/components/clip/SoundUnlock';
 import { CONFIG } from '@/lib/config';
 import { th } from '@/lib/content/th';
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <SoundUnlock />
         {children}
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
