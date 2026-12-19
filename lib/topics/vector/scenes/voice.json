@@ -11,7 +11,8 @@
     "v_cross": "9df0284da1c9",
     "v_area": "5aa9abb40a7a",
     "v_worked": "5991a1086636",
-    "v_more": "388709beab8f"
+    "v_more": "388709beab8f",
+    "v_x2_18": "67af001ee67c"
   },
   "lines": {
     "v_sort.compare": {
@@ -881,6 +882,30 @@
     "v_more.perp_sign": {
       "src": "/voice/vector/v_more/perp_sign-388709beab8f.mp3",
       "ms": 2664
+    },
+    "v_x2_18.s1": {
+      "src": "/voice/vector/v_x2_18/s1-67af001ee67c.mp3",
+      "ms": 8594
+    },
+    "v_x2_18.s2": {
+      "src": "/voice/vector/v_x2_18/s2-67af001ee67c.mp3",
+      "ms": 7053
+    },
+    "v_x2_18.s3": {
+      "src": "/voice/vector/v_x2_18/s3-67af001ee67c.mp3",
+      "ms": 4310
+    },
+    "v_x2_18.s4": {
+      "src": "/voice/vector/v_x2_18/s4-67af001ee67c.mp3",
+      "ms": 2482
+    },
+    "v_x2_18.s5": {
+      "src": "/voice/vector/v_x2_18/s5-67af001ee67c.mp3",
+      "ms": 2429
+    },
+    "v_x2_18.s6": {
+      "src": "/voice/vector/v_x2_18/s6-67af001ee67c.mp3",
+      "ms": 7523
     }
   }
 }
