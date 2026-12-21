@@ -204,6 +204,7 @@ export interface ConceptOptions {
 /** A page can teach longer forms than a clip. */
 export function lessonExample(open: MatrixItem): MatrixItem {
   const { skill, difficulty, seed } = open.ref;
+  let fallback: MatrixItem | undefined;
   for (let nth = 0; nth < MAX_EXAMPLE_TRIES; nth++) {
     const next = exampleSeed(seed + ':lesson', nth);
     if (next === seed) continue;
@@ -212,8 +213,13 @@ export function lessonExample(open: MatrixItem): MatrixItem {
       difficulty: skill === 'mult_noncomm' && difficulty === 1 ? 2 : difficulty,
       seed: next,
     });
-    if (!cannotTeach(example) && !givesAway(example, open)) return example;
+    if (cannotTeach(example) || givesAway(example, open)) continue;
+    // A single level can mix quite different methods. Prefer the one the student needs.
+    if (example.data.form === open.data.form || open.data.form === 'noncomm_statement')
+      return example;
+    fallback ??= example;
   }
+  if (fallback) return fallback;
   throw new Error('No lesson example for ' + skill + ' from ' + seed);
 }
 

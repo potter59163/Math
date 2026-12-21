@@ -1,6 +1,7 @@
 import fc from 'fast-check';
 import katex from 'katex';
 import { it, expect } from 'vitest';
+import { answersEqual } from '@/lib/core/classify';
 import { validateItem } from '@/lib/core/validate';
 import { packOf } from './index';
 import { lessonFor } from './lesson';
@@ -22,9 +23,10 @@ for (const topic of ['vector', 'matrix']) {
               validateItem(example).ok &&
                 example.ref.skill === skill.id &&
                 example.ref.seed !== seed &&
+                (item.kind === 'choice' || !answersEqual(item.correct, example.correct)) &&
                 JSON.stringify(example.data) !== JSON.stringify(item.data) &&
                 steps.length > 0 &&
-                steps.every((s) => s.why.length > 0) &&
+                steps.every((s) => s.why.length > 0 && !/[{}]/.test(s.text + s.why)) &&
                 lesson.mistakes.length > 0,
             ).toBe(true);
           },
@@ -34,3 +36,32 @@ for (const topic of ['vector', 'matrix']) {
     }, 30000);
   }
 }
+
+it('teaches the same problem form when one level mixes different operations', () => {
+  for (const [topic, skill, difficulty] of [
+    ['vector', 'v_express', 1],
+    ['vector', 'v_express', 2],
+    ['matrix', 'det_props', 3],
+  ] as const) {
+    for (let seed = 0; seed < 100; seed++) {
+      const item = packOf(topic).generate({ skill, difficulty, seed });
+      expect(lessonFor(item).example.data).toMatchObject({
+        form: (item.data as { form: string }).form,
+      });
+    }
+  }
+});
+
+it('puts mistakes the current problem can actually show first', () => {
+  for (const topic of ['vector', 'matrix']) {
+    const pack = packOf(topic);
+    for (const { id: skill } of pack.skills) {
+      for (const difficulty of pack.levelsOf(skill)) {
+        const item = pack.generate({ skill, difficulty, seed: 211 });
+        const diagnostic = item.diagnostics[0];
+        if (diagnostic)
+          expect(lessonFor(item).mistakes[0]).toBe(pack.catalogEntry(diagnostic.id).nameTh);
+      }
+    }
+  }
+});

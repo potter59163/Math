@@ -446,3 +446,15 @@ describe('leaving', () => {
     expect(learner.getState().profile?.xp).toBe(10);
   });
 });
+
+it('keeps a guest who started practising while the sign-in check was in flight', async () => {
+  const h = harness();
+  h.respond = () => json(me());
+  const learner = createLearner(h.env);
+  const checking = learner.boot();
+  learner.startGuest('game');
+  learner.dispatch({ type: 'start' });
+  const profile = learner.getState().profile;
+  await checking;
+  expect(learner.getState()).toMatchObject({ phase: 'ready', mode: 'guest', profile });
+});
