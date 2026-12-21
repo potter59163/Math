@@ -55,8 +55,13 @@ export type LearnerAction =
   /** The topic tab on the lessons page. Only sent when more than one topic is switched on. */
   | { type: 'set_topic'; topic: TopicId };
 
-export function helpStage(nth: number) {
-  return nth === 0 ? 'lesson' : nth === 1 ? 'guided' : 'helped';
+/**
+ * "ไม่เข้าใจ" on an open item: guided steps on this item, then an easier item (SPEC §9). The lesson page
+ * is not a rung, since it opened as the skill began and stays in the header. `helpCount` 2 marks guided
+ * steps, as it did when the lesson was the first rung, so an item left on that rung goes on to them.
+ */
+export function helpStage(helpCount: number) {
+  return helpCount < 2 ? 'guided' : 'helped';
 }
 
 export interface TeachingLog {
@@ -150,10 +155,9 @@ export function applyAction(
       }
       const teaching: TeachingLog = { ref, event: action.type, result: helpStage(helpCount) };
       if (helpCount >= 2) return { ...closeHelped(profile, item, condition), teaching };
-      let next: Profile = { ...profile, current: { ...current, helpCount: helpCount + 1 } };
-      if (helpCount === 1) {
-        for (let i = current.hintLevel; i < 2; i++) next = advanceHint(next);
-      }
+      // Guided steps count like an L2 hint, so the answer after them is neither clean nor counted right.
+      let next: Profile = { ...profile, current: { ...current, helpCount: 2 } };
+      for (let i = current.hintLevel; i < 2; i++) next = advanceHint(next);
       return { profile: next, teaching };
     }
     case 'help': {

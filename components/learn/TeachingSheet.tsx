@@ -8,13 +8,14 @@ import { SpeakerIcon, SpeakerOffIcon } from '@/components/ui/Icons';
 import { Button } from '@/components/ui/Button';
 import { th } from '@/lib/content/th';
 import type { Item } from '@/lib/core/types';
-import { helpRequest, sceneOfChosen, sceneOrNull } from '@/lib/director/scene';
+import { helpRequest, playsBeforeLesson, sceneOfChosen, sceneOrNull } from '@/lib/director/scene';
 import type { ChosenScene } from '@/lib/director/types';
 import { skillOf, type SceneSpec } from '@/lib/topics';
 import { lessonFor } from '@/lib/topics/lesson';
 import { componentsOf } from '@/components/topics';
 import { ItemPrompt } from './ItemPrompt';
 import { LazyFormula } from './LazyFormula';
+import { sceneTitle } from './sceneTitle';
 import type { SceneView } from '@/components/scenes/playerState';
 
 const copy = th.teaching;
@@ -185,11 +186,13 @@ interface LessonProps {
   item: Item;
   known?: boolean;
   lead?: ChosenScene;
+  /** Opened as the skill begins, rather than from the header: its clip plays first (SPEC §4). */
+  start?: boolean;
   onClose: () => void;
   logView: (spec: SceneSpec, view: SceneView) => void;
 }
 
-export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps) {
+export function LessonSheet({ item, known, lead, start, onClose, logView }: LessonProps) {
   const voice = useExplanation();
   const [pick, setPick] = useState<number | null>();
   const [review, setReview] = useState(!known);
@@ -200,21 +203,26 @@ export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps
       learner.dispatch({ type: 'lesson_view', ref: item.ref });
     }
   }, [item, review]);
-  const [playing, setPlaying] = useState<SceneSpec | null>(null);
+  const concept = useMemo(() => {
+    if (lead?.request.kind === 'concept') return sceneOfChosen(lead);
+    const request = helpRequest(item, 0);
+    // Logged as the skill's own concept clip when it opens the skill, not as a request for help.
+    return sceneOrNull(
+      start && request.kind === 'concept' ? { ...request, purpose: 'concept' } : request,
+    );
+  }, [item, lead, start]);
+  const intro = useMemo(
+    () => (lead?.request.kind === 'intro' ? sceneOfChosen(lead) : null),
+    [lead],
+  );
+  // A new skill opens on its clip, then this page: watch, then read and try (SPEC §4).
+  const first = [intro, concept].find((spec) => spec && playsBeforeLesson(spec)) ?? null;
+  const [playing, setPlaying] = useState<SceneSpec | null>(() => (start && !known ? first : null));
   const lesson = useMemo(() => lessonFor(item), [item]);
   const error = pick == null ? undefined : lesson.options[pick].error;
   const show = lesson.index < 0 || (pick !== undefined && !error);
   const { Experiment } = componentsOf(item.ref.topic);
   const name = skillOf(item.ref.skill).nameTh;
-  const concept = useMemo(
-    () =>
-      lead?.request.kind === 'concept' ? sceneOfChosen(lead) : sceneOrNull(helpRequest(item, 0)),
-    [item, lead],
-  );
-  const intro = useMemo(
-    () => (lead?.request.kind === 'intro' ? sceneOfChosen(lead) : null),
-    [lead],
-  );
   return (
     <Notebook
       title={copy.lesson}
@@ -234,7 +242,13 @@ export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps
             </Button>
           )}
           {!review && (
-            <Button variant="secondary" onClick={() => setReview(true)}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setReview(true);
+                setPlaying(first);
+              }}
+            >
               {copy.review}
             </Button>
           )}
@@ -326,7 +340,7 @@ export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps
         <LazyScene
           modal
           spec={playing}
-          title={playing === intro ? copy.intro : name}
+          title={sceneTitle(playing, item.ref.skill)}
           onView={(view) => logView(playing, view)}
           onDone={() => setPlaying(null)}
         />
