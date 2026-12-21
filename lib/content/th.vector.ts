@@ -422,6 +422,10 @@ export const thVector = {
   // TODO(review)
   lessons: {
     v_bearing: {
+      levels: [
+        'ใช้มุมทิศหาระยะตรง', // TODO(review)
+        'หามุมทิศถึงปลายทาง', // TODO(review)
+      ],
       points: [
         'เปลี่ยนทิศแล้ว ระยะที่เดินกับระยะตรงถึงปลายทางอาจต่างกัน', // TODO(review)
         'ที่จุดเลี้ยว ด้านที่ย้อนกลับไปจุดเริ่มชี้สวนทางกับช่วงแรก', // TODO(review)
@@ -429,6 +433,10 @@ export const thVector = {
       formula: 'd^2=a^2+b^2-2ab\\cos C',
     },
     v_express: {
+      levels: [
+        'เพิ่มจุดกึ่งกลางหรือรูปหกเหลี่ยม', // TODO(review)
+        'แบ่งด้านตามอัตราส่วน', // TODO(review)
+      ],
       points: [
         'เลือกมุมเดียวเป็นจุดอ้างอิง แล้วเขียนทางไปแต่ละจุดด้วยลูกศรที่รู้', // TODO(review)
         'ย้อนจากจุดต้นไปมุมเดิม แล้วไปจุดปลาย จึงต้องลบตำแหน่งต้น', // TODO(review)
@@ -436,6 +444,10 @@ export const thVector = {
       formula: '\\overrightarrow{AB}=\\overrightarrow{OB}-\\overrightarrow{OA}',
     },
     v_vector_eq: {
+      levels: [
+        'เทียบตัวคูณของแต่ละทิศ', // TODO(review)
+        'ใช้เงื่อนไขขนานหาอัตราส่วน', // TODO(review)
+      ],
       points: [
         'ถ้าทิศไม่ขนานกัน การขยับตามทิศหนึ่งชดเชยอีกทิศไม่ได้', // TODO(review)
         'เมื่อผลรวมเท่ากัน ส่วนที่ไปตามแต่ละทิศจึงต้องเท่ากัน', // TODO(review)
@@ -443,6 +455,9 @@ export const thVector = {
       formula: 'a u+b v=c u+d v\\Rightarrow a=c,\\ b=d',
     },
     v_space: {
+      levels: [
+        'หาระยะจากจุดด้วยพิกัด', // TODO(review)
+      ],
       points: [
         'การฉายตั้งฉากเหมือนทิ้งเงาตรงลงบนพื้น', // TODO(review)
         'พิกัดตามพื้นคงเดิม ส่วนความสูงคือระยะถึงพื้น', // TODO(review)
@@ -450,6 +465,10 @@ export const thVector = {
       formula: '(x,y,z)\\mapsto(x,y,0),\\quad d=|z|',
     },
     v_endpoint: {
+      levels: [
+        'เพิ่มพิกัดตามแกนตั้ง', // TODO(review)
+        'หาจุดแบ่งตามอัตราส่วน', // TODO(review)
+      ],
       points: [
         'เวกเตอร์บอกว่าพิกัดเปลี่ยนจากจุดต้นเท่าไร', // TODO(review)
         'ถ้ารู้ปลาย ให้เดินย้อนการเปลี่ยนแปลงนั้น', // TODO(review)
@@ -457,6 +476,10 @@ export const thVector = {
       formula: 'B=A+\\overrightarrow{AB},\\quad A=B-\\overrightarrow{AB}',
     },
     v_solve: {
+      levels: [
+        'คำตอบอาจเป็นเศษส่วน', // TODO(review)
+        'แก้ระบบสามตัวแปร', // TODO(review)
+      ],
       points: [
         'มองสมการเวกเตอร์แยกตามแกน แต่ละแกนให้เงื่อนไขของตัวเอง', // TODO(review)
         'ใช้ทุกเงื่อนไขพร้อมกัน เพราะตัวแปรชุดเดียวต้องทำให้ทุกแกนตรงกัน', // TODO(review)
@@ -464,6 +487,10 @@ export const thVector = {
       formula: 'a u+b v=w\\Rightarrow a u_i+b v_i=w_i',
     },
     v_scaled: {
+      levels: [
+        'ปรับความยาวแล้วกลับทิศ', // TODO(review)
+        'แยกเวกเตอร์ที่บอกขนาดกับทิศ', // TODO(review)
+      ],
       points: [
         'ตัดความยาวเดิมออกก่อน จะเหลือทิศให้ใช้', // TODO(review)
         'คูณขนาดที่ต้องการ ถ้าต้องหันกลับให้เปลี่ยนเครื่องหมายด้วย', // TODO(review)
@@ -471,6 +498,10 @@ export const thVector = {
       formula: '\\hat v=\\frac{v}{\\|v\\|},\\quad w=\\pm L\\hat v',
     },
     v_dot_props: {
+      levels: [
+        'ใช้ขนาดย้อนหาค่าดอท', // TODO(review)
+        'เชื่อมขนาดผลบวกกับผลต่าง', // TODO(review)
+      ],
       points: [
         'ดอทกระจายเข้าผลบวกได้เหมือนการคูณ', // TODO(review)
         'ดอทกับตัวเองคือขนาดกำลังสอง จึงเปลี่ยนเรื่องความยาวเป็นสมการได้', // TODO(review)
@@ -478,6 +509,10 @@ export const thVector = {
       formula: '\\|u+v\\|^2=\\|u\\|^2+2u\\cdot v+\\|v\\|^2',
     },
     v_dircos: {
+      levels: [
+        'ความยาวมีรากที่สอง', // TODO(review)
+        'ใช้มุมที่รู้หามุมกับแกนที่เหลือ', // TODO(review)
+      ],
       points: [
         'โคไซน์ของมุมกับแกนบอกว่าส่วนตามแกนนั้นยาวเท่าไรต่อความยาวทั้งหมด', // TODO(review)
         'ดูเครื่องหมายจากทิศที่ชี้เทียบกับแกนบวก', // TODO(review)
@@ -485,6 +520,10 @@ export const thVector = {
       formula: '\\cos\\alpha_i=\\frac{v_i}{\\|v\\|},\\quad\\sum_i\\cos^2\\alpha_i=1',
     },
     v_projection: {
+      levels: [
+        'ฉายเวกเตอร์ในสามมิติ', // TODO(review)
+        'หาจุดเท้าฉากบนเส้นตรง', // TODO(review)
+      ],
       points: [
         'ภาพฉายคือส่วนของลูกศรที่ทอดตามแนวรับ', // TODO(review)
         'ส่วนที่เหลือตั้งฉากกับแนวรับ ดอทกันจึงเป็นศูนย์', // TODO(review)
@@ -492,6 +531,10 @@ export const thVector = {
       formula: '\\mathrm{proj}_v u=\\frac{u\\cdot v}{v\\cdot v}v',
     },
     v_cross_use: {
+      levels: [
+        'ใช้ขนาดครอสหาค่าไซน์', // TODO(review)
+        'สร้างเวกเตอร์ตั้งฉากตามขนาด', // TODO(review)
+      ],
       points: [
         'ครอสให้ทิศตั้งฉากกับระนาบของลูกศรทั้งคู่', // TODO(review)
         'ขนาดของครอสวัดพื้นที่ จึงใช้ย้อนหาค่าไซน์ของมุมได้', // TODO(review)
@@ -499,6 +542,10 @@ export const thVector = {
       formula: '\\sin\\theta=\\frac{\\|u\\times v\\|}{\\|u\\|\\|v\\|}',
     },
     v_quantity: {
+      levels: [
+        'เทียบความยาวและทิศในรูป', // TODO(review)
+        'เทียบเวกเตอร์ที่ยืดหรือหด', // TODO(review)
+      ],
       points: [
         'ลองถามว่าถ้ากลับทิศแล้วปริมาณเดิมเปลี่ยนไหม', // TODO(review)
         'ระยะทางบอกแค่ว่าไปไกลเท่าไร การกระจัดต้องบอกด้วยว่าไปทางไหน', // TODO(review)
@@ -506,6 +553,10 @@ export const thVector = {
       formula: '\\overrightarrow{AB}=-\\overrightarrow{BA},\\quad |AB|=|BA|',
     },
     v_geom: {
+      levels: [
+        'รวมลูกศรในสี่เหลี่ยมด้านขนาน', // TODO(review)
+        'เพิ่มจุดกึ่งกลางและตัวคูณ', // TODO(review)
+      ],
       points: [
         'เลื่อนลูกศรได้ถ้าทิศและความยาวยังเหมือนเดิม', // TODO(review)
         'เอาหางต่อหัว ผลรวมบอกทางตรงจากต้นทางถึงปลายทาง', // TODO(review)
@@ -513,6 +564,10 @@ export const thVector = {
       formula: '\\overrightarrow{AB}+\\overrightarrow{BC}=\\overrightarrow{AC}',
     },
     v_points: {
+      levels: [
+        'เพิ่มแกนและพิกัดติดลบ', // TODO(review)
+        'หาจุดยอดที่หายไป', // TODO(review)
+      ],
       points: [
         'จากต้นไปปลาย ดูว่าแต่ละพิกัดเพิ่มหรือลดเท่าไร', // TODO(review)
         'ลบย้อนลำดับจะได้ลูกศรชี้กลับทาง', // TODO(review)
@@ -520,6 +575,10 @@ export const thVector = {
       formula: '\\overrightarrow{AB}=(x_B-x_A,y_B-y_A)',
     },
     v_linear: {
+      levels: [
+        'รวมพจน์ในสามมิติ', // TODO(review)
+        'อ่านตัวคูณของเวกเตอร์ฐาน', // TODO(review)
+      ],
       points: [
         'แต่ละแกนบอกการเคลื่อนที่คนละทิศ จึงรวมเฉพาะแกนเดียวกัน', // TODO(review)
         'ตัวคูณยืดทั้งลูกศร ทุกแกนต้องถูกคูณด้วย', // TODO(review)
@@ -527,6 +586,10 @@ export const thVector = {
       formula: '(a u+b v)_i=a u_i+b v_i',
     },
     v_parallel: {
+      levels: [
+        'เทียบอัตราส่วนในสามมิติ', // TODO(review)
+        'เพิ่มตัวไม่ทราบค่าอีกตัว', // TODO(review)
+      ],
       points: [
         'ลูกศรขนานเกิดจากการยืดหรือหดทั้งเส้นด้วยอัตราเดียว', // TODO(review)
         'อัตราติดลบแปลว่าสวนทาง แต่ยังขนานกัน', // TODO(review)
@@ -534,6 +597,10 @@ export const thVector = {
       formula: 'u=k v\\Rightarrow u_i=k v_i',
     },
     v_magnitude: {
+      levels: [
+        'หาขนาดในสามมิติ', // TODO(review)
+        'หาเวกเตอร์ก่อนวัดความยาว', // TODO(review)
+      ],
       points: [
         'องค์ประกอบตามแกนตั้งฉากกันเหมือนด้านประกอบมุมฉาก', // TODO(review)
         'พีทาโกรัสให้ความยาวกำลังสอง จึงต้องถอดราก', // TODO(review)
@@ -541,6 +608,10 @@ export const thVector = {
       formula: '\\|v\\|=\\sqrt{\\sum_i v_i^2}',
     },
     v_unit: {
+      levels: [
+        'ปรับความยาวในสามมิติ', // TODO(review)
+        'เพิ่มรากและขนาดที่กำหนด', // TODO(review)
+      ],
       points: [
         'อยากเก็บทิศเดิม ต้องปรับทุกแกนด้วยอัตราบวกเดียวกัน', // TODO(review)
         'หารด้วยความยาวเดิมแล้วความยาวใหม่จะเป็นหนึ่ง', // TODO(review)
@@ -548,6 +619,10 @@ export const thVector = {
       formula: '\\hat v=\\frac{v}{\\|v\\|},\\quad v\\ne 0',
     },
     v_dot: {
+      levels: [
+        'จับคู่คูณในสามมิติ', // TODO(review)
+        'ใช้ขนาดกับมุมแทนพิกัด', // TODO(review)
+      ],
       points: [
         'ดอทวัดว่าสองเวกเตอร์ไปทางเดียวกันแค่ไหน', // TODO(review)
         'คู่แกนเดียวกันจึงคูณกัน แล้วรวมเป็นจำนวนเดียว', // TODO(review)
@@ -555,6 +630,10 @@ export const thVector = {
       formula: 'u\\cdot v=\\sum_i u_i v_i=\\|u\\|\\|v\\|\\cos\\theta',
     },
     v_angle: {
+      levels: [
+        'หามุมเป็นองศา', // TODO(review)
+        'เพิ่มมุมป้านที่ดอทติดลบ', // TODO(review)
+      ],
       points: [
         'ดอทขึ้นกับทั้งความยาวและมุม หารความยาวทั้งคู่ออกจะเหลือผลจากมุม', // TODO(review)
         'ถ้าดอทติดลบ มุมระหว่างลูกศรจะเกินมุมฉาก', // TODO(review)
@@ -562,6 +641,10 @@ export const thVector = {
       formula: '\\cos\\theta=\\frac{u\\cdot v}{\\|u\\|\\|v\\|}',
     },
     v_perp: {
+      levels: [
+        'ตั้งสมการในสามมิติ', // TODO(review)
+        'ใช้ผลต่างของขนาดกำลังสอง', // TODO(review)
+      ],
       points: [
         'ลูกศรตั้งฉากไม่มีส่วนที่ทอดไปตามแนวของอีกลูกศร', // TODO(review)
         'ดอทจึงเป็นศูนย์ ใช้เงื่อนไขนี้หาค่าที่หายไป', // TODO(review)
@@ -569,6 +652,10 @@ export const thVector = {
       formula: 'u\\perp v\\Rightarrow\\sum_i u_i v_i=0',
     },
     v_cross: {
+      levels: [
+        'เพิ่มพจน์ที่มีเครื่องหมายลบ', // TODO(review)
+        'ตรวจทิศและลำดับการครอส', // TODO(review)
+      ],
       points: [
         'ครอสชี้ตั้งฉากกับลูกศรทั้งคู่ ทิศขึ้นกับลำดับตามกฎมือขวา', // TODO(review)
         'วนแกนตามลำดับ หาผลต่างของผลคูณไขว้ทีละแกน', // TODO(review)
@@ -576,6 +663,10 @@ export const thVector = {
       formula: '(u\\times v)_x=u_yv_z-u_zv_y',
     },
     v_area: {
+      levels: [
+        'หาพื้นที่สามเหลี่ยมจากจุดยอด', // TODO(review)
+        'หาพื้นที่บนระนาบพิกัด', // TODO(review)
+      ],
       points: [
         'ครอสของด้านประชิดมีขนาดเท่าฐานคูณสูง', // TODO(review)
         'เส้นทแยงมุมแบ่งสี่เหลี่ยมด้านขนานเป็นสามเหลี่ยมพื้นที่เท่ากัน', // TODO(review)
@@ -583,6 +674,9 @@ export const thVector = {
       formula: 'A_{\\triangle}=\\frac{\\|u\\times v\\|}{2}',
     },
     v_volume: {
+      levels: [
+        'ระวังดอทแล้วได้ค่าติดลบ', // TODO(review)
+      ],
       points: [
         'ครอสของฐานให้ทั้งขนาดพื้นที่และแนวตั้งฉาก', // TODO(review)
         'ดอทกับด้านที่เหลือจึงได้ฐานคูณสูงแบบมีเครื่องหมาย', // TODO(review)

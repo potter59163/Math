@@ -60,5 +60,14 @@ export function pathStepFor(
   { stepKind, misconception, next }: Pick<Candidate, 'stepKind' | 'misconception' | 'next'>,
   level: Level,
 ): PathStep {
-  return { kind: stepKind, skill: next.skill, level, note: noteFor(stepKind, misconception) };
+  const detail =
+    stepKind === 'level_up' && level > 1
+      ? packOfSkill(next.skill).lesson(next.skill).levels[level - 2]
+      : undefined;
+  return {
+    kind: stepKind,
+    skill: next.skill,
+    level,
+    note: detail ?? noteFor(stepKind, misconception),
+  };
 }

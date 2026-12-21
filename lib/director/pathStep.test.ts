@@ -1,3 +1,4 @@
+import { packOf, registeredTopics } from '@/lib/topics';
 import { describe, expect, it } from 'vitest';
 import { th } from '@/lib/content/th';
 import { generate } from '@/lib/topics/matrix/generators';
@@ -157,4 +158,25 @@ describe('latestStepsIn', () => {
       'b',
     ]);
   });
+});
+
+it('describes each new level on one line within the strip budget', () => {
+  for (const topic of registeredTopics()) {
+    const pack = packOf(topic);
+    for (const { id: skill } of pack.skills) {
+      const notes = new Set([noteFor('level_up')]);
+      for (const level of pack.levelsOf(skill)) {
+        if (level === 1) continue;
+        const { note } = pathStepFor(
+          { stepKind: 'level_up', next: { skill, level, purpose: 'practice' } },
+          level,
+        );
+        expect(note.length).toBeGreaterThan(0);
+        expect(note.length).toBeLessThanOrEqual(MAX_NOTE_UNITS);
+        expect(note).not.toMatch(DIGIT);
+        expect(notes.has(note)).toBe(false);
+        notes.add(note);
+      }
+    }
+  }
 });
