@@ -615,3 +615,50 @@ it('exports only consented matrix teaching events under the existing aliases', (
   expect(csv).toContain('lesson_view');
   expect(csv).not.toMatch(/acct-b|unconsented|vector/);
 });
+
+it('separates help presses, unique problems and retries, without identifying learners', () => {
+  const base = {
+    user_id: 'acct-b',
+    item_ref: matrix.generate({ skill: 'dim', difficulty: 1, seed: 21 }).ref,
+  };
+  const ask = (result: string) => ({ ...base, event: 'ask_help', result });
+  const step = (result: string) => ({ ...base, event: 'guided_step', step: 0, result });
+  const { files } = researchExport({
+    ...matrixClass(),
+    teaching_events: [
+      { ...base, event: 'lesson_view', result: 'view' },
+      ask('lesson'),
+      ask('guided'),
+      step('wrong'),
+      step('wrong'),
+      step('right'),
+      ask('helped'),
+      { ...step('wrong'), step: 1, user_id: 'unknown' },
+      { ...ask('guided'), item_ref: { ...base.item_ref, topic: 'vector' } },
+      { ...step('reveal'), step: 1, item_ref: { ...base.item_ref, seed: 22 } },
+    ],
+  });
+  expect(files.get('teaching_summary.csv')?.trim().split('\n').slice(1)).toEqual([
+    'dim,1,1,2,1,3,1,2,1',
+  ]);
+  expect(files.get('guided_steps.csv')?.trim().split('\n').slice(1)).toEqual([
+    'dim,1,1,1,1,2,1,0',
+    'dim,1,2,1,0,0,0,1',
+  ]);
+});
+
+it('counts different probes separately even when a seed repeats', () => {
+  const base = { user_id: 'acct-b', event: 'ask_help', result: 'lesson' };
+  const ref = matrix.generate({ skill: 'dim', difficulty: 1, seed: 99 }).ref;
+  const { files } = researchExport({
+    ...matrixClass(),
+    teaching_events: [
+      { ...base, item_ref: ref },
+      { ...base, item_ref: { ...ref, target: 'probe' } },
+      { ...base, item_ref: { ...ref, target: 'probe', targetVariant: 'variant' } },
+    ],
+  });
+  expect(files.get('teaching_summary.csv')?.trim().split('\n').slice(1)).toEqual([
+    'dim,1,1,3,0,3,3,0,0',
+  ]);
+});
