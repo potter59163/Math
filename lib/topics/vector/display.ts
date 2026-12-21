@@ -1,4 +1,5 @@
-import { thVector } from '@/lib/content/th.vector';
+import { thVector, type VectorPromptKey, type VectorWorkedKey } from '@/lib/content/th.vector';
+import { thVectorHard, type HardPromptKey, type HardWorkedKey } from '@/lib/content/th.vector.hard';
 import { Rational } from '@/lib/core/rational';
 import { surdText } from '@/lib/core/surd';
 import { fillTokens } from '@/lib/core/tokens';
@@ -14,6 +15,20 @@ import type { Step } from './worked';
 // is the engine's: the givens, the arrows over named vectors, and the words around an answer box.
 
 const slot = (part: Slot): string => (typeof part === 'string' ? part : num(part));
+
+/** The words of a prompt, from the lessons' copy or the hard exam items' own. */
+export function promptTemplate(key: VectorPromptKey | HardPromptKey): string {
+  return key in thVectorHard.prompts
+    ? thVectorHard.prompts[key as HardPromptKey]
+    : thVector.prompts[key as VectorPromptKey];
+}
+
+/** The words of a worked step, from the lessons' copy or the hard exam items' own. */
+export function workedTemplate(key: VectorWorkedKey | HardWorkedKey): string {
+  return key in thVectorHard.worked
+    ? thVectorHard.worked[key as HardWorkedKey]
+    : thVector.worked[key as VectorWorkedKey];
+}
 
 const AXES = ['\\mathbf{i}', '\\mathbf{j}', '\\mathbf{k}'];
 
@@ -71,7 +86,7 @@ export function promptParts({ prompt, data }: VectorItem): PromptPart[] {
   if (data.form === 'figure_equal') latexOf.v = term(data.of);
   if (data.form === 'figure_expr') latexOf.expr = figureExpr(data.expr);
 
-  const template = thVector.prompts[prompt.key];
+  const template = promptTemplate(prompt.key);
   const parts: PromptPart[] = [];
   let at = 0;
   for (const match of template.matchAll(/\{\{(\w+)\}\}/g)) {
@@ -138,7 +153,7 @@ export function simplifiedForm(typed: readonly string[], answer: Answer): string
  * solution never ends on "this one" without saying which.
  */
 export function workedLine({ labelKey, params, latex, value }: Step): WorkedLine {
-  const text = fillTokens(thVector.worked[labelKey], params);
+  const text = fillTokens(workedTemplate(labelKey), params);
   if (latex || value?.kind !== 'choice') return { text, latex };
   const label = thVector.choices[value.id as keyof typeof thVector.choices];
   const arrow = choiceLatex(value.id);

@@ -132,7 +132,8 @@ export const eqParallel: FormSpec<'eq_parallel'> = {
       { labelKey: 'eq_parallel_ratio', latex: `\\frac{${a}}{${c}} = \\frac{${b}}{k}` },
       {
         labelKey: 'eq_parallel_solve',
-        latex: `k = \\frac{${factor(Rational.of(b))} \\cdot ${factor(Rational.of(c))}}{${a}} = ${num(k)}`,
+        // Cross-multiply first, then divide: a·k = b·c, so k = bc / a.
+        latex: `${a === 1 ? '' : a === -1 ? '-' : a}k = ${factor(Rational.of(b))}(${c}) = ${b * c} \\;\\Rightarrow\\; k = \\frac{${b * c}}{${a}} = ${num(k)}`,
         value: correct,
       },
     ];

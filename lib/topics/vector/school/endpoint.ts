@@ -1,6 +1,7 @@
 import { Rational } from '@/lib/core/rational';
 import { num, tuple } from '../latex';
 import { add, isZeroVec, scale, sub } from '../ops';
+import { addChain, subChain } from '../hard/kit';
 import type { DataOf, Vec } from '../types';
 import { allCells, asVector, isWhole, type FormSpec } from './form';
 
@@ -93,14 +94,14 @@ export const pointAlong: FormSpec<'point_along'> = {
     const share = Rational.of(m, m + n);
     const AP = scale(share, AtoB);
     return [
-      { labelKey: 'along_vector', latex: `${AB} = B - A = ${tuple(AtoB)}`, cells: allCells(3) },
+      { labelKey: 'along_vector', latex: `${AB} = B - A = ${subChain(B, A)}`, cells: allCells(3) },
       {
         labelKey: 'along_fraction',
-        latex: `\\overrightarrow{AP} = ${num(share)}${AB} = ${tuple(AP)}`,
+        latex: `\\overrightarrow{AP} = \\frac{${m}}{${m} + ${n}}${AB} = ${num(share)}${tuple(AtoB)} = ${tuple(AP)}`,
       },
       {
         labelKey: 'along_point',
-        latex: `P = A + \\overrightarrow{AP} = ${tuple(along(data))}`,
+        latex: `P = A + \\overrightarrow{AP} = ${addChain(A, AP)}`,
         value: correct,
       },
     ];

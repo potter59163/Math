@@ -1,4 +1,5 @@
 import type { VectorWorkedKey } from '@/lib/content/th.vector';
+import type { HardWorkedKey } from '@/lib/content/th.vector.hard';
 import { Rational } from '@/lib/core/rational';
 import { Surd } from '@/lib/core/surd';
 import type { Answer } from '@/lib/core/types';
@@ -33,6 +34,15 @@ import {
   triple,
   unit,
 } from './ops';
+import {
+  chain,
+  crossLatex,
+  dotChain,
+  normChain,
+  rootChain,
+  squaresChain,
+  subChain,
+} from './hard/kit';
 import { school } from './school';
 import {
   askedValue,
@@ -62,14 +72,25 @@ import type {
 } from './types';
 
 export interface Step {
-  labelKey: VectorWorkedKey;
+  labelKey: VectorWorkedKey | HardWorkedKey;
   params?: Record<string, string>;
   latex: string;
   /** What this step produced. The last step's value is always the correct answer. */
   value?: Answer;
   /** 1-based answer cells this step works out; component i of a vector is cell [i, 1]. */
   cells?: [number, number][];
+  /**
+   * What this step works on, for a clip that animates it (a mock-exam item's walkthrough): the two
+   * factors of a cross or dot product, or the vector whose length it finds. Only on steps whose whole
+   * latex is that one working, with every number known.
+   */
+  visual?: StepVisual;
 }
+
+export type StepVisual =
+  | { kind: 'cross'; a: Vec; b: Vec; names: [string, string] }
+  | { kind: 'dot'; a: Vec; b: Vec; names: [string, string] }
+  | { kind: 'norm'; v: Vec; name: string };
 
 export type WorkedFocus = { cell: [number, number] } | { step: number };
 
@@ -261,18 +282,23 @@ function linearSteps(data: DataOf<'linear'>): Step[] {
   return steps;
 }
 
-function magnitudeSteps(name: string, w: Vec, before: Step[] = []): Step[] {
+/** `plain` is the vector's short plain-text name (v, AB) when a clip may animate its length. */
+function magnitudeSteps(name: string, w: Vec, before: Step[] = [], plain?: string): Step[] {
   const length = norm(w);
+  const visual =
+    plain === undefined ? {} : { visual: { kind: 'norm' as const, v: w, name: plain } };
   return [
     ...before,
     {
       labelKey: 'magnitude_square',
-      latex: `|${name}|^2 = ${squares(w)} = ${num(normSq(w))}`,
+      latex: `|${name}|^2 = ${squaresChain(w)}`,
+      ...visual,
     },
     {
       labelKey: 'magnitude_root',
-      latex: `|${name}| = \\sqrt{${num(normSq(w))}} = ${surd(length)}`,
+      latex: `|${name}| = ${rootChain(normSq(w))}`,
       value: asSurd(length),
+      ...visual,
     },
   ];
 }
@@ -331,10 +357,11 @@ function anglePrelude(u: Vec, v: Vec): Step[] {
       labelKey: 'angle_dot',
       latex: `u \\cdot v = ${products(dotTerms(u, v).map((_, i) => [u[i], v[i]] as const))} = ${num(d)}`,
       value: asSurd(Surd.rational(d)),
+      visual: { kind: 'dot', a: u, b: v, names: ['u', 'v'] },
     },
     {
       labelKey: 'angle_norms',
-      latex: `|u| = ${surd(norm(u))},\\; |v| = ${surd(norm(v))}`,
+      latex: `${normChain('u', u)},\\; ${normChain('v', v)}`,
     },
   ];
 }
@@ -380,6 +407,10 @@ function perpSteps(data: DataOf<'perp'>, correct: VectorAnswer): Step[] {
 function perpPropertySteps(data: DataOf<'perp_property'>, correct: VectorAnswer): Step[] {
   const k = perpPropertyAnswer(data);
   const known = data.v.map((part) => (isUnknown(part) ? 'k^2' : `${factor(part)}^2`));
+  const knownSq = data.v.reduce<Rational>(
+    (sum, part) => (isUnknown(part) ? sum : sum.add((part as Rational).mul(part as Rational))),
+    Rational.ZERO,
+  );
   return [
     { labelKey: 'perp_property_rule', latex: '(u + v) \\cdot (u - v) = |u|^2 - |v|^2 = 0' },
     {
@@ -388,7 +419,8 @@ function perpPropertySteps(data: DataOf<'perp_property'>, correct: VectorAnswer)
     },
     {
       labelKey: 'perp_property_solve',
-      latex: `k^2 = ${num(k.mul(k))},\\; k = ${num(k)}`,
+      // |u|² = |v|²: the known squares move across, leaving k².
+      latex: `${num(normSq(data.u))} = ${num(knownSq)} + k^2 \\;\\Rightarrow\\; k^2 = ${num(normSq(data.u))} - ${factor(knownSq)} = ${num(k.mul(k))},\\; k = ${num(k)}`,
       value: correct,
     },
   ];
@@ -446,19 +478,36 @@ function buildSteps(data: VectorData, correct: VectorAnswer): Step[] {
     case 'parallel':
       return parallelSteps(data, correct);
     case 'magnitude':
-      return magnitudeSteps('v', data.v);
+      return magnitudeSteps('v', data.v, [], 'v');
     case 'magnitude_combo': {
       const name = linearExprText(data.terms);
       const w = linearVec(data.terms);
+      // Each term scaled on its own, then added component by component: 2(…) − 3(…) = (…) + (…) = (…).
+      const scaled = data.terms.map(({ k, vec }) => vec.map((part) => part.mul(Rational.of(k))));
+      const written = data.terms
+        .map(
+          ({ k, vec }, i) =>
+            `${i === 0 ? (k < 0 ? '-' : '') : k < 0 ? ' - ' : ' + '}${Math.abs(k) === 1 ? '' : Math.abs(k)}${tuple(vec)}`,
+        )
+        .join('');
+      const summed = scaled.map((v) => tuple(v)).join(' + ');
       return magnitudeSteps(name, w, [
-        { labelKey: 'magnitude_vector', latex: `${name} = ${tuple(w)}` },
+        { labelKey: 'magnitude_vector', latex: `${name} = ${chain(written, summed, tuple(w))}` },
       ]);
     }
     case 'distance': {
       const d = sub(data.B, data.A);
-      return magnitudeSteps(arrow('A', 'B'), d, [
-        { labelKey: 'magnitude_vector', latex: `${arrow('A', 'B')} = B - A = ${tuple(d)}` },
-      ]);
+      return magnitudeSteps(
+        arrow('A', 'B'),
+        d,
+        [
+          {
+            labelKey: 'magnitude_vector',
+            latex: `${arrow('A', 'B')} = B - A = ${subChain(data.B, data.A)}`,
+          },
+        ],
+        'AB',
+      );
     }
     case 'unit':
     case 'scaled_unit':
@@ -509,7 +558,7 @@ function buildSteps(data: VectorData, correct: VectorAnswer): Step[] {
         ...crossSteps(first, second),
         {
           labelKey: 'cross_check',
-          latex: `(${a} \\times ${b}) \\cdot ${a} = ${num(dot(c, first))},\\; (${a} \\times ${b}) \\cdot ${b} = ${num(dot(c, second))}`,
+          latex: `(${a} \\times ${b}) \\cdot ${a} = ${dotChain(c, first)},\\; (${a} \\times ${b}) \\cdot ${b} = ${dotChain(c, second)}`,
         },
         { labelKey: 'cross_result', latex: `${a} \\times ${b} = ${tuple(c)}`, value: correct },
       ];
@@ -517,7 +566,11 @@ function buildSteps(data: VectorData, correct: VectorAnswer): Step[] {
     case 'area_parallelogram': {
       const c = cross(data.u, data.v);
       return [
-        { labelKey: 'area_cross', latex: `u \\times v = ${tuple(c)}` },
+        {
+          labelKey: 'area_cross',
+          latex: crossLatex(data.u, data.v, 'u \\times v', tuple(c)),
+          visual: { kind: 'cross', a: data.u, b: data.v, names: ['u', 'v'] },
+        },
         {
           labelKey: 'area_norm',
           latex: `|u \\times v| = \\sqrt{${squares(c)}} = ${surd(norm(c))}`,
@@ -532,9 +585,13 @@ function buildSteps(data: VectorData, correct: VectorAnswer): Step[] {
       return [
         {
           labelKey: 'area_sides',
-          latex: `${arrow('A', 'B')} = ${tuple(ab)},\\; ${arrow('A', 'C')} = ${tuple(ac)}`,
+          latex: `${arrow('A', 'B')} = ${subChain(data.B, data.A)},\\; ${arrow('A', 'C')} = ${subChain(data.C, data.A)}`,
         },
-        { labelKey: 'area_cross', latex: `${sides} = ${tuple(c)}` },
+        {
+          labelKey: 'area_cross',
+          latex: crossLatex(ab, ac, sides, tuple(c)),
+          visual: { kind: 'cross', a: ab, b: ac, names: ['AB', 'AC'] },
+        },
         { labelKey: 'area_norm', latex: `|${sides}| = \\sqrt{${squares(c)}} = ${surd(norm(c))}` },
         {
           labelKey: 'area_half',
@@ -547,10 +604,14 @@ function buildSteps(data: VectorData, correct: VectorAnswer): Step[] {
       const c = cross(data.v, data.w);
       const t = triple(data.u, data.v, data.w);
       return [
-        { labelKey: 'volume_cross', latex: `v \\times w = ${tuple(c)}` },
+        {
+          labelKey: 'volume_cross',
+          latex: crossLatex(data.v, data.w, 'v \\times w', tuple(c)),
+          visual: { kind: 'cross', a: data.v, b: data.w, names: ['v', 'w'] },
+        },
         {
           labelKey: 'volume_dot',
-          latex: `u \\cdot (v \\times w) = ${products(data.u.map((part, i) => [part, c[i]] as const))} = ${num(t)}`,
+          latex: `u \\cdot (v \\times w) = ${dotChain(data.u, c)}`,
         },
         {
           labelKey: 'volume_abs',

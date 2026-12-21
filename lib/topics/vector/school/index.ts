@@ -1,6 +1,7 @@
 import type { Rational } from '@/lib/core/rational';
 import type { Surd } from '@/lib/core/surd';
 import type { Level } from '@/lib/core/types';
+import { hardForm } from '../hard';
 import type { AnswerAffix } from '../display';
 import type { Given } from '../format';
 import type { SkillId } from '../skills';
@@ -51,6 +52,7 @@ const FORMS: { [F in SchoolFormId]: FormSpec<F> } = {
   basis_cross: basisCross,
   sin_from_cross: sinFromCross,
   perp_both: perpBothSpec,
+  hard: hardForm,
 };
 
 export function isSchool(data: VectorData): data is SchoolData {

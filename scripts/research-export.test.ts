@@ -46,6 +46,7 @@ const VECTOR_TEMPLATES = Object.keys({
   angle_fan: 0,
   cross_cover: 0,
   area_volume: 0,
+  exam_walk: 0,
 } satisfies Record<VectorTemplate, 0>);
 
 /**
@@ -82,6 +83,12 @@ function templatesPlayed(topic: 'matrix' | 'vector'): Set<string> {
         }
       }
     }
+  }
+  // The walkthrough behind ดูวิธีทำ of a mock-exam item.
+  const exam = pack.exam;
+  if (exam?.workedClip) {
+    const set = exam.sets[0];
+    played.add(exam.workedClip(set, 1, exam.items(set)[0]).template);
   }
   return played;
 }

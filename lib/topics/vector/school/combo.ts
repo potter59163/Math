@@ -1,6 +1,7 @@
 import { Rational } from '@/lib/core/rational';
 import { Surd } from '@/lib/core/surd';
-import { num } from '../latex';
+import { chain } from '../hard/kit';
+import { factor, num } from '../latex';
 import { add, det2, equals, scale, triple } from '../ops';
 import type { DataOf, Vec } from '../types';
 import { allCells, asVector, linearLatex, type FormSpec } from './form';
@@ -55,6 +56,33 @@ function grid(columns: readonly Vec[]): string {
   return `\\begin{vmatrix} ${rows.join(' \\\\ ')} \\end{vmatrix}`;
 }
 
+/** The determinant worked by hand: ad − bc, or along the first row for 3×3, ending on its value. */
+function expansion(columns: readonly Vec[]): string {
+  const at = (row: number, col: number) => columns[col][row];
+  const cross2 = (a: Rational, b: Rational, c: Rational, e: Rational) =>
+    `${factor(a)}(${num(b)}) - ${factor(c)}(${num(e)})`;
+  if (columns.length === 2) {
+    return chain(cross2(at(0, 0), at(1, 1), at(0, 1), at(1, 0)), num(det(columns)));
+  }
+  const minors = [0, 1, 2].map((col) => {
+    const [p, q] = [0, 1, 2].filter((c) => c !== col);
+    return {
+      written: cross2(at(1, p), at(2, q), at(1, q), at(2, p)),
+      value: at(1, p)
+        .mul(at(2, q))
+        .sub(at(1, q).mul(at(2, p))),
+    };
+  });
+  const signs = ['', ' - ', ' + '];
+  const opened = minors
+    .map(({ written }, col) => `${signs[col]}${factor(at(0, col))}\\left[${written}\\right]`)
+    .join('');
+  const valued = minors
+    .map(({ value }, col) => `${signs[col]}${factor(at(0, col))}(${num(value)})`)
+    .join('');
+  return chain(opened, valued, num(det(columns)));
+}
+
 export const comboSolve: FormSpec<'combo_solve'> = {
   solve: (data) => asVector(solution(data)),
 
@@ -103,9 +131,12 @@ export const comboSolve: FormSpec<'combo_solve'> = {
     const d = det(vectors);
     const found = solution(data);
     const rows = vectors[0].map((_, row) => equation(data, row));
+    // Each unknown: its own determinant, with a in its column, over D.
     const each = found.map((value, i) => {
-      const top = det(vectors.map((column, j) => (j === i ? a : column)));
-      return `${UNKNOWNS[i]} = \\frac{${num(top)}}{${num(d)}} = ${num(value)}`;
+      const columns = vectors.map((column, j) => (j === i ? a : column));
+      const top = det(columns);
+      const x = UNKNOWNS[i];
+      return `D_${x} = ${grid(columns)} = ${num(top)} \\;\\Rightarrow\\; ${x} = \\frac{D_${x}}{D} = \\frac{${num(top)}}{${num(d)}} = ${num(value)}`;
     });
     return [
       {
@@ -113,7 +144,7 @@ export const comboSolve: FormSpec<'combo_solve'> = {
         latex: `\\begin{cases} ${rows.join(' \\\\ ')} \\end{cases}`,
         cells: allCells(vectors.length),
       },
-      { labelKey: 'solve_det', latex: `D = ${grid(vectors)} = ${num(d)}` },
+      { labelKey: 'solve_det', latex: `D = ${grid(vectors)} = ${expansion(vectors)}` },
       { labelKey: 'solve_cramer', latex: each.join(',\\; '), value: correct },
     ];
   },

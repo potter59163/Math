@@ -87,6 +87,7 @@ export const VECTOR_TEMPLATES = [
   'angle_fan',
   'cross_cover',
   'area_volume',
+  'exam_walk',
 ];
 
 const MATRIX_SKILL_IDS = new Set(MATRIX_SKILLS);

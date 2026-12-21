@@ -4,6 +4,7 @@ import { thVector } from '@/lib/content/th.vector';
 import { answersEqual } from '@/lib/core/classify';
 import { Rational } from '@/lib/core/rational';
 import { fillTokens } from '@/lib/core/tokens';
+import { workedTemplate } from './display';
 import { assemble, generate } from './generators';
 import { vec } from './ops';
 import { SKILLS, levelsOf } from './skills';
@@ -40,7 +41,7 @@ describe('workedSteps on every skill × level', () => {
   it('has a Thai caption for every step, with every token filled', () => {
     for (const item of allItems) {
       for (const step of workedSteps(item)) {
-        const caption = fillTokens(thVector.worked[step.labelKey], step.params);
+        const caption = fillTokens(workedTemplate(step.labelKey), step.params);
         expect(caption).not.toMatch(/[{}]/);
         expect(caption.length).toBeGreaterThan(0);
       }
@@ -66,8 +67,8 @@ describe('the documented steps', () => {
   it('V09: |v|² = 1² + (−4)² + 1² = 18, |v| = √18 = 3√2', () => {
     const steps = workedSteps(assemble('v_magnitude', 2, { form: 'magnitude', v: vec(1, -4, 1) }));
     expect(steps.map((s) => s.latex)).toEqual([
-      '|v|^2 = 1^2 + (-4)^2 + 1^2 = 18',
-      '|v| = \\sqrt{18} = 3\\sqrt{2}',
+      '|v|^2 = 1^2 + (-4)^2 + 1^2 = 1 + 16 + 1 = 18',
+      '|v| = \\sqrt{18} = \\sqrt{9 \\cdot 2} = 3\\sqrt{2}',
     ]);
   });
 
@@ -97,9 +98,11 @@ describe('the documented steps', () => {
         w: vec(0, 1, 3),
       }),
     );
-    expect(steps.map((s) => s.latex)).toEqual([
-      'v \\times w = \\left(-1, -6, 2\\right)',
-      'u \\cdot (v \\times w) = 1 \\cdot (-1) + 2 \\cdot (-6) + 0 \\cdot 2 = -13',
+    // v × w is worked by the determinant, one component at a time, as on the sheets.
+    expect(steps[0].latex).toContain('\\mathbf{j}:\\; -\\left[2(3) - 1(0)\\right]');
+    expect(steps[0].latex).toContain('\\Rightarrow\\; v \\times w = \\left(-1, -6, 2\\right)');
+    expect(steps.slice(1).map((s) => s.latex)).toEqual([
+      'u \\cdot (v \\times w) = 1(-1) + 2(-6) + 0(2) = -1 - 12 + 0 = -13',
       '|u \\cdot (v \\times w)| = |-13| = 13',
     ]);
   });

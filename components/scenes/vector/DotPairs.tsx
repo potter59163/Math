@@ -33,9 +33,11 @@ function Picture({
   arcTone,
   arcLabel,
   square,
+  names = ['u', 'v'],
 }: {
   u: number[];
   v: number[];
+  names?: [string, string];
   show: boolean;
   box: { x: number; y: number; width: number; height: number };
   arcTone: 'good' | 'warn' | 'muted' | 'col';
@@ -53,7 +55,7 @@ function Picture({
         tone="row"
         show={show}
         start={0.05}
-        label={<VecName name="u" size={16} className="fill-cta" />}
+        label={<VecName name={names[0]} size={16} className="fill-cta" />}
       />
       <Arrow
         from={at(O)}
@@ -61,7 +63,7 @@ function Picture({
         tone="col"
         show={show}
         start={0.2}
-        label={<VecName name="v" size={16} className="fill-brand" />}
+        label={<VecName name={names[1]} size={16} className="fill-brand" />}
         labelSide={-1}
       />
       <AngleArc
@@ -103,6 +105,7 @@ function Pairs({ spec, beat }: Props) {
     student,
     value,
     answer,
+    names: [nameU, nameV] = ['u', 'v'],
     try: question,
   } = spec.params;
   const now = spec.beats.indexOf(beat);
@@ -123,6 +126,7 @@ function Pairs({ spec, beat }: Props) {
         <Picture
           u={toNums(uFilled)}
           v={toNums(vFilled)}
+          names={[nameU, nameV]}
           show={!perp || seen('solve')}
           box={{ x: 70, y: 12, width: 200, height: 118 }}
           arcTone={beat === 'sign' ? arcTone : 'muted'}
@@ -134,7 +138,7 @@ function Pairs({ spec, beat }: Props) {
         entries={u}
         box={uBox}
         size={SIZE}
-        label={<VecName name="u" className="fill-cta" />}
+        label={<VecName name={nameU} className="fill-cta" />}
         entryClass={(i) => (typeof u[i] === 'string' ? 'fill-brand font-semibold' : 'fill-ink')}
       />
       <HandText x={97} y={top - 15} size={22} className="fill-muted">
@@ -144,7 +148,7 @@ function Pairs({ spec, beat }: Props) {
         entries={v}
         box={vBox}
         size={SIZE}
-        label={<VecName name="v" className="fill-brand" />}
+        label={<VecName name={nameV} className="fill-brand" />}
         entryClass={(i) => (typeof v[i] === 'string' ? 'fill-brand font-semibold' : 'fill-ink')}
       />
 

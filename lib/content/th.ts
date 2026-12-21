@@ -1,4 +1,5 @@
 import { CONFIG } from '@/lib/config';
+import { thExamVoice } from './th.exam.voice';
 import { thVector } from './th.vector';
 
 // All Thai UI copy lives here. Draft copy stays marked TODO(review) until Potter and a math teacher check it.
@@ -521,6 +522,14 @@ export const th = {
     none: 'ไม่ได้ตอบ',
     mistake: 'จุดที่พลาด: {{m}}',
     showWorked: 'ดูวิธีทำ',
+    // TODO(review)
+    playWorked: 'ดูคลิปอธิบายทีละขั้น',
+    // TODO(review)
+    clipTitle: 'วิธีทำข้อ {{n}}',
+    // TODO(review)
+    clipStep: 'ขั้นที่ {{n}} จาก {{total}}',
+    // TODO(review)
+    clipSoFar: 'ได้แล้ว',
     review: 'เรื่องที่ควรทบทวน',
     reviewNone: 'ถูกทุกข้อ เก่งมาก ลองชุดอื่นต่อได้เลย',
     nextSet: 'ทำชุดที่ {{set}} ต่อ',
@@ -1367,6 +1376,9 @@ export const th = {
       perp_cross: 'ผลคูณเชิงเวกเตอร์ ตั้งฉากกับทั้งสองตัว',
       perp_sign: 'เลือกทิศที่โจทย์กำหนด แล้วคูณด้วยขนาด',
     },
+
+    // The mock-midterm clips: one take for each item of each set (lib/content/th.exam.voice.ts).
+    ...thExamVoice,
   },
 
   skills: {

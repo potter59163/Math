@@ -1,8 +1,8 @@
-import { thVector, type VectorWorkedKey } from '@/lib/content/th.vector';
+import type { VectorWorkedKey } from '@/lib/content/th.vector';
 import { fillTokens } from '@/lib/core/tokens';
 import type { Answer } from '@/lib/core/types';
 import type { SceneSpecOf, WorkedBeat, WorkedSceneStep } from '@/lib/topics/matrix/scenes/types';
-import { hasDrawing } from '../display';
+import { hasDrawing, workedTemplate } from '../display';
 import type { VectorItem } from '../types';
 import { workedSteps, type Step } from '../worked';
 import type { ScenePurpose } from './types';
@@ -170,7 +170,9 @@ function groupSteps(steps: Step[]): Step[][] {
 /** The line of each beat, which is the line of the first step in it. */
 function voicesOf(groups: Step[][], form: VectorItem['data']['form']): VoiceId[] {
   const started = new Set<VectorWorkedKey>();
-  return groups.map(([{ labelKey }]) => {
+  return groups.map(([step]) => {
+    // A hard exam item's steps have no stock line; its clip is narrated item by item instead.
+    const labelKey = step.labelKey as VectorWorkedKey;
     const per = PER_COMPONENT[labelKey];
     if (per) {
       const line = started.has(labelKey) ? per[1] : per[0];
@@ -192,7 +194,7 @@ export function vectorWorkedScene(
   const beats = groups.map((_, index): WorkedBeat => `step_${index + 1}`);
   const steps: WorkedSceneStep[] = groups.flatMap((group, index) =>
     group.map((step) => ({
-      text: fillTokens(thVector.worked[step.labelKey], step.params),
+      text: fillTokens(workedTemplate(step.labelKey), step.params),
       latex: step.latex,
       beat: beats[index],
     })),
