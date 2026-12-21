@@ -50,7 +50,11 @@ export function itemsDoneIn(profile: Pick<LearnerProfile, 'skills'>, topic: Topi
 export function fixedCandidates(profile: LearnerProfile, attempt?: AttemptContext): Candidate[] {
   const pack = packOf(activeTopicOf(profile.student));
   const units = pack.openUnits(profile.student);
-  const { skill, level } = fixedStepAt(units, itemsDoneIn(profile, pack.id), pack.id);
+  const { skill, level } = fixedStepAt(
+    units,
+    itemsDoneIn(profile, pack.id) + (profile.helped?.[pack.id] ?? 0),
+    pack.id,
+  );
   const next: NextStep = { skill, level, purpose: 'practice' };
 
   const wrong = attempt && attempt.outcome.classification.type !== 'correct';

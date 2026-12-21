@@ -1,6 +1,13 @@
 import { restoreAnswer, type StoredAnswer } from '@/lib/core/answerJson';
-import { rebuildItem } from '@/lib/director/items';
-import { beginSession, practiceSkill, requestHelp, submitAttempt } from '@/lib/director/rules';
+import { guidedSteps } from '@/lib/topics/guided';
+import { sameRef, rebuildItem } from '@/lib/director/items';
+import {
+  closeHelped,
+  beginSession,
+  practiceSkill,
+  requestHelp,
+  submitAttempt,
+} from '@/lib/director/rules';
 import { dropOtherTopics, finishScene, finishTurn, noteWorkedView } from '@/lib/director/turn';
 import type { Condition, NextTurn, Profile, SceneRequest } from '@/lib/director/types';
 import { advanceHint } from '@/lib/learner/profile';
@@ -35,6 +42,10 @@ export type LearnerAction =
       timeMs: number;
       at: number;
     }
+  | { type: 'lesson_view'; ref: ItemRef }
+  | { type: 'guided_step'; ref: ItemRef; step: number; pick: number | null }
+  | { type: 'ask_help'; ref: ItemRef }
+  /** Legacy clip-only request, replayed by older offline queues. */
   | { type: 'help'; ref: ItemRef; nth: number }
   | { type: 'finish_scene' }
   | { type: 'finish_turn' }
@@ -44,7 +55,19 @@ export type LearnerAction =
   /** The topic tab on the lessons page. Only sent when more than one topic is switched on. */
   | { type: 'set_topic'; topic: TopicId };
 
+export function helpStage(nth: number) {
+  return nth === 0 ? 'lesson' : nth === 1 ? 'guided' : 'helped';
+}
+
+export interface TeachingLog {
+  ref: ItemRef;
+  event: 'lesson_view' | 'guided_step' | 'ask_help';
+  result: 'view' | 'wrong' | 'right' | 'reveal' | ReturnType<typeof helpStage>;
+  step?: number;
+  pick?: number | null;
+}
 export interface ActionResult {
+  teaching?: TeachingLog;
   profile: Profile;
   /** The decision this action led to, if it led to one. */
   turn?: NextTurn;
@@ -54,6 +77,7 @@ export interface ActionResult {
 /** Null when the ref or the answer cannot be rebuilt, which only an old or a forged action can cause. */
 export function attemptEvent(
   action: Extract<LearnerAction, { type: 'attempt' }>,
+  profile?: Profile,
 ): AttemptEvent | null {
   const item = rebuildItem(action.ref);
   if (!item) return null;
@@ -61,7 +85,12 @@ export function attemptEvent(
     return {
       item,
       answer: restoreAnswer(action.answer),
-      hintLevel: action.hintLevel,
+      hintLevel:
+        profile?.current &&
+        sameRef(profile.current.ref, action.ref) &&
+        profile.current.helpCount === 2
+          ? (Math.max(profile.current.hintLevel, action.hintLevel, 2) as HintLevel)
+          : action.hintLevel,
       timeMs: action.timeMs,
       at: action.at,
     };
@@ -86,8 +115,46 @@ export function applyAction(
     case 'hint':
       return { profile: advanceHint(profile) };
     case 'attempt': {
-      const event = attemptEvent(action);
+      const event = attemptEvent(action, profile);
       return event ? submitAttempt(profile, event, condition) : { profile };
+    }
+    case 'lesson_view': {
+      const ref = [profile.current?.ref, profile.pending?.closed?.ref].find(
+        (r) => r && sameRef(r, action.ref),
+      );
+      return ref && rebuildItem(ref)
+        ? { profile, teaching: { ref, event: action.type, result: 'view' } }
+        : { profile };
+    }
+    case 'ask_help':
+    case 'guided_step': {
+      const current = profile.current;
+      if (!current || profile.pending || !sameRef(current.ref, action.ref)) return { profile };
+      const { ref, helpCount = 0, guidedStep = 0 } = current;
+      const item = rebuildItem(ref);
+      if (!item) return { profile };
+      if (action.type === 'guided_step') {
+        if (helpCount !== 2 || action.step !== guidedStep) return { profile };
+        const line = guidedSteps(item)[guidedStep];
+        const { pick } = action;
+        if (!line || (pick === null ? line.options.length !== 0 : !line.options[pick]))
+          return { profile };
+        const result = pick === null ? 'reveal' : line.options[pick].error ? 'wrong' : 'right';
+        return {
+          profile:
+            result === 'wrong'
+              ? profile
+              : { ...profile, current: { ...current, guidedStep: guidedStep + 1 } },
+          teaching: { ref, event: action.type, step: guidedStep, pick, result },
+        };
+      }
+      const teaching: TeachingLog = { ref, event: action.type, result: helpStage(helpCount) };
+      if (helpCount >= 2) return { ...closeHelped(profile, item, condition), teaching };
+      let next: Profile = { ...profile, current: { ...current, helpCount: helpCount + 1 } };
+      if (helpCount === 1) {
+        for (let i = current.hintLevel; i < 2; i++) next = advanceHint(next);
+      }
+      return { profile: next, teaching };
     }
     case 'help': {
       const item = rebuildItem(action.ref);

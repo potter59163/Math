@@ -1,10 +1,11 @@
 import { storeAnswer } from '@/lib/core/answerJson';
-import { applyAttempt, openMisconceptions } from '@/lib/learner/profile';
+import { markClipSeen, applyAttempt, openMisconceptions } from '@/lib/learner/profile';
 import type { AttemptEvent, AttemptOutcome } from '@/lib/learner/types';
 import type { Item } from '@/lib/core/types';
-import { activeTopicOf } from '@/lib/topics';
+import { packOf, activeTopicOf } from '@/lib/topics';
 import type { SkillId } from '@/lib/topics/types';
 import {
+  easierCandidates,
   afterAttemptCandidates,
   practiceCandidates,
   requestCandidates,
@@ -154,7 +155,24 @@ export function practiceSkill(
   });
 }
 
-/** student_request: "ไม่เข้าใจ". The item stays open, and null means no clip could be built. */
+/** An unanswered item is logged as helped. Never fabricate an answer for BKT or award XP. */
+export function closeHelped(profile: Profile, item: Item, condition: Condition) {
+  const topic = packOf(item.ref.topic).id;
+  const after = {
+    // This item already received the first-rung lesson, even if the pre-test skipped its lead.
+    ...markClipSeen(profile, item.ref.skill),
+    helped: { ...profile.helped, [topic]: (profile.helped?.[topic] ?? 0) + 1 },
+  };
+  const candidates = condition === 'fixed' ? fixedCandidates(after) : easierCandidates(after, item);
+  return commitTurn(after, {
+    trigger: 'student_request',
+    mode: modeOf(condition),
+    candidates,
+    choice: chooseByRules(candidates).id,
+  });
+}
+
+/** Legacy clip request. The item stays open, and null means no clip could be built. */
 export function requestHelp(
   profile: Profile,
   item: Item,

@@ -480,6 +480,34 @@ export function practiceCandidates(profile: LearnerProfile, skill: SkillId): Can
   ]);
 }
 
+/** One legal exit from the ladder. Ties use the prerequisite order in the topic. */
+export function easierCandidates(profile: LearnerProfile, item: Item): Candidate[] {
+  const { skill, difficulty } = item.ref;
+  const weakest =
+    difficulty === 1
+      ? skillOf(skill).prereq.reduce<SkillId | undefined>(
+          (best, id) =>
+            !best || skillStateOf(profile, id).pKnown < skillStateOf(profile, best).pKnown
+              ? id
+              : best,
+          undefined,
+        )
+      : undefined;
+  const next = itemStep(weakest ?? skill, difficulty === 3 ? 2 : 1);
+  const scene = weakest && needsLeadClip(profile, weakest) ? leadClip(profile, next) : undefined;
+  return finalizeCandidates([
+    {
+      rule: 'request',
+      score: SCORE.only,
+      next,
+      scene,
+      stepKind: weakest ? 'back' : difficulty === 1 ? 'same_level' : 'level_down',
+      ruleReason: th.teaching.helped,
+    },
+  ]);
+}
+
+/** Older offline queues and the scene preview still request a standalone clip. */
 export function requestCandidates(item: Item, nth: number): Candidate[] {
   const scene = chosenScene(helpRequest(item, nth));
   if (!scene) return [];

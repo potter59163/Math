@@ -8,6 +8,7 @@ export const COLLECTIONS = [
   'profiles',
   'attempts',
   'decisions',
+  'teaching_events',
   'scene_views',
   'hint_events',
   'assessments',
@@ -202,6 +203,14 @@ export function researchExport(tables, cohort) {
     ],
     isMatrixView,
   );
+  // Keep pre-ladder exports byte-identical when the cohort has no teaching events.
+  if (all('teaching_events').some((row) => aliasOf.has(row.user_id) && ofMatrixItem(row))) {
+    exportTable(
+      'teaching_events',
+      ['item_ref', 'event', 'result', 'step', 'pick', 'created_at'],
+      ofMatrixItem,
+    );
+  }
   const hints = exportTable('hint_events', ['item_ref', 'level', 'created_at'], ofMatrixItem);
   // Only the matrix test is wired into the app (docs/VECTORS.md §6.1).
   const assessments = exportTable('assessments', [

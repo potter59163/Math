@@ -460,6 +460,10 @@
 
   body {
     line-height: 1.7;
+  }
+
+  body,
+  .notebook {
     background-image:
       linear-gradient(var(--grid-major) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),

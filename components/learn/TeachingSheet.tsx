@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { learner } from '@/components/app/useLearner';
+import { guidedSteps } from '@/lib/topics/guided';
 import { LazyScene } from '@/components/scenes/LazyScene';
 import { Button } from '@/components/ui/Button';
 import { th } from '@/lib/content/th';
@@ -37,10 +39,11 @@ export function Notebook({
       ref={ref}
       aria-label={title}
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         onClose();
       }}
-      className="paper fixed inset-0 m-auto h-dvh max-h-none w-full max-w-none bg-canvas text-ink"
+      className="notebook fixed inset-0 m-auto h-dvh max-h-none w-full max-w-none bg-canvas text-ink"
     >
       <div className="flex h-full flex-col">
         <header className="border-b border-edge bg-surface">
@@ -82,6 +85,13 @@ interface LessonProps {
 
 export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps) {
   const [review, setReview] = useState(!known);
+  const viewed = useRef(false);
+  useEffect(() => {
+    if (review && !viewed.current) {
+      viewed.current = true;
+      learner.dispatch({ type: 'lesson_view', ref: item.ref });
+    }
+  }, [item, review]);
   const [playing, setPlaying] = useState<SceneSpec | null>(null);
   const lesson = useMemo(() => lessonFor(item), [item]);
   const name = skillOf(item.ref.skill).nameTh;
@@ -123,7 +133,7 @@ export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps
         <>
           <section>
             <Heading>{copy.idea}</Heading>
-            <ul className="list-disc space-y-1 pl-4 marker:text-brand">
+            <ul className="list-disc space-y-1 pl-4 text-[15px] marker:text-brand">
               {lesson.points.map((p) => (
                 <li key={p}>{p}</li>
               ))}
@@ -181,6 +191,102 @@ export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps
           onView={(view) => logView(playing, view)}
           onDone={() => setPlaying(null)}
         />
+      )}
+    </Notebook>
+  );
+}
+
+export function GuidedSheet({ item, onClose }: { item: Item; onClose: () => void }) {
+  const steps = useMemo(() => guidedSteps(item), [item]);
+  const [index, setIndex] = useState(0);
+  const [pick, setPick] = useState<number | null>();
+  const step = steps[index];
+  const error = pick == null ? undefined : step.options[pick].error;
+  const done = pick !== undefined && !error;
+  const last = index === steps.length - 1;
+  const choose = (value: number | null) => {
+    if (done) return;
+    const { teaching } = learner.dispatch({
+      type: 'guided_step',
+      ref: item.ref,
+      step: index,
+      pick: value,
+    });
+    if (teaching) setPick(value);
+  };
+  const next = () => {
+    if (last) {
+      onClose();
+      return;
+    }
+    setIndex(index + 1);
+    setPick(undefined);
+  };
+  return (
+    <Notebook
+      title={copy.guided}
+      onClose={onClose}
+      footer={
+        done ? (
+          <Button onClick={next}>{last ? copy.finish : copy.next}</Button>
+        ) : !step.options.length ? (
+          <Button onClick={() => choose(null)}>{copy.reveal}</Button>
+        ) : (
+          <p
+            role="status"
+            className={
+              'min-h-11 content-center text-center font-semibold ' +
+              (error ? 'text-warn' : 'text-brand')
+            }
+          >
+            {error ? error + ' · ' + copy.retry : copy.choose}
+          </p>
+        )
+      }
+    >
+      <ItemPrompt item={item} />
+      {index > 0 && (
+        <div className="text-muted">
+          <LazyFormula latex={steps[index - 1].latex} />
+        </div>
+      )}
+      <div className="flex items-baseline gap-3 border-t border-margin pt-3">
+        <strong className="marker shrink-0 px-1 font-matrix">
+          {index + 1} / {steps.length}
+        </strong>
+        <p className="font-medium">{step.why}</p>
+      </div>
+      {done ? (
+        <section aria-live="polite" className="space-y-2 border-l-4 border-good pl-3">
+          {pick !== null && <strong className="text-good">✓ {copy.right}</strong>}
+          <p>{step.text}</p>
+          {step.latex && (
+            <div className="text-brand">
+              <LazyFormula latex={step.latex} />
+            </div>
+          )}
+        </section>
+      ) : (
+        <div className="space-y-2">
+          {step.options.map((option, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => choose(i)}
+              className={
+                'grid min-h-12 w-full grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-2 border-b py-1 pr-1 text-left focus-visible:outline-brand ' +
+                (pick === i
+                  ? 'border-warn bg-warn-soft text-warn'
+                  : 'border-edge text-brand hover:bg-brand-soft')
+              }
+            >
+              <span aria-hidden="true" className="text-center font-matrix">
+                {pick === i ? '×' : String.fromCharCode(65 + i)}
+              </span>
+              <LazyFormula latex={option.latex} />
+            </button>
+          ))}
+        </div>
       )}
     </Notebook>
   );

@@ -905,6 +905,7 @@ describe.skipIf(!uri)('on a real MongoDB', () => {
       'attempts',
       'decisions',
       'sessions',
+      'teaching_events',
       'scene_views',
       'hint_events',
       'assessments',
@@ -926,6 +927,10 @@ describe.skipIf(!uri)('on a real MongoDB', () => {
       await store.writeLogs(id, 'device-a', [
         { kind: 'session' },
         { kind: 'hint', itemRef: null, level: 1 },
+        {
+          kind: 'teaching',
+          entry: { event: 'lesson_view', ref: profile.current!.ref, result: 'view' },
+        },
         {
           kind: 'scene_view',
           view: {

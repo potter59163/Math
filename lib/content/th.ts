@@ -4,6 +4,23 @@ import { thVector } from './th.vector';
 // All Thai UI copy lives here. Draft copy stays marked TODO(review) until Potter and a math teacher check it.
 export const th = {
   teaching: {
+    guided: 'พาทำทีละขั้น', // TODO(review)
+    choose: 'บรรทัดต่อไปคือข้อไหน', // TODO(review)
+    reveal: 'ดูขั้นนี้', // TODO(review)
+    next: 'ขั้นถัดไป', // TODO(review)
+    finish: 'กลับไปตอบเอง', // TODO(review)
+    right: 'ถูกแล้ว', // TODO(review)
+    retry: 'ลองเลือกอีกครั้ง', // TODO(review)
+    sign: 'เครื่องหมายกลับด้าน ลองเช็กบวกกับลบอีกที', // TODO(review)
+    twice: 'ขนาดมากไปเท่าตัว ลองเช็กว่าคูณซ้ำหรือเปล่า', // TODO(review)
+    high: 'นับเกินไปหนึ่ง ลองไล่ใหม่จากจุดเริ่มต้น', // TODO(review)
+    low: 'นับขาดไปหนึ่ง ลองไล่ใหม่ให้ครบ', // TODO(review)
+    zero: 'ค่านี้ควรเป็นศูนย์ ลองตรวจพจน์ที่นำมารวมกัน', // TODO(review)
+    rows: 'จำนวนแถวไม่ตรง ลองนับตามแนวนอน', // TODO(review)
+    cols: 'จำนวนหลักไม่ตรง ลองนับตามแนวตั้ง', // TODO(review)
+    first: 'ตรวจค่าแรกอีกครั้ง', // TODO(review)
+    helped: 'ข้อนี้ใช้ตัวช่วยแล้ว ลองฝึกต่ออีกข้อ', // TODO(review)
+
     lesson: 'บทเรียน', // TODO(review)
     close: 'ปิด', // TODO(review)
     watch: 'ดูคลิปอธิบาย', // TODO(review)
@@ -1073,7 +1090,7 @@ export const th = {
     },
     // Only the steps of a worked solution that no clip has a line for. The rest use the clips' own.
     // TODO(review)
-  worked: {
+    worked: {
       scale: 'คูณตัวเลขเข้าไปก่อน',
       abc_first: 'เริ่มจากเอบี',
       abc_second: 'แล้วเอาผลไปคูณกับซี',
@@ -2310,7 +2327,7 @@ export const th = {
     dim: {
       points: [
         'แถวเรียงตามแนวนอน หลักเรียงตามแนวตั้ง', // TODO(review)
-        'บอกแถวก่อนหลักเสมอ เพราะสลับแล้วได้รูปทรงคนละแบบเมื่อด้านไม่เท่ากัน', // TODO(review)
+        'ถ้าแถวกับหลักมีจำนวนต่างกัน สลับลำดับแล้วรูปตารางจะเปลี่ยน', // TODO(review)
       ],
       formula: 'A_{m\\times n}=(a_{ij})_{m\\times n}',
     },
@@ -2393,7 +2410,7 @@ export const th = {
     },
     inv2: {
       points: [
-        'สลับคู่แนวทแยงหลักและเปลี่ยนเครื่องหมายอีกคู่ เพื่อให้คูณแล้วช่องนอกแนวทแยงหักล้างกัน', // TODO(review)
+        'สลับคู่หลัก กลับเครื่องหมายอีกคู่ เพื่อให้ผลคูณนอกแนวทแยงเป็นศูนย์', // TODO(review)
         'ค่าที่เหลือบนแนวทแยงคือดีเทอร์มิแนนต์ จึงต้องหารออก', // TODO(review)
       ],
       formula: 'A^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}',

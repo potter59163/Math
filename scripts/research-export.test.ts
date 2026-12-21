@@ -580,3 +580,31 @@ describe('the research export', () => {
     );
   });
 });
+
+it('exports only consented matrix teaching events under the existing aliases', () => {
+  const event = {
+    user_id: 'acct-b',
+    item_ref: matrix.generate({ skill: 'dim', difficulty: 1, seed: 10 }).ref,
+    event: 'guided_step',
+    result: 'wrong',
+    step: 0,
+    pick: 1,
+  };
+  const tables = {
+    ...matrixClass(),
+    teaching_events: [
+      event,
+      { ...event, event: 'lesson_view', result: 'view' },
+      { ...event, user_id: 'unknown', result: 'unconsented' },
+      {
+        ...event,
+        item_ref: vector.generate({ skill: 'v_points', difficulty: 1, seed: 42 }).ref,
+        result: 'vector',
+      },
+    ],
+  };
+  const csv = researchExport(tables).files.get('teaching_events.csv')!;
+  expect(csv).toContain('guided_step');
+  expect(csv).toContain('lesson_view');
+  expect(csv).not.toMatch(/acct-b|unconsented|vector/);
+});

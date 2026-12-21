@@ -99,6 +99,7 @@ export async function ensureIndexes(db: Db): Promise<void> {
     db
       .collection('llm_calls')
       .createIndexes([{ key: { expires_at: 1 }, expireAfterSeconds: 0 }, { key: { user_id: 1 } }]),
+    db.collection('teaching_events').createIndexes([{ key: { user_id: 1, created_at: 1 } }]),
     db.collection('scene_views').createIndexes([{ key: { user_id: 1, created_at: 1 } }]),
     db.collection('hint_events').createIndexes([{ key: { user_id: 1, created_at: 1 } }]),
     ...Object.values(TEST_TABLES).flatMap(({ tests, responses }) => [
@@ -371,6 +372,21 @@ export function createStore(db: Db): AppStore {
               }),
             );
             break;
+          case 'teaching': {
+            const { ref, event, result, step, pick } = entry.entry;
+            await logged('teaching', () =>
+              db.collection('teaching_events').insertOne({
+                user_id: userId,
+                item_ref: ref,
+                event,
+                result,
+                step: step ?? null,
+                pick: pick ?? null,
+                created_at: new Date(),
+              }),
+            );
+            break;
+          }
           case 'scene_view': {
             const { view } = entry;
             await logged('scene_view', () =>
@@ -488,6 +504,7 @@ export function createStore(db: Db): AppStore {
           ...tests,
           'attempts',
           'decisions',
+          'teaching_events',
           'scene_views',
           'hint_events',
           'sessions',

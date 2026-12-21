@@ -61,7 +61,7 @@ import { ItemPrompt } from './ItemPrompt';
 import { preloadFormula } from './LazyFormula';
 import { LoadingScreen } from './LoadingScreen';
 import { PathStrip } from './PathStrip';
-import { LessonSheet } from './TeachingSheet';
+import { GuidedSheet, LessonSheet } from './TeachingSheet';
 import { StatBadges } from './StatBadges';
 
 /**
@@ -264,12 +264,15 @@ function ItemScreen({
   const [lesson, setLesson] = useState<{ item: Item; lead?: ChosenScene; known?: boolean } | null>(
     () => {
       const state = skillStateOf(profile, item.ref.skill);
-      return !closed && !state.attempts.length && !profile.clipsSeen.includes(item.ref.skill)
+      return !closed &&
+        !profile.current?.helpCount &&
+        !state.attempts.length &&
+        !profile.clipsSeen.includes(item.ref.skill)
         ? { item, known: state.pretestCorrect }
         : null;
     },
   );
-  const helpPresses = useRef(0);
+  const [guided, setGuided] = useState(false);
   const scroller = useRef<HTMLElement>(null);
   const hintSpot = useRef<HTMLDivElement>(null);
   const openedAt = useRef(0);
@@ -278,7 +281,7 @@ function ItemScreen({
   }, []);
 
   const isClosed = closed !== null;
-  const sceneIsOpen = scene !== null || lesson !== null;
+  const sceneIsOpen = scene !== null || lesson !== null || guided;
   const isChoice = item.kind === 'choice';
   const hintLevel = closed?.hintLevel ?? profile.current?.hintLevel ?? 0;
   const hint =
@@ -297,12 +300,10 @@ function ItemScreen({
     onHint();
   };
   const askHelp = () => {
-    const { turn } = learner.dispatch({ type: 'help', ref: item.ref, nth: helpPresses.current });
-    helpPresses.current += 1;
+    const { teaching } = learner.dispatch({ type: 'ask_help', ref: item.ref });
     setIssue(null);
-    if (!turn) return;
-    const spec = sceneOrNull(turn.scenes[0].request);
-    if (spec) setScene({ spec, skill: item.ref.skill });
+    if (teaching?.result === 'lesson') setLesson({ item });
+    if (teaching?.result === 'guided') setGuided(true);
   };
 
   const send = () => {
@@ -571,6 +572,7 @@ function ItemScreen({
         </div>
       </div>
 
+      {guided && <GuidedSheet item={item} onClose={() => setGuided(false)} />}
       {lesson && (
         <LessonSheet
           {...lesson}

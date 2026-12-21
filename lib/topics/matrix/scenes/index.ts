@@ -201,7 +201,6 @@ export interface ConceptOptions {
   purpose?: Extract<ScenePurpose, 'concept' | 'request'>;
 }
 
-/** The generator's sibling for a concept scene (SCENES §5.1). Null when the scene has no item. */
 /** A page can teach longer forms than a clip. */
 export function lessonExample(open: MatrixItem): MatrixItem {
   const { skill, difficulty, seed } = open.ref;
@@ -218,6 +217,7 @@ export function lessonExample(open: MatrixItem): MatrixItem {
   throw new Error('No lesson example for ' + skill + ' from ' + seed);
 }
 
+/** The generator's sibling for a concept scene (SCENES §5.1). Null when the scene has no item. */
 export function conceptExample(
   skill: SkillId,
   { seed, level = 1, avoid }: ConceptOptions,

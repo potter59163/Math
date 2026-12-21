@@ -12,6 +12,7 @@ import {
   type FormId as AssessmentFormId,
   type MarkedResponse as MatrixMarked,
 } from './assessment';
+import { dims, mat, num } from './latex';
 import { generate, regenerate } from './generators';
 import { attemptContext, EXAMPLES, FOCUS_RULE, sceneWord, skillWord, TOPIC_WORD } from './llm';
 import {
@@ -78,8 +79,24 @@ export const matrixPack: TopicPack = {
 
   lesson: (id) => th.lessons[id as SkillId],
   lessonExample: (item) => lessonExample(asMatrix(item)),
+  stepLatex: (_, answer) => {
+    switch (answer.kind) {
+      case 'scalar':
+        return num(answer.value);
+      case 'matrix':
+        return mat(answer.value);
+      case 'dims':
+        return dims(answer);
+      default:
+        return null;
+    }
+  },
   teachingSteps: (item) =>
-    workedSteps(asMatrix(item)).map((step) => ({ ...lineOf(step), why: th.why[step.labelKey] })),
+    workedSteps(asMatrix(item)).map((step) => ({
+      ...lineOf(step),
+      value: step.value,
+      why: th.why[step.labelKey],
+    })),
   workedSteps: (item) => workedSteps(asMatrix(item)).map(lineOf),
   hints: {
     l1: (item) => th.hintL1[asMatrix(item).data.form],

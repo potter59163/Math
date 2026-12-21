@@ -11,7 +11,9 @@ import {
   type FormId as AssessmentFormId,
   type MarkedResponse as VectorMarked,
 } from './assessment';
-import { workedLine } from './display';
+import { linearLatex } from './school/form';
+import { num, surd, surdTuple } from './latex';
+import { choiceLatex, workedLine } from './display';
 import {
   EXAM_BLUEPRINT,
   EXAM_MINUTES,
@@ -84,9 +86,29 @@ export const vectorPack: TopicPack = {
 
   lesson: (id) => thVector.lessons[id as SkillId],
   lessonExample: (item) => lessonExample(asVector(item)),
+  stepLatex: (item, answer) => {
+    switch (answer.kind) {
+      case 'scalar':
+        return num(answer.value);
+      case 'surd':
+        return surd(answer.value);
+      case 'choice':
+        return choiceLatex(answer.id);
+      case 'vector':
+        return item.ref.skill === 'v_express' && answer.value.every((x) => x.isRational())
+          ? linearLatex(
+              answer.value.map((x) => x.toRational()),
+              ['u', 'v', 'w'],
+            )
+          : surdTuple(answer.value);
+      default:
+        return null;
+    }
+  },
   teachingSteps: (item) =>
     workedSteps(asVector(item)).map((step) => ({
       ...lineOf(step),
+      value: step.value,
       why: thVector.why[step.labelKey],
     })),
   workedSteps: (item) => workedSteps(asVector(item)).map(lineOf),

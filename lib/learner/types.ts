@@ -93,11 +93,15 @@ export interface MisconceptionState {
 }
 
 export interface OpenItem {
+  helpCount?: number;
+  guidedStep?: number;
   ref: ItemRef;
   hintLevel: HintLevel;
 }
 
 export interface LearnerProfile {
+  /** Separate from submitted answers: only consumes a fixed-path slot. */
+  helped?: Partial<Record<TopicId, number>>;
   student: Student;
   /** Next value for deriveSeed (SPEC §6). */
   counter: number;
