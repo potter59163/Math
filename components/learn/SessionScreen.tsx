@@ -33,7 +33,7 @@ import type {
   Profile,
   SceneRequest,
 } from '@/lib/director/types';
-import { openMisconceptions } from '@/lib/learner/profile';
+import { openMisconceptions, skillStateOf } from '@/lib/learner/profile';
 import type { AttemptOutcome, HintLevel } from '@/lib/learner/types';
 import {
   draftFromAnswer,
@@ -61,6 +61,7 @@ import { ItemPrompt } from './ItemPrompt';
 import { preloadFormula } from './LazyFormula';
 import { LoadingScreen } from './LoadingScreen';
 import { PathStrip } from './PathStrip';
+import { LessonSheet } from './TeachingSheet';
 import { StatBadges } from './StatBadges';
 
 /**
@@ -109,6 +110,10 @@ export function SessionScreen() {
 }
 
 /** A clip with no feedback to go back to, like the lead clip of a new session. Never blocks the item. */
+function isLead({ request }: ChosenScene) {
+  return request.kind === 'intro' || (request.kind === 'concept' && request.purpose === 'concept');
+}
+
 function ClipOnly({ profile, clip }: { profile: Profile; clip: ChosenScene }) {
   const { request } = clip;
   const firstSkill = packOf(activeTopicOf(profile.student)).skills[0].id;
@@ -162,6 +167,17 @@ function SessionLoop({ profile }: { profile: Profile }) {
 
   if (elsewhere) return <LoadingScreen />;
 
+  if (clip && open && isLead(clip)) {
+    return (
+      <LessonSheet
+        item={open}
+        lead={clip}
+        known={skillStateOf(profile, open.ref.skill).pretestCorrect}
+        logView={logView}
+        onClose={() => learner.dispatch({ type: 'finish_scene' })}
+      />
+    );
+  }
   if (clip) {
     return <ClipOnly key={JSON.stringify(clip.request)} profile={profile} clip={clip} />;
   }
@@ -245,6 +261,14 @@ function ItemScreen({
   const [scene, setScene] = useState<OpenScene | null>(null);
   const [waiting, setWaiting] = useState(false);
   const { llm, thinking } = useLearner();
+  const [lesson, setLesson] = useState<{ item: Item; lead?: ChosenScene; known?: boolean } | null>(
+    () => {
+      const state = skillStateOf(profile, item.ref.skill);
+      return !closed && !state.attempts.length && !profile.clipsSeen.includes(item.ref.skill)
+        ? { item, known: state.pretestCorrect }
+        : null;
+    },
+  );
   const helpPresses = useRef(0);
   const scroller = useRef<HTMLElement>(null);
   const hintSpot = useRef<HTMLDivElement>(null);
@@ -254,7 +278,7 @@ function ItemScreen({
   }, []);
 
   const isClosed = closed !== null;
-  const sceneIsOpen = scene !== null;
+  const sceneIsOpen = scene !== null || lesson !== null;
   const isChoice = item.kind === 'choice';
   const hintLevel = closed?.hintLevel ?? profile.current?.hintLevel ?? 0;
   const hint =
@@ -355,6 +379,17 @@ function ItemScreen({
       onNext();
       return;
     }
+    if (isLead(next) && turn?.next) {
+      const upcoming = rebuildItem(turn.next);
+      if (upcoming) {
+        setLesson({
+          item: upcoming,
+          lead: next,
+          known: skillStateOf(profile, turn.next.skill).pretestCorrect,
+        });
+        return;
+      }
+    }
     const spec = sceneOfChosen(next);
     if (!spec) {
       onSceneDone();
@@ -390,6 +425,14 @@ function ItemScreen({
             <p className="max-w-full truncate text-sm font-semibold">{skill.nameTh}</p>
             <LevelDots level={item.ref.difficulty} max={skill.maxLevel} />
           </div>
+          <Button
+            size="compact"
+            variant="quiet"
+            className="shrink-0 px-1 text-sm text-brand"
+            onClick={() => setLesson({ item })}
+          >
+            {th.teaching.lesson}
+          </Button>
           <StatBadges xp={profile.xp} combo={profile.combo} />
         </div>
       </header>
@@ -528,6 +571,16 @@ function ItemScreen({
         </div>
       </div>
 
+      {lesson && (
+        <LessonSheet
+          {...lesson}
+          logView={logView}
+          onClose={() => {
+            setLesson(null);
+            if (lesson.lead) onSceneDone();
+          }}
+        />
+      )}
       {scene && (
         <LazyScene
           modal

@@ -24,7 +24,7 @@ import {
 import { generate, regenerate, VECTOR_GENERATOR_VERSION } from './generators';
 import { attemptContext, EXAMPLES, FOCUS_RULE, sceneWord, skillWord, TOPIC_WORD } from './llm';
 import { CATALOG, catalogEntry, probeLevel, probeLevels, variantsOf } from './misconceptions';
-import { vectorScenes } from './scenes';
+import { lessonExample, vectorScenes } from './scenes';
 import { levelsOf, SKILLS, skillById, UNITS, type SkillId } from './skills';
 import { resolveVectorTokens } from './tokens';
 import type { MisconceptionId, VectorItem, VectorItemRef } from './types';
@@ -82,6 +82,13 @@ export const vectorPack: TopicPack = {
     probeLevels(skill as SkillId, id as MisconceptionId, variant),
   variantsOf: (id) => variantsOf(id as MisconceptionId),
 
+  lesson: (id) => thVector.lessons[id as SkillId],
+  lessonExample: (item) => lessonExample(asVector(item)),
+  teachingSteps: (item) =>
+    workedSteps(asVector(item)).map((step) => ({
+      ...lineOf(step),
+      why: thVector.why[step.labelKey],
+    })),
   workedSteps: (item) => workedSteps(asVector(item)).map(lineOf),
   hints: {
     l1: (item) => thVector.hintL1[asVector(item).data.form],

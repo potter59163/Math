@@ -202,6 +202,22 @@ export interface ConceptOptions {
 }
 
 /** The generator's sibling for a concept scene (SCENES §5.1). Null when the scene has no item. */
+/** A page can teach longer forms than a clip. */
+export function lessonExample(open: MatrixItem): MatrixItem {
+  const { skill, difficulty, seed } = open.ref;
+  for (let nth = 0; nth < MAX_EXAMPLE_TRIES; nth++) {
+    const next = exampleSeed(seed + ':lesson', nth);
+    if (next === seed) continue;
+    const example = generate({
+      skill,
+      difficulty: skill === 'mult_noncomm' && difficulty === 1 ? 2 : difficulty,
+      seed: next,
+    });
+    if (!cannotTeach(example) && !givesAway(example, open)) return example;
+  }
+  throw new Error('No lesson example for ' + skill + ' from ' + seed);
+}
+
 export function conceptExample(
   skill: SkillId,
   { seed, level = 1, avoid }: ConceptOptions,

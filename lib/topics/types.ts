@@ -140,6 +140,10 @@ export interface TopicExam {
 }
 
 export interface TopicPack {
+  lesson(skill: SkillId): { points: readonly string[]; formula: string };
+  lessonExample(item: Item): Item;
+  teachingSteps(item: Item): (WorkedLine & { why: string })[];
+
   id: TopicId;
   /** The lessons header and the topic tab. */
   titleTh: string;

@@ -419,7 +419,304 @@ export const thVector = {
     ...figureVectorLabels(),
   },
 
-  // TODO(review): captions of worked steps. Numbers stay in the formula beside each caption.
+  // TODO(review)
+  lessons: {
+    v_bearing: {
+      points: [
+        'เปลี่ยนทิศแล้ว ระยะที่เดินกับระยะตรงถึงปลายทางอาจต่างกัน', // TODO(review)
+        'ที่จุดเลี้ยว ด้านที่ย้อนกลับไปจุดเริ่มชี้สวนทางกับช่วงแรก', // TODO(review)
+      ],
+      formula: 'd^2=a^2+b^2-2ab\\cos C',
+    },
+    v_express: {
+      points: [
+        'เลือกมุมเดียวเป็นจุดอ้างอิง แล้วเขียนทางไปแต่ละจุดด้วยลูกศรที่รู้', // TODO(review)
+        'ย้อนจากจุดต้นไปมุมเดิม แล้วไปจุดปลาย จึงต้องลบตำแหน่งต้น', // TODO(review)
+      ],
+      formula: '\\overrightarrow{AB}=\\overrightarrow{OB}-\\overrightarrow{OA}',
+    },
+    v_vector_eq: {
+      points: [
+        'ถ้าทิศไม่ขนานกัน การขยับตามทิศหนึ่งชดเชยอีกทิศไม่ได้', // TODO(review)
+        'เมื่อผลรวมเท่ากัน ส่วนที่ไปตามแต่ละทิศจึงต้องเท่ากัน', // TODO(review)
+      ],
+      formula: 'a u+b v=c u+d v\\Rightarrow a=c,\\ b=d',
+    },
+    v_space: {
+      points: [
+        'การฉายตั้งฉากเหมือนทิ้งเงาตรงลงบนพื้น', // TODO(review)
+        'พิกัดตามพื้นคงเดิม ส่วนความสูงคือระยะถึงพื้น', // TODO(review)
+      ],
+      formula: '(x,y,z)\\mapsto(x,y,0),\\quad d=|z|',
+    },
+    v_endpoint: {
+      points: [
+        'เวกเตอร์บอกว่าพิกัดเปลี่ยนจากจุดต้นเท่าไร', // TODO(review)
+        'ถ้ารู้ปลาย ให้เดินย้อนการเปลี่ยนแปลงนั้น', // TODO(review)
+      ],
+      formula: 'B=A+\\overrightarrow{AB},\\quad A=B-\\overrightarrow{AB}',
+    },
+    v_solve: {
+      points: [
+        'มองสมการเวกเตอร์แยกตามแกน แต่ละแกนให้เงื่อนไขของตัวเอง', // TODO(review)
+        'ใช้ทุกเงื่อนไขพร้อมกัน เพราะตัวแปรชุดเดียวต้องทำให้ทุกแกนตรงกัน', // TODO(review)
+      ],
+      formula: 'a u+b v=w\\Rightarrow a u_i+b v_i=w_i',
+    },
+    v_scaled: {
+      points: [
+        'ตัดความยาวเดิมออกก่อน จะเหลือทิศให้ใช้', // TODO(review)
+        'คูณขนาดที่ต้องการ ถ้าต้องหันกลับให้เปลี่ยนเครื่องหมายด้วย', // TODO(review)
+      ],
+      formula: '\\hat v=\\frac{v}{\\|v\\|},\\quad w=\\pm L\\hat v',
+    },
+    v_dot_props: {
+      points: [
+        'ดอทกระจายเข้าผลบวกได้เหมือนการคูณ', // TODO(review)
+        'ดอทกับตัวเองคือขนาดกำลังสอง จึงเปลี่ยนเรื่องความยาวเป็นสมการได้', // TODO(review)
+      ],
+      formula: '\\|u+v\\|^2=\\|u\\|^2+2u\\cdot v+\\|v\\|^2',
+    },
+    v_dircos: {
+      points: [
+        'โคไซน์ของมุมกับแกนบอกว่าส่วนตามแกนนั้นยาวเท่าไรต่อความยาวทั้งหมด', // TODO(review)
+        'ดูเครื่องหมายจากทิศที่ชี้เทียบกับแกนบวก', // TODO(review)
+      ],
+      formula: '\\cos\\alpha_i=\\frac{v_i}{\\|v\\|},\\quad\\sum_i\\cos^2\\alpha_i=1',
+    },
+    v_projection: {
+      points: [
+        'ภาพฉายคือส่วนของลูกศรที่ทอดตามแนวรับ', // TODO(review)
+        'ส่วนที่เหลือตั้งฉากกับแนวรับ ดอทกันจึงเป็นศูนย์', // TODO(review)
+      ],
+      formula: '\\mathrm{proj}_v u=\\frac{u\\cdot v}{v\\cdot v}v',
+    },
+    v_cross_use: {
+      points: [
+        'ครอสให้ทิศตั้งฉากกับระนาบของลูกศรทั้งคู่', // TODO(review)
+        'ขนาดของครอสวัดพื้นที่ จึงใช้ย้อนหาค่าไซน์ของมุมได้', // TODO(review)
+      ],
+      formula: '\\sin\\theta=\\frac{\\|u\\times v\\|}{\\|u\\|\\|v\\|}',
+    },
+    v_quantity: {
+      points: [
+        'ลองถามว่าถ้ากลับทิศแล้วปริมาณเดิมเปลี่ยนไหม', // TODO(review)
+        'ระยะทางบอกแค่ว่าไปไกลเท่าไร การกระจัดต้องบอกด้วยว่าไปทางไหน', // TODO(review)
+      ],
+      formula: '\\overrightarrow{AB}=-\\overrightarrow{BA},\\quad |AB|=|BA|',
+    },
+    v_geom: {
+      points: [
+        'เลื่อนลูกศรได้ถ้าทิศและความยาวยังเหมือนเดิม', // TODO(review)
+        'เอาหางต่อหัว ผลรวมบอกทางตรงจากต้นทางถึงปลายทาง', // TODO(review)
+      ],
+      formula: '\\overrightarrow{AB}+\\overrightarrow{BC}=\\overrightarrow{AC}',
+    },
+    v_points: {
+      points: [
+        'จากต้นไปปลาย ดูว่าแต่ละพิกัดเพิ่มหรือลดเท่าไร', // TODO(review)
+        'ลบย้อนลำดับจะได้ลูกศรชี้กลับทาง', // TODO(review)
+      ],
+      formula: '\\overrightarrow{AB}=(x_B-x_A,y_B-y_A)',
+    },
+    v_linear: {
+      points: [
+        'แต่ละแกนบอกการเคลื่อนที่คนละทิศ จึงรวมเฉพาะแกนเดียวกัน', // TODO(review)
+        'ตัวคูณยืดทั้งลูกศร ทุกแกนต้องถูกคูณด้วย', // TODO(review)
+      ],
+      formula: '(a u+b v)_i=a u_i+b v_i',
+    },
+    v_parallel: {
+      points: [
+        'ลูกศรขนานเกิดจากการยืดหรือหดทั้งเส้นด้วยอัตราเดียว', // TODO(review)
+        'อัตราติดลบแปลว่าสวนทาง แต่ยังขนานกัน', // TODO(review)
+      ],
+      formula: 'u=k v\\Rightarrow u_i=k v_i',
+    },
+    v_magnitude: {
+      points: [
+        'องค์ประกอบตามแกนตั้งฉากกันเหมือนด้านประกอบมุมฉาก', // TODO(review)
+        'พีทาโกรัสให้ความยาวกำลังสอง จึงต้องถอดราก', // TODO(review)
+      ],
+      formula: '\\|v\\|=\\sqrt{\\sum_i v_i^2}',
+    },
+    v_unit: {
+      points: [
+        'อยากเก็บทิศเดิม ต้องปรับทุกแกนด้วยอัตราบวกเดียวกัน', // TODO(review)
+        'หารด้วยความยาวเดิมแล้วความยาวใหม่จะเป็นหนึ่ง', // TODO(review)
+      ],
+      formula: '\\hat v=\\frac{v}{\\|v\\|},\\quad v\\ne 0',
+    },
+    v_dot: {
+      points: [
+        'ดอทวัดว่าสองเวกเตอร์ไปทางเดียวกันแค่ไหน', // TODO(review)
+        'คู่แกนเดียวกันจึงคูณกัน แล้วรวมเป็นจำนวนเดียว', // TODO(review)
+      ],
+      formula: 'u\\cdot v=\\sum_i u_i v_i=\\|u\\|\\|v\\|\\cos\\theta',
+    },
+    v_angle: {
+      points: [
+        'ดอทขึ้นกับทั้งความยาวและมุม หารความยาวทั้งคู่ออกจะเหลือผลจากมุม', // TODO(review)
+        'ถ้าดอทติดลบ มุมระหว่างลูกศรจะเกินมุมฉาก', // TODO(review)
+      ],
+      formula: '\\cos\\theta=\\frac{u\\cdot v}{\\|u\\|\\|v\\|}',
+    },
+    v_perp: {
+      points: [
+        'ลูกศรตั้งฉากไม่มีส่วนที่ทอดไปตามแนวของอีกลูกศร', // TODO(review)
+        'ดอทจึงเป็นศูนย์ ใช้เงื่อนไขนี้หาค่าที่หายไป', // TODO(review)
+      ],
+      formula: 'u\\perp v\\Rightarrow\\sum_i u_i v_i=0',
+    },
+    v_cross: {
+      points: [
+        'ครอสชี้ตั้งฉากกับลูกศรทั้งคู่ ทิศขึ้นกับลำดับตามกฎมือขวา', // TODO(review)
+        'วนแกนตามลำดับ หาผลต่างของผลคูณไขว้ทีละแกน', // TODO(review)
+      ],
+      formula: '(u\\times v)_x=u_yv_z-u_zv_y',
+    },
+    v_area: {
+      points: [
+        'ครอสของด้านประชิดมีขนาดเท่าฐานคูณสูง', // TODO(review)
+        'เส้นทแยงมุมแบ่งสี่เหลี่ยมด้านขนานเป็นสามเหลี่ยมพื้นที่เท่ากัน', // TODO(review)
+      ],
+      formula: 'A_{\\triangle}=\\frac{\\|u\\times v\\|}{2}',
+    },
+    v_volume: {
+      points: [
+        'ครอสของฐานให้ทั้งขนาดพื้นที่และแนวตั้งฉาก', // TODO(review)
+        'ดอทกับด้านที่เหลือจึงได้ฐานคูณสูงแบบมีเครื่องหมาย', // TODO(review)
+      ],
+      formula: 'V=|u\\cdot(v\\times w)|',
+    },
+  },
+  // TODO(review)
+  why: {
+    quantity_rule: 'ทิศที่เปลี่ยนต้องทำให้ปริมาณนั้นเปลี่ยนด้วย', // TODO(review)
+    quantity_answer: 'ลองกลับทิศแล้วดูว่าข้อมูลเดิมยังพอไหม', // TODO(review)
+    figure_length: 'ขนาดเท่ากันอย่างเดียวยังบอกทิศไม่ได้', // TODO(review)
+    figure_equal_result: 'เลื่อนทับกันได้โดยไม่ต้องหมุน', // TODO(review)
+    figure_negative_result: 'กลับหัวลูกศรแล้วจึงเลื่อนทับกันได้', // TODO(review)
+    geom_reverse: 'เดินย้อนทางเดิมจึงหักระยะเดิมออก', // TODO(review)
+    geom_half: 'จุดกึ่งกลางแบ่งทางเป็นส่วนเท่ากัน', // TODO(review)
+    geom_translate: 'การเลื่อนขนานไม่เปลี่ยนการกระจัด', // TODO(review)
+    geom_chain: 'จุดต่อเป็นทั้งปลายและต้นจึงหักล้างกัน', // TODO(review)
+    geom_same: 'ดูทั้งระยะและทิศจากต้นถึงปลาย', // TODO(review)
+    points_component: 'ผลต่างบอกว่าขยับไปเท่าไรในแกนนี้', // TODO(review)
+    points_result: 'ลำดับพิกัดต้องตรงกับลำดับแกน', // TODO(review)
+    vertex_rule: 'ด้านตรงข้ามขนานกันและยาวเท่ากัน', // TODO(review)
+    vertex_bc: 'ต้องรู้การเลื่อนตามด้านที่ขนานกันก่อน', // TODO(review)
+    vertex_component: 'เลื่อนจุดต้นตามลูกศรของด้านตรงข้าม', // TODO(review)
+    vertex_result: 'เช็กว่าด้านตรงข้ามยังชี้ทางเดียวกัน', // TODO(review)
+    linear_read: 'สัมประสิทธิ์บอกระยะตามแต่ละแกน', // TODO(review)
+    linear_scale: 'ยืดทั้งลูกศรต้องยืดทุกแกนพร้อมกัน', // TODO(review)
+    linear_component: 'แต่ละแกนนับการขยับแยกกัน', // TODO(review)
+    linear_result: 'เรียงผลตามแกนเดิมเพื่อรักษาทิศ', // TODO(review)
+    parallel_k: 'ขนานกันจึงใช้อัตราขยายเดียวกันได้', // TODO(review)
+    parallel_solve: 'อัตราขยายต้องใช้ได้กับทุกแกน', // TODO(review)
+    magnitude_vector: 'ขนาดผลรวมขึ้นกับทิศของแต่ละพจน์', // TODO(review)
+    magnitude_square: 'แต่ละแกนตั้งฉากกันจึงใช้พีทาโกรัสได้', // TODO(review)
+    magnitude_root: 'ความยาวไม่ติดลบจึงเลือกรากที่ไม่ติดลบ', // TODO(review)
+    unit_norm: 'ต้องรู้ความยาวเดิมก่อนย่อให้ยาวหนึ่งหน่วย', // TODO(review)
+    unit_component: 'หารทุกแกนเท่ากันจึงรักษาทิศเดิม', // TODO(review)
+    unit_result: 'ลองตรวจว่าผลรวมกำลังสองเป็นหนึ่ง', // TODO(review)
+    scaled_result: 'ขนาดใหม่เกิดจากการยืดลูกศรหน่วย', // TODO(review)
+    dircos_result: 'ส่วนตามแกนต่อความยาวคือโคไซน์ของมุม', // TODO(review)
+    dot_pairs: 'แกนต่างกันตั้งฉาก ดอทกันแล้วไม่เหลือพจน์', // TODO(review)
+    dot_cos: 'โคไซน์บอกส่วนที่ทอดไปตามอีกทิศ', // TODO(review)
+    dot_polar: 'ดอทคือความยาวคูณส่วนฉายของอีกด้าน', // TODO(review)
+    angle_dot: 'ดอทเก็บทั้งข้อมูลมุมและความยาว', // TODO(review)
+    angle_norms: 'ต้องแยกผลของความยาวออกจากมุม', // TODO(review)
+    cos_result: 'หารขนาดทั้งคู่แล้วเหลือผลจากมุม', // TODO(review)
+    angle_result: 'มุมระหว่างเวกเตอร์อยู่ในช่วงครึ่งรอบ', // TODO(review)
+    perp_dot: 'ไม่มีส่วนฉายตามแนวของอีกเวกเตอร์', // TODO(review)
+    perp_solve: 'ค่าที่ได้ต้องทำให้พจน์ทั้งหมดหักล้างกัน', // TODO(review)
+    perp_property_rule: 'พจน์ดอทไขว้มีเครื่องหมายตรงข้าม', // TODO(review)
+    perp_property_norms: 'ใช้กำลังสองเพื่อเปรียบเทียบโดยไม่ต้องถอดราก', // TODO(review)
+    perp_property_solve: 'เงื่อนไขของโจทย์ช่วยตัดรากที่ไม่ต้องการ', // TODO(review)
+    cross_i: 'ส่วนตามแกนนี้มาจากระนาบของอีกสองแกน', // TODO(review)
+    cross_j: 'ลำดับแกนกลางกลับทิศจากลำดับวน', // TODO(review)
+    cross_k: 'ลำดับการคูณกำหนดทิศของแกนสุดท้าย', // TODO(review)
+    cross_check: 'เวกเตอร์ตั้งฉากไม่มีส่วนฉายตามแนวเดิม', // TODO(review)
+    cross_result: 'เรียงค่าตามแกนโดยไม่สลับลำดับตัวตั้ง', // TODO(review)
+    area_sides: 'ต้องให้ด้านประชิดเริ่มที่จุดเดียวกัน', // TODO(review)
+    area_cross: 'ครอสรวมความยาวฐานกับความสูงตั้งฉาก', // TODO(review)
+    area_norm: 'พื้นที่ไม่ขึ้นกับทิศที่ครอสชี้', // TODO(review)
+    area_half: 'เส้นทแยงแบ่งพื้นที่เป็นส่วนเท่ากัน', // TODO(review)
+    volume_cross: 'ต้องรู้ทั้งพื้นที่ฐานและทิศตั้งฉากกับฐาน', // TODO(review)
+    volume_dot: 'ส่วนตามแนวตั้งฉากคือความสูงของทรง', // TODO(review)
+    volume_abs: 'สลับทิศแล้วปริมาตรจริงยังเท่าเดิม', // TODO(review)
+    journey_right_angle: 'เส้นทางทั้งสองเป็นด้านประกอบมุมฉาก', // TODO(review)
+    journey_root: 'ต้องการระยะทางตรง จึงเลือกรากบวก', // TODO(review)
+    bearing_turn: 'ทิศทั้งคู่วัดจากแนวเหนือเดียวกัน', // TODO(review)
+    bearing_inside: 'ด้านที่ย้อนหาจุดเริ่มชี้สวนทางเดินเดิม', // TODO(review)
+    bearing_cosine: 'รู้ด้านประกบและมุมจึงหาด้านตรงข้ามได้', // TODO(review)
+    bearing_offset: 'ต้องรู้ว่าทางตรงเบนจากช่วงแรกแค่ไหน', // TODO(review)
+    bearing_result: 'ทิศตามเข็มทำให้ค่ามุมทิศเพิ่มขึ้น', // TODO(review)
+    express_position: 'จุดอ้างอิงร่วมทำให้เทียบตำแหน่งกันได้', // TODO(review)
+    express_subtract: 'การลบตัดส่วนที่เริ่มจากมุมเดียวกันออก', // TODO(review)
+    express_back: 'ย้อนเส้นเดิม ขนาดคงเดิมแต่ทิศสลับ', // TODO(review)
+    express_result: 'รวมระยะได้เฉพาะพจน์ที่ใช้ฐานเดียวกัน', // TODO(review)
+    hexagon_position: 'ความสมมาตรช่วยแทนด้านอื่นด้วยทิศที่รู้', // TODO(review)
+    box_walk: 'เส้นทางต่างกันแต่ปลายทางเดียวกันได้', // TODO(review)
+    box_edges: 'เลื่อนขอบขนานมาทับกันแล้วเทียบทิศ', // TODO(review)
+    box_result: 'จุดต่อระหว่างทางหักล้างกันหมด', // TODO(review)
+    eq_collect: 'จัดกลุ่มแล้วจะเห็นตัวคูณของแต่ละทิศ', // TODO(review)
+    eq_divide: 'หารทั้งสองข้างด้วยค่าเดียวกันเพื่อแยกตัวแปร', // TODO(review)
+    eq_compare: 'ทิศอิสระชดเชยกันไม่ได้', // TODO(review)
+    eq_each: 'แต่ละทิศจึงมีเงื่อนไขของตัวเอง', // TODO(review)
+    eq_parallel_ratio: 'ขนานกันต้องยืดทุกส่วนด้วยอัตราเดียวกัน', // TODO(review)
+    eq_parallel_solve: 'กำจัดตัวส่วนโดยคงความเท่ากันไว้', // TODO(review)
+    space_zero: 'ภาพฉายไม่มีส่วนที่ตั้งฉากกับแนวรับ', // TODO(review)
+    space_point: 'การฉายไม่เลื่อนจุดไปตามแนวรับ', // TODO(review)
+    space_origin: 'จุดกำเนิดไม่มีระยะเยื้องในแกนใด', // TODO(review)
+    space_foot: 'ทางสั้นสุดต้องตั้งฉากกับแนวรับ', // TODO(review)
+    space_gap: 'ส่วนที่หายไปตอนฉายคือระยะที่หา', // TODO(review)
+    endpoint_end: 'การกระจัดพาจุดเริ่มไปจุดสิ้นสุด', // TODO(review)
+    endpoint_start: 'ย้อนการกระจัดแล้วจะกลับถึงต้นทาง', // TODO(review)
+    endpoint_result: 'แต่ละพิกัดเปลี่ยนเฉพาะตามแกนนั้น', // TODO(review)
+    along_vector: 'ใช้เส้นเต็มเป็นฐานก่อนแบ่งระยะ', // TODO(review)
+    along_fraction: 'ส่วนแบ่งต้องเทียบกับจำนวนส่วนทั้งหมด', // TODO(review)
+    along_point: 'เวกเตอร์บอกการเลื่อนจากจุดอ้างอิง', // TODO(review)
+    solve_system: 'เวกเตอร์เท่ากันทุกแกนต้องตรงกัน', // TODO(review)
+    solve_det: 'ค่าที่ไม่เป็นศูนย์บอกว่าแยกหาตัวแปรได้', // TODO(review)
+    solve_cramer: 'แทนหลักของตัวแปรเพื่อแยกผลของตัวนั้น', // TODO(review)
+    negative_distribute: 'ย้อนทั้งเส้นทางจึงต้องย้อนทุกช่วง', // TODO(review)
+    negative_result: 'รวมเฉพาะส่วนที่อยู่ในแกนเดียวกัน', // TODO(review)
+    opposite_unit: 'แยกทิศออกจากความยาวเดิม', // TODO(review)
+    opposite_result: 'เครื่องหมายลบกลับทิศโดยไม่เปลี่ยนขนาด', // TODO(review)
+    sized_size: 'ขนาดที่ต้องการอาจมาจากคนละเวกเตอร์กับทิศ', // TODO(review)
+    sized_direction: 'รู้ความยาวเดิมจึงปรับแค่ขนาดได้', // TODO(review)
+    sized_result: 'ยืดจากความยาวหนึ่งหน่วยตามอัตราที่ต้องการ', // TODO(review)
+    sized_parallel: 'เงื่อนไขเครื่องหมายแยกสองทิศที่ขนานกัน', // TODO(review)
+    proj_dot: 'ดอทตัดส่วนที่ตั้งฉากกับแนวรับออก', // TODO(review)
+    proj_normsq: 'ดอทแนวรับกับตัวเองใช้ปรับสเกล', // TODO(review)
+    proj_result: 'ต้องคูณกลับด้วยแนวรับจึงได้เวกเตอร์', // TODO(review)
+    foot_vectors: 'เริ่มที่จุดเดียวกันเพื่อวัดตามแนวเดียวกัน', // TODO(review)
+    foot_along: 'เส้นจากจุดไปหาเท้าฉากต้องตั้งฉากกับฐาน', // TODO(review)
+    foot_point: 'ภาพฉายบอกระยะเลื่อน ไม่ใช่ตำแหน่ง', // TODO(review)
+    norm_expand: 'ขนาดกำลังสองคือดอทกับตัวเอง', // TODO(review)
+    dot_isolate: 'พจน์ไขว้ที่เท่ากันปรากฏซ้ำ', // TODO(review)
+    law_add: 'การบวกตัดพจน์ที่ไม่รู้และมีเครื่องหมายสวนกัน', // TODO(review)
+    law_solve: 'เหลือขนาดเดียวที่ยังไม่รู้', // TODO(review)
+    zero_move: 'กลับทิศแล้วความยาวยังเท่าเดิม', // TODO(review)
+    zero_dot: 'พจน์ไขว้เชื่อมดอทกับขนาดที่รู้', // TODO(review)
+    dircos_norm: 'ต้องหารส่วนตามแกนด้วยความยาวทั้งเส้น', // TODO(review)
+    dircos_identity: 'เวกเตอร์หน่วยมีขนาดกำลังสองเท่ากับหนึ่ง', // TODO(review)
+    dircos_solve: 'เหลือเพียงส่วนตามแกนที่ยังไม่รู้', // TODO(review)
+    dircos_pick: 'ยกกำลังสองทำให้เครื่องหมายเดิมหายไป', // TODO(review)
+    basis_distribute: 'ครอสกระจายได้แต่ต้องรักษาลำดับ', // TODO(review)
+    basis_cycle: 'สลับแกนแล้วทิศของครอสกลับด้าน', // TODO(review)
+    basis_result: 'พจน์ตามแกนเดียวกันรวมกันได้', // TODO(review)
+    sin_cross: 'ขนาดครอสมีตัวประกอบเป็นไซน์ของมุม', // TODO(review)
+    sin_norms: 'ความยาวใช้แยกผลจากขนาดของลูกศร', // TODO(review)
+    sin_ratio: 'หารขนาดทั้งคู่ออกเพื่อเหลือเฉพาะไซน์', // TODO(review)
+    perp_cross: 'ครอสให้แนวตั้งฉากกับระนาบ', // TODO(review)
+    perp_norm: 'ต้องรู้ความยาวก่อนปรับเป็นหน่วย', // TODO(review)
+    perp_unit: 'หารด้วยจำนวนบวกจึงไม่กลับทิศ', // TODO(review)
+    perp_sign: 'แนวตั้งฉากชี้ได้สองทางจึงต้องใช้เงื่อนไขเพิ่ม', // TODO(review)
+  },
+  // TODO(review)
   worked: {
     quantity_rule: 'ปริมาณเวกเตอร์ต้องบอกทั้งขนาดและทิศทาง',
     quantity_answer: 'ข้อนี้จึงเป็นคำตอบ',
