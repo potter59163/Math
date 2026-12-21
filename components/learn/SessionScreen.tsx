@@ -52,7 +52,7 @@ import {
 } from '@/lib/practice/draft';
 import { hintAt, type Hint } from '@/lib/practice/hints';
 import { actionFromKey } from '@/lib/practice/keyboard';
-import { activeTopicOf, packOf, skillOf, unitNumberOf, unitOf } from '@/lib/topics';
+import { activeTopicOf, packOf, skillOf } from '@/lib/topics';
 import { simplifiedForm } from '@/lib/topics/vector/display';
 import type { SceneSpec, SkillId } from '@/lib/topics/types';
 import { FeedbackCard } from './FeedbackCard';
@@ -61,6 +61,7 @@ import { ItemPrompt } from './ItemPrompt';
 import { preloadFormula } from './LazyFormula';
 import { LoadingScreen } from './LoadingScreen';
 import { PathStrip } from './PathStrip';
+import { sceneTitle } from './sceneTitle';
 import { GuidedSheet, LessonSheet } from './TeachingSheet';
 import { StatBadges } from './StatBadges';
 
@@ -81,17 +82,6 @@ interface ClosedItem extends Omit<ClosedAttempt, 'ref' | 'answer'> {
 /** The skill a clip is about: the one it leads into, or else the item on screen. */
 function skillOfScene(request: SceneRequest, fallback: SkillId): SkillId {
   return request.kind === 'intro' || request.kind === 'concept' ? request.skill : fallback;
-}
-
-function sceneTitle(spec: SceneSpec, skill: SkillId): string {
-  const { nameTh, unit } = skillOf(skill);
-  if (spec.purpose === 'intro') {
-    return fillTokens(th.scenes.player.unitTitle, {
-      n: String(unitNumberOf(unit)),
-      name: unitOf(unit).titleTh,
-    });
-  }
-  return spec.purpose === 'reveal' ? th.session.workedTitle : nameTh;
 }
 
 /** How long "ข้อถัดไป" waits for the tutor, a little over the server's own limit (AI_DIRECTOR §4.5). */
@@ -172,6 +162,7 @@ function SessionLoop({ profile }: { profile: Profile }) {
       <LessonSheet
         item={open}
         lead={clip}
+        start
         known={skillStateOf(profile, open.ref.skill).pretestCorrect}
         logView={logView}
         onClose={() => learner.dispatch({ type: 'finish_scene' })}
@@ -261,17 +252,20 @@ function ItemScreen({
   const [scene, setScene] = useState<OpenScene | null>(null);
   const [waiting, setWaiting] = useState(false);
   const { llm, thinking } = useLearner();
-  const [lesson, setLesson] = useState<{ item: Item; lead?: ChosenScene; known?: boolean } | null>(
-    () => {
-      const state = skillStateOf(profile, item.ref.skill);
-      return !closed &&
-        !profile.current?.helpCount &&
-        !state.attempts.length &&
-        !profile.clipsSeen.includes(item.ref.skill)
-        ? { item, known: state.pretestCorrect }
-        : null;
-    },
-  );
+  const [lesson, setLesson] = useState<{
+    item: Item;
+    lead?: ChosenScene;
+    known?: boolean;
+    start?: boolean;
+  } | null>(() => {
+    const state = skillStateOf(profile, item.ref.skill);
+    return !closed &&
+      !profile.current?.helpCount &&
+      !state.attempts.length &&
+      !profile.clipsSeen.includes(item.ref.skill)
+      ? { item, known: state.pretestCorrect, start: true }
+      : null;
+  });
   const [guided, setGuided] = useState(false);
   const scroller = useRef<HTMLElement>(null);
   const hintSpot = useRef<HTMLDivElement>(null);
@@ -302,7 +296,6 @@ function ItemScreen({
   const askHelp = () => {
     const { teaching } = learner.dispatch({ type: 'ask_help', ref: item.ref });
     setIssue(null);
-    if (teaching?.result === 'lesson') setLesson({ item });
     if (teaching?.result === 'guided') setGuided(true);
   };
 
@@ -386,6 +379,7 @@ function ItemScreen({
         setLesson({
           item: upcoming,
           lead: next,
+          start: true,
           known: skillStateOf(profile, turn.next.skill).pretestCorrect,
         });
         return;

@@ -10,7 +10,15 @@ import { sceneDurationMs, sceneLimitMs, type SceneSpec } from '@/lib/topics/matr
 import { SKILLS, type SkillId } from '@/lib/topics/matrix/skills';
 import type { MatrixItem } from '@/lib/topics/matrix/types';
 import { drawItem } from './items';
-import { buildScene, helpRequest, leadClip, needsLeadClip, workedRequest } from './scene';
+import { packOf } from '@/lib/topics';
+import {
+  buildScene,
+  helpRequest,
+  leadClip,
+  needsLeadClip,
+  playsBeforeLesson,
+  workedRequest,
+} from './scene';
 import { newProfile } from './turn';
 import type { NextStep, Profile } from './types';
 
@@ -239,5 +247,38 @@ describe('workedRequest: what "ดูวิธีทำ" opens', () => {
     const request = workedRequest(item, answer, { type: 'unknown' });
     expect(request).toEqual({ kind: 'reveal', ref: item.ref });
     expect(buildScene(request).purpose).toBe('reveal');
+  });
+});
+
+describe('the clip that plays by itself before the lesson page of a new skill', () => {
+  // Their concept clips are worked solutions, which only repeat the lesson's own example (VECTORS §10).
+  const school = [
+    'v_bearing',
+    'v_express',
+    'v_vector_eq',
+    'v_space',
+    'v_endpoint',
+    'v_solve',
+    'v_scaled',
+    'v_dot_props',
+    'v_dircos',
+    'v_projection',
+    'v_cross_use',
+  ];
+  it('plays every unit intro and every animated concept clip, never a worked solution', () => {
+    for (const topic of ['matrix', 'vector'] as const) {
+      for (const { id, unit } of packOf(topic).skills) {
+        const concept = buildScene({
+          kind: 'concept',
+          skill: id,
+          seed: 7,
+          level: 1,
+          purpose: 'concept',
+        });
+        expect(playsBeforeLesson(concept), id).toBe(!school.includes(id));
+        const intro = buildScene({ kind: 'intro', unit, skill: id, seed: 7 });
+        expect(playsBeforeLesson(intro), `${id} intro`).toBe(true);
+      }
+    }
   });
 });
