@@ -17,7 +17,7 @@ for (const topic of registeredTopics()) {
                 ({ options }) =>
                   !options.length ||
                   (options.length === 3 &&
-                    new Set(options.map((o) => o.latex)).size === 3 &&
+                    new Set(options.map((o) => o.text ?? o.latex)).size === 3 &&
                     options.filter((o) => !o.error).length === 1),
               ),
           ).toBe(true);
@@ -27,3 +27,15 @@ for (const topic of registeredTopics()) {
     });
   }
 }
+
+it('uses the generated quantities and arrows as choices with feedback on each wrong one', () => {
+  const pack = packOf('vector');
+  for (const skill of ['v_quantity', 'v_geom']) {
+    for (const difficulty of pack.levelsOf(skill)) {
+      const item = pack.generate({ skill, difficulty, seed: 251 });
+      const last = guidedSteps(item).at(-1)!;
+      expect(last.options).toHaveLength(3);
+      expect(last.options.filter((o) => o.error)).toHaveLength(2);
+    }
+  }
+});

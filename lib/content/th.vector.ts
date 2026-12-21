@@ -420,6 +420,13 @@ export const thVector = {
   },
 
   // TODO(review)
+  guide: {
+    vector: 'ปริมาณนี้ต้องระบุทิศด้วย จึงเป็นเวกเตอร์', // TODO(review)
+    scalar: 'ปริมาณนี้บอกแค่ขนาดก็พอ จึงเป็นสเกลาร์', // TODO(review)
+    length: 'ลูกศรนี้ยาวไม่ตรงกับที่ต้องการ ลองเทียบตัวคูณกับความยาวด้าน', // TODO(review)
+    direction: 'ยาวเท่ากันแต่ชี้คนละทิศ ลองเช็กจุดต้นและจุดปลาย', // TODO(review)
+  },
+  // TODO(review)
   lessons: {
     v_bearing: {
       levels: [

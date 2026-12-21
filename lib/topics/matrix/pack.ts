@@ -95,6 +95,7 @@ export const matrixPack: TopicPack = {
     workedSteps(asMatrix(item)).map((step) => ({
       ...lineOf(step),
       value: step.value,
+      focus: step.cells?.length === 1,
       why: th.why[step.labelKey],
     })),
   workedSteps: (item) => workedSteps(asMatrix(item)).map(lineOf),

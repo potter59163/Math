@@ -142,7 +142,8 @@ export interface TopicExam {
 export interface TopicPack {
   lesson(skill: SkillId): { levels: readonly string[]; points: readonly string[]; formula: string };
   lessonExample(item: Item): Item;
-  teachingSteps(item: Item): (WorkedLine & { why: string; value?: Answer })[];
+  teachingSteps(item: Item): (WorkedLine & { why: string; value?: Answer; focus?: boolean })[];
+  guidedChoices?(item: Item): { latex: string; text?: string; error?: string }[];
   stepLatex(item: Item, value: Answer): string | null;
 
   id: TopicId;

@@ -11,6 +11,9 @@ import {
   type FormId as AssessmentFormId,
   type MarkedResponse as VectorMarked,
 } from './assessment';
+import { figureKey } from './format';
+import { normSq, equals } from './ops';
+import { askedValue, exprValue, termValue, quantityKey, QUANTITY_KIND } from './solve';
 import { linearLatex } from './school/form';
 import { num, surd, surdTuple } from './latex';
 import { choiceLatex, workedLine } from './display';
@@ -86,14 +89,40 @@ export const vectorPack: TopicPack = {
 
   lesson: (id) => thVector.lessons[id as SkillId],
   lessonExample: (item) => lessonExample(asVector(item)),
+  guidedChoices(item) {
+    const { data } = asVector(item);
+    const why = thVector.guide;
+    if (data.form === 'quantity_kind') {
+      return data.options.map((q) => {
+        const kind = QUANTITY_KIND[q];
+        return {
+          latex: '',
+          text: thVector.choices[quantityKey(q)],
+          error: kind === data.ask ? undefined : why[kind],
+        };
+      });
+    }
+    if (data.form !== 'figure_expr' && data.form !== 'figure_equal') return [];
+    const goal =
+      data.form === 'figure_equal' ? askedValue(data) : exprValue(data.figure, data.expr);
+    return data.options.map((option) => {
+      const value = termValue(data.figure, option);
+      return {
+        latex: choiceLatex(figureKey(option))!,
+        error: equals(value, goal)
+          ? undefined
+          : !normSq(value).equals(normSq(goal))
+            ? why.length
+            : why.direction,
+      };
+    });
+  },
   stepLatex: (item, answer) => {
     switch (answer.kind) {
       case 'scalar':
         return num(answer.value);
       case 'surd':
         return surd(answer.value);
-      case 'choice':
-        return choiceLatex(answer.id);
       case 'vector':
         return item.ref.skill === 'v_express' && answer.value.every((x) => x.isRational())
           ? linearLatex(
@@ -109,6 +138,7 @@ export const vectorPack: TopicPack = {
     workedSteps(asVector(item)).map((step) => ({
       ...lineOf(step),
       value: step.value,
+      focus: step.cells?.length === 1,
       why: thVector.why[step.labelKey],
     })),
   workedSteps: (item) => workedSteps(asVector(item)).map(lineOf),

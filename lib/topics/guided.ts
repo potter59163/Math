@@ -9,6 +9,7 @@ import { packOf } from './index';
 const copy = th.teaching;
 interface Option {
   latex: string;
+  text?: string;
   error?: string;
 }
 type Variant = [Answer, string];
@@ -56,6 +57,15 @@ export function guidedSteps(item: Item) {
   return steps.map((step, index) => {
     const { value } = step;
     const options: Option[] = [];
+    const rng = createRng(exampleSeed(item.ref.seed + ':guided', index));
+    if (value?.kind === 'choice' && pack.guidedChoices && index === steps.length - 1) {
+      const choices = pack.guidedChoices(item);
+      const right = choices.filter((o) => !o.error);
+      const wrong = choices.filter((o) => o.error);
+      if (right.length === 1 && wrong.length >= 2)
+        options.push(...rng.shuffle([...right, ...rng.sample(wrong, 2)]));
+      return { ...step, options };
+    }
     if (!value) return { ...step, options };
     const printed = pack.stepLatex(item, value);
     if (!printed) return { ...step, options };
@@ -89,7 +99,6 @@ export function guidedSteps(item: Item) {
         }
       } else for (const [answer, why] of variants(value)) add(answer, why);
     }
-    const rng = createRng(exampleSeed(item.ref.seed + ':guided', index));
     return { ...step, options: options.length === 3 ? rng.shuffle(options) : [] };
   });
 }

@@ -245,7 +245,7 @@ export function GuidedSheet({ item, onClose }: { item: Item; onClose: () => void
       }
     >
       <ItemPrompt item={item} />
-      {index > 0 && (
+      {index > 0 && steps[index - 1].latex && (
         <div className="text-muted">
           <LazyFormula latex={steps[index - 1].latex} />
         </div>
@@ -254,12 +254,15 @@ export function GuidedSheet({ item, onClose }: { item: Item; onClose: () => void
         <strong className="marker shrink-0 px-1 font-matrix">
           {index + 1} / {steps.length}
         </strong>
-        <p className="font-medium">{step.why}</p>
+        <div>
+          {step.focus && <p className="font-semibold text-brand">{step.text}</p>}
+          <p className="font-medium">{step.why}</p>
+        </div>
       </div>
       {done ? (
         <section aria-live="polite" className="space-y-2 border-l-4 border-good pl-3">
           {pick !== null && <strong className="text-good">✓ {copy.right}</strong>}
-          <p>{step.text}</p>
+          {!step.focus && <p>{step.text}</p>}
           {step.latex && (
             <div className="text-brand">
               <LazyFormula latex={step.latex} />
@@ -283,7 +286,7 @@ export function GuidedSheet({ item, onClose }: { item: Item; onClose: () => void
               <span aria-hidden="true" className="text-center font-matrix">
                 {pick === i ? '×' : String.fromCharCode(65 + i)}
               </span>
-              <LazyFormula latex={option.latex} />
+              {option.text ?? <LazyFormula latex={option.latex} />}
             </button>
           ))}
         </div>
