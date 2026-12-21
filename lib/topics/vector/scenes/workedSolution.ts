@@ -168,7 +168,7 @@ function groupSteps(steps: Step[]): Step[][] {
 }
 
 /** The line of each beat, which is the line of the first step in it. */
-function voicesOf(groups: Step[][], form: VectorItem['data']['form']): VoiceId[] {
+export function voicesOf(groups: Step[][], form: VectorItem['data']['form']): VoiceId[] {
   const started = new Set<VectorWorkedKey>();
   return groups.map(([step]) => {
     // A hard exam item's steps have no stock line; its clip is narrated item by item instead.

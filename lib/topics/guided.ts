@@ -102,3 +102,25 @@ export function guidedSteps(item: Item) {
     return { ...step, options: options.length === 3 ? rng.shuffle(options) : [] };
   });
 }
+
+// Check the independent example only. This never submits a response to the learner.
+export function examplePractice(example: Item) {
+  const steps = guidedSteps(example);
+  if (example.kind === 'matrix_or_undefined' || example.kind === 'dims_or_undefined') {
+    const error = example.kind === 'matrix_or_undefined' ? copy.checkAdd : copy.checkProduct;
+    const defined = example.correct.kind !== 'undefined';
+    const options: Option[] = [
+      { latex: '', text: copy.defined, error: defined ? undefined : error },
+      { latex: '', text: copy.undefined, error: defined ? error : undefined },
+    ];
+    return { steps, index: 0, prompt: copy.definedQuestion, options };
+  }
+  const index = steps.findLastIndex((s) => s.options.length > 0);
+  const step = steps[index];
+  return {
+    steps,
+    index,
+    prompt: step?.focus ? step.text : step?.why,
+    options: step?.options ?? [],
+  };
+}

@@ -1,4 +1,5 @@
 import type { Item } from '@/lib/core/types';
+import { examplePractice } from './guided';
 import { packOf } from './index';
 
 export function lessonFor(item: Item) {
@@ -13,7 +14,7 @@ export function lessonFor(item: Item) {
   return {
     ...pack.lesson(skill),
     example,
-    steps: pack.teachingSteps(example),
+    ...examplePractice(example),
     mistakes: mistakes.slice(0, 2).map((m) => m.nameTh),
   };
 }

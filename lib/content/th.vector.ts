@@ -435,7 +435,7 @@ export const thVector = {
       ],
       points: [
         'เปลี่ยนทิศแล้ว ระยะที่เดินกับระยะตรงถึงปลายทางอาจต่างกัน', // TODO(review)
-        'ที่จุดเลี้ยว ด้านที่ย้อนกลับไปจุดเริ่มชี้สวนทางกับช่วงแรก', // TODO(review)
+        'มุม C ที่จุดเลี้ยววัดระหว่างทางย้อนกลับไปจุดเริ่มกับทางไปจุดปลาย', // TODO(review)
       ],
       formula: 'd^2=a^2+b^2-2ab\\cos C',
     },
@@ -456,10 +456,11 @@ export const thVector = {
         'ใช้เงื่อนไขขนานหาอัตราส่วน', // TODO(review)
       ],
       points: [
-        'ถ้าทิศไม่ขนานกัน การขยับตามทิศหนึ่งชดเชยอีกทิศไม่ได้', // TODO(review)
+        'เมื่อ u และ v ไม่เป็นเวกเตอร์ศูนย์และไม่ขนานกัน การขยับตามทิศหนึ่งชดเชยอีกทิศไม่ได้', // TODO(review)
         'เมื่อผลรวมเท่ากัน ส่วนที่ไปตามแต่ละทิศจึงต้องเท่ากัน', // TODO(review)
       ],
-      formula: 'a u+b v=c u+d v\\Rightarrow a=c,\\ b=d',
+      formula:
+        '\\begin{gathered}u,v\\ne0,\\quad u\\nparallel v\\\\au+bv=cu+dv\\\\\\Rightarrow a=c,\\ b=d\\end{gathered}',
     },
     v_space: {
       levels: [
@@ -469,7 +470,7 @@ export const thVector = {
         'การฉายตั้งฉากเหมือนทิ้งเงาตรงลงบนพื้น', // TODO(review)
         'พิกัดตามพื้นคงเดิม ส่วนความสูงคือระยะถึงพื้น', // TODO(review)
       ],
-      formula: '(x,y,z)\\mapsto(x,y,0),\\quad d=|z|',
+      formula: '\\begin{gathered}\\mathrm{proj}_{xy}(x,y,z)=(x,y,0)\\\\d_{xy}=|z|\\end{gathered}',
     },
     v_endpoint: {
       levels: [
@@ -502,7 +503,8 @@ export const thVector = {
         'ตัดความยาวเดิมออกก่อน จะเหลือทิศให้ใช้', // TODO(review)
         'คูณขนาดที่ต้องการ ถ้าต้องหันกลับให้เปลี่ยนเครื่องหมายด้วย', // TODO(review)
       ],
-      formula: '\\hat v=\\frac{v}{\\|v\\|},\\quad w=\\pm L\\hat v',
+      formula:
+        '\\begin{gathered}\\hat v=\\frac{v}{\\|v\\|},\\quad v\\ne0\\\\w=\\pm L\\hat v,\\quad L\\ge0\\end{gathered}',
     },
     v_dot_props: {
       levels: [
@@ -513,7 +515,8 @@ export const thVector = {
         'ดอทกระจายเข้าผลบวกได้เหมือนการคูณ', // TODO(review)
         'ดอทกับตัวเองคือขนาดกำลังสอง จึงเปลี่ยนเรื่องความยาวเป็นสมการได้', // TODO(review)
       ],
-      formula: '\\|u+v\\|^2=\\|u\\|^2+2u\\cdot v+\\|v\\|^2',
+      formula:
+        '\\begin{gathered}\\|u\\pm v\\|^2=\\|u\\|^2+\\|v\\|^2\\\\{}\\pm 2(u\\cdot v)\\end{gathered}',
     },
     v_dircos: {
       levels: [
@@ -524,7 +527,8 @@ export const thVector = {
         'โคไซน์ของมุมกับแกนบอกว่าส่วนตามแกนนั้นยาวเท่าไรต่อความยาวทั้งหมด', // TODO(review)
         'ดูเครื่องหมายจากทิศที่ชี้เทียบกับแกนบวก', // TODO(review)
       ],
-      formula: '\\cos\\alpha_i=\\frac{v_i}{\\|v\\|},\\quad\\sum_i\\cos^2\\alpha_i=1',
+      formula:
+        '\\begin{gathered}\\cos\\alpha_i=\\frac{v_i}{\\|v\\|},\\quad v\\ne0\\\\\\sum_i\\cos^2\\alpha_i=1\\end{gathered}',
     },
     v_projection: {
       levels: [
@@ -535,7 +539,7 @@ export const thVector = {
         'ภาพฉายคือส่วนของลูกศรที่ทอดตามแนวรับ', // TODO(review)
         'ส่วนที่เหลือตั้งฉากกับแนวรับ ดอทกันจึงเป็นศูนย์', // TODO(review)
       ],
-      formula: '\\mathrm{proj}_v u=\\frac{u\\cdot v}{v\\cdot v}v',
+      formula: '\\mathrm{proj}_v u=\\frac{u\\cdot v}{v\\cdot v}v,\\quad v\\ne0',
     },
     v_cross_use: {
       levels: [
@@ -546,7 +550,8 @@ export const thVector = {
         'ครอสให้ทิศตั้งฉากกับระนาบของลูกศรทั้งคู่', // TODO(review)
         'ขนาดของครอสวัดพื้นที่ จึงใช้ย้อนหาค่าไซน์ของมุมได้', // TODO(review)
       ],
-      formula: '\\sin\\theta=\\frac{\\|u\\times v\\|}{\\|u\\|\\|v\\|}',
+      formula:
+        '\\begin{gathered}\\sin\\theta=\\frac{\\|u\\times v\\|}{\\|u\\|\\|v\\|},\\quad u,v\\ne0\\\\n=\\frac{u\\times v}{\\|u\\times v\\|},\\quad u\\times v\\ne0\\end{gathered}',
     },
     v_quantity: {
       levels: [
@@ -555,7 +560,7 @@ export const thVector = {
       ],
       points: [
         'ลองถามว่าถ้ากลับทิศแล้วปริมาณเดิมเปลี่ยนไหม', // TODO(review)
-        'ระยะทางบอกแค่ว่าไปไกลเท่าไร การกระจัดต้องบอกด้วยว่าไปทางไหน', // TODO(review)
+        'เวกเตอร์ที่ไม่เป็นศูนย์จะเท่ากันเมื่อยาวเท่ากันและชี้ทิศเดียวกัน แม้เริ่มคนละจุด', // TODO(review)
       ],
       formula: '\\overrightarrow{AB}=-\\overrightarrow{BA},\\quad |AB|=|BA|',
     },
@@ -601,7 +606,8 @@ export const thVector = {
         'ลูกศรขนานเกิดจากการยืดหรือหดทั้งเส้นด้วยอัตราเดียว', // TODO(review)
         'อัตราติดลบแปลว่าสวนทาง แต่ยังขนานกัน', // TODO(review)
       ],
-      formula: 'u=k v\\Rightarrow u_i=k v_i',
+      formula:
+        '\\begin{gathered}u=kv,\\quad v\\ne0,\\ k\\ne0\\\\\\Rightarrow u_i=kv_i\\end{gathered}',
     },
     v_magnitude: {
       levels: [
@@ -634,7 +640,8 @@ export const thVector = {
         'ดอทวัดว่าสองเวกเตอร์ไปทางเดียวกันแค่ไหน', // TODO(review)
         'คู่แกนเดียวกันจึงคูณกัน แล้วรวมเป็นจำนวนเดียว', // TODO(review)
       ],
-      formula: 'u\\cdot v=\\sum_i u_i v_i=\\|u\\|\\|v\\|\\cos\\theta',
+      formula:
+        '\\begin{gathered}u\\cdot v=\\sum_i u_i v_i\\\\=\\|u\\|\\|v\\|\\cos\\theta\\quad(u,v\\ne0)\\end{gathered}',
     },
     v_angle: {
       levels: [
@@ -645,7 +652,7 @@ export const thVector = {
         'ดอทขึ้นกับทั้งความยาวและมุม หารความยาวทั้งคู่ออกจะเหลือผลจากมุม', // TODO(review)
         'ถ้าดอทติดลบ มุมระหว่างลูกศรจะเกินมุมฉาก', // TODO(review)
       ],
-      formula: '\\cos\\theta=\\frac{u\\cdot v}{\\|u\\|\\|v\\|}',
+      formula: '\\cos\\theta=\\frac{u\\cdot v}{\\|u\\|\\|v\\|},\\quad u,v\\ne0',
     },
     v_perp: {
       levels: [
@@ -667,7 +674,8 @@ export const thVector = {
         'ครอสชี้ตั้งฉากกับลูกศรทั้งคู่ ทิศขึ้นกับลำดับตามกฎมือขวา', // TODO(review)
         'วนแกนตามลำดับ หาผลต่างของผลคูณไขว้ทีละแกน', // TODO(review)
       ],
-      formula: '(u\\times v)_x=u_yv_z-u_zv_y',
+      formula:
+        '\\begin{gathered}(u\\times v)_x=u_yv_z-u_zv_y\\\\(u\\times v)_y=u_zv_x-u_xv_z\\\\(u\\times v)_z=u_xv_y-u_yv_x\\end{gathered}',
     },
     v_area: {
       levels: [
@@ -678,7 +686,8 @@ export const thVector = {
         'ครอสของด้านประชิดมีขนาดเท่าฐานคูณสูง', // TODO(review)
         'เส้นทแยงมุมแบ่งสี่เหลี่ยมด้านขนานเป็นสามเหลี่ยมพื้นที่เท่ากัน', // TODO(review)
       ],
-      formula: 'A_{\\triangle}=\\frac{\\|u\\times v\\|}{2}',
+      formula:
+        '\\begin{gathered}A_{\\mathrm{par}}=\\|u\\times v\\|\\\\A_\\triangle=\\frac12 A_{\\mathrm{par}}\\end{gathered}',
     },
     v_volume: {
       levels: [

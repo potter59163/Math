@@ -27,6 +27,8 @@ import { lessonExample, conceptScene, introScene, remediationScene, revealScene 
 import { levelsOf, SKILLS, skillById, type Skill, type SkillId } from './skills';
 import { resolveMatrixTokens } from './tokens';
 import type { MatrixItem, MatrixItemRef, MisconceptionId } from './types';
+import { recordedLine } from '@/lib/topics/matrix/scenes/voice';
+import { voicesOf } from './scenes/workedSolution';
 import { hintStep, workedSteps, type Step } from './worked';
 
 // The matrix topic as the rest of the app sees it. Only an adapter: every rule, number and line of copy
@@ -91,13 +93,18 @@ export const matrixPack: TopicPack = {
         return null;
     }
   },
-  teachingSteps: (item) =>
-    workedSteps(asMatrix(item)).map((step) => ({
+  teachingSteps: (item) => {
+    const source = asMatrix(item);
+    const steps = workedSteps(source);
+    const lines = voicesOf(steps.map((step) => [step]));
+    return steps.map((step, i) => ({
+      voice: recordedLine(lines[i])?.src,
       ...lineOf(step),
       value: step.value,
       focus: step.cells?.length === 1,
       why: th.why[step.labelKey],
-    })),
+    }));
+  },
   workedSteps: (item) => workedSteps(asMatrix(item)).map(lineOf),
   hints: {
     l1: (item) => th.hintL1[asMatrix(item).data.form],
