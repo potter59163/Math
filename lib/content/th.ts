@@ -5,7 +5,9 @@ import { thVector } from './th.vector';
 // All Thai UI copy lives here. Draft copy stays marked TODO(review) until Potter and a math teacher check it.
 export const th = {
   teaching: {
-    tryStep: 'ลองคิดขั้นนี้', // TODO(review)
+    overcount: 'นับเกินไป ลองดูว่าเป็นแถวเดียวหรือหลักเดียวไหม', // TODO(review)
+    tryDecision: 'ลองเช็กขนาดก่อนคำนวณ', // TODO(review)
+    tryStep: 'ลองเลือกบรรทัดถัดไป', // TODO(review)
     noScore: 'ลองได้หลายครั้ง ไม่คิดคะแนน', // TODO(review)
     showAll: 'ดูวิธีทำทั้งหมด', // TODO(review)
     listen: 'ฟังคิวอธิบาย', // TODO(review)

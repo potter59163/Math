@@ -12,6 +12,7 @@ import { helpRequest, sceneOfChosen, sceneOrNull } from '@/lib/director/scene';
 import type { ChosenScene } from '@/lib/director/types';
 import { skillOf, type SceneSpec } from '@/lib/topics';
 import { lessonFor } from '@/lib/topics/lesson';
+import { componentsOf } from '@/components/topics';
 import { ItemPrompt } from './ItemPrompt';
 import { LazyFormula } from './LazyFormula';
 import type { SceneView } from '@/components/scenes/playerState';
@@ -82,10 +83,12 @@ function Choices({
   options,
   pick,
   choose,
+  inlineError = false,
 }: {
   options: Practice['options'];
   pick?: number | null;
   choose: (i: number) => void;
+  inlineError?: boolean;
 }) {
   return (
     <div className="space-y-2">
@@ -105,6 +108,11 @@ function Choices({
             {pick === i ? '×' : String.fromCharCode(65 + i)}
           </span>
           {option.text ?? <LazyFormula latex={option.latex} />}
+          {inlineError && pick === i && option.error && (
+            <span role="status" className="col-span-2 text-sm font-medium">
+              {option.error} · {copy.retry}
+            </span>
+          )}
         </button>
       ))}
     </div>
@@ -196,6 +204,7 @@ export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps
   const lesson = useMemo(() => lessonFor(item), [item]);
   const error = pick == null ? undefined : lesson.options[pick].error;
   const show = lesson.index < 0 || (pick !== undefined && !error);
+  const { Experiment } = componentsOf(item.ref.topic);
   const name = skillOf(item.ref.skill).nameTh;
   const concept = useMemo(
     () =>
@@ -267,6 +276,7 @@ export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps
               <LazyFormula latex={lesson.formula} />
             </div>
           </section>
+          {Experiment && <Experiment item={item} />}
           <section>
             <Heading>{copy.example}</Heading>
             <ItemPrompt item={lesson.example} />
@@ -295,13 +305,10 @@ export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps
           </ol>
           {!show && (
             <section className="space-y-2 border-l-4 border-brand bg-surface px-3 py-2">
-              <Heading>{copy.tryStep}</Heading>
+              <Heading>{lesson.options.length === 2 ? copy.tryDecision : copy.tryStep}</Heading>
               <p className="text-sm text-muted">{copy.noScore}</p>
               <p className="font-medium">{lesson.prompt}</p>
-              <Choices options={lesson.options} pick={pick} choose={setPick} />
-              <div role="status" className="text-warn">
-                {error && error + ' · ' + copy.retry}
-              </div>
+              <Choices options={lesson.options} pick={pick} choose={setPick} inlineError />
               <Button variant="quiet" size="compact" onClick={() => setPick(null)}>
                 {copy.showAll}
               </Button>

@@ -95,7 +95,12 @@ export const vectorPack: TopicPack = {
     probeLevels(skill as SkillId, id as MisconceptionId, variant),
   variantsOf: (id) => variantsOf(id as MisconceptionId),
 
-  lesson: (id) => thVector.lessons[id as SkillId],
+  lesson: (id, example) => {
+    const lesson = thVector.lessons[id as SkillId];
+    if (id === 'v_bearing' && example && asVector(example).data.form === 'resultant_perp')
+      return { ...lesson, ...thVector.perpendicularResultant };
+    return lesson;
+  },
   lessonExample: (item) => lessonExample(asVector(item)),
   guidedChoices(item) {
     const { data } = asVector(item);

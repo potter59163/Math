@@ -95,7 +95,9 @@ export function guidedSteps(item: Item) {
       if (step.latex.startsWith('m = ') || step.latex.startsWith('n = ')) {
         if (value.kind === 'scalar') {
           add({ ...value, value: value.value.add(Rational.ONE) }, copy.high);
-          add({ ...value, value: value.value.sub(Rational.ONE) }, copy.low);
+          if (value.value.equals(Rational.ONE)) {
+            add({ ...value, value: value.value.add(Rational.of(2)) }, copy.overcount);
+          } else add({ ...value, value: value.value.sub(Rational.ONE) }, copy.low);
         }
       } else for (const [answer, why] of variants(value)) add(answer, why);
     }

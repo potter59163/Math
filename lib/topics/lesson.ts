@@ -12,7 +12,7 @@ export function lessonFor(item: Item) {
     ? relevant.map((id) => pack.catalogEntry(id))
     : pack.catalog.filter((m) => m.skills.includes(skill));
   return {
-    ...pack.lesson(skill),
+    ...pack.lesson(skill, example),
     example,
     ...examplePractice(example),
     mistakes: mistakes.slice(0, 2).map((m) => m.nameTh),

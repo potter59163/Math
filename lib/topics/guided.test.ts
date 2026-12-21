@@ -39,3 +39,11 @@ it('uses the generated quantities and arrows as choices with feedback on each wr
     }
   }
 });
+
+it('only offers positive counts when a matrix has a single row or column', () => {
+  const item = packOf('matrix').generate({ skill: 'dim', difficulty: 3, seed: 1 });
+  for (const { options } of guidedSteps(item).slice(0, 2)) {
+    expect(options).toHaveLength(3);
+    for (const option of options) expect(option.latex).not.toMatch(/=\s*0$/);
+  }
+});

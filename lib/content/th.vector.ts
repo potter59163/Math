@@ -427,6 +427,27 @@ export const thVector = {
     direction: 'ยาวเท่ากันแต่ชี้คนละทิศ ลองเช็กจุดต้นและจุดปลาย', // TODO(review)
   },
   // TODO(review)
+  perpendicularResultant: {
+    points: [
+      'นำหางของเวกเตอร์ที่สองไปต่อกับปลายของเวกเตอร์แรก โดยคงขนาดและทิศเดิม', // TODO(review)
+      'ถ้าทั้งสองทิศตั้งฉากกัน ขนาดของเวกเตอร์ลัพธ์คือความยาวด้านตรงข้ามมุมฉาก', // TODO(review)
+    ],
+    formula: 'u\\perp v\\Rightarrow\\|u+v\\|=\\sqrt{\\|u\\|^2+\\|v\\|^2}',
+  },
+  // TODO(review) Interactive head-to-tail construction.
+  sumLab: {
+    title: 'ลองต่อเวกเตอร์', // TODO(review)
+    instructions: [
+      'ลากจุดปลายของ u แล้วดูพิกัดที่เปลี่ยนไป', // TODO(review)
+      'ต่อหาง v ที่ปลาย u แล้วลองลากปลาย v', // TODO(review)
+      'ผลบวกชี้จากจุดเริ่มต้นไปยังปลายสุด ลองขยับลูกศรทั้งสองดู', // TODO(review)
+    ],
+    next: ['ต่อด้วย v', 'ดูผลบวก', 'เริ่มใหม่'], // TODO(review)
+    zero: 'กลับมาที่จุดเริ่มต้น ผลบวกเป็นเวกเตอร์ศูนย์', // TODO(review)
+    move: 'เลื่อนปลายเวกเตอร์', // TODO(review)
+    directions: ['ซ้าย', 'ขึ้น', 'ลง', 'ขวา'], // TODO(review)
+  },
+  // TODO(review) Lesson points and method summaries.
   lessons: {
     v_bearing: {
       levels: [
@@ -756,8 +777,8 @@ export const thVector = {
     volume_cross: 'ต้องรู้ทั้งพื้นที่ฐานและทิศตั้งฉากกับฐาน', // TODO(review)
     volume_dot: 'ส่วนตามแนวตั้งฉากคือความสูงของทรง', // TODO(review)
     volume_abs: 'สลับทิศแล้วปริมาตรจริงยังเท่าเดิม', // TODO(review)
-    journey_right_angle: 'เส้นทางทั้งสองเป็นด้านประกอบมุมฉาก', // TODO(review)
-    journey_root: 'ต้องการระยะทางตรง จึงเลือกรากบวก', // TODO(review)
+    journey_right_angle: 'เวกเตอร์ทั้งสองเป็นด้านประกอบมุมฉาก', // TODO(review)
+    journey_root: 'ขนาดของเวกเตอร์ไม่ติดลบ จึงใช้รากที่สองที่ไม่ติดลบ', // TODO(review)
     bearing_turn: 'ทิศทั้งคู่วัดจากแนวเหนือเดียวกัน', // TODO(review)
     bearing_inside: 'ด้านที่ย้อนหาจุดเริ่มชี้สวนทางเดินเดิม', // TODO(review)
     bearing_cosine: 'รู้ด้านประกบและมุมจึงหาด้านตรงข้ามได้', // TODO(review)
