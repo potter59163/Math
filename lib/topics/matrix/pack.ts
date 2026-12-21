@@ -12,6 +12,7 @@ import {
   type FormId as AssessmentFormId,
   type MarkedResponse as MatrixMarked,
 } from './assessment';
+import { dims, mat, num } from './latex';
 import { generate, regenerate } from './generators';
 import { attemptContext, EXAMPLES, FOCUS_RULE, sceneWord, skillWord, TOPIC_WORD } from './llm';
 import {
@@ -22,7 +23,7 @@ import {
   sceneFor,
   variantsOf,
 } from './misconceptions';
-import { conceptScene, introScene, remediationScene, revealScene } from './scenes';
+import { lessonExample, conceptScene, introScene, remediationScene, revealScene } from './scenes';
 import { levelsOf, SKILLS, skillById, type Skill, type SkillId } from './skills';
 import { resolveMatrixTokens } from './tokens';
 import type { MatrixItem, MatrixItemRef, MisconceptionId } from './types';
@@ -76,6 +77,27 @@ export const matrixPack: TopicPack = {
     probeLevels(skill as SkillId, id as MisconceptionId, variant),
   variantsOf: (id) => variantsOf(id as MisconceptionId),
 
+  lesson: (id) => th.lessons[id as SkillId],
+  lessonExample: (item) => lessonExample(asMatrix(item)),
+  stepLatex: (_, answer) => {
+    switch (answer.kind) {
+      case 'scalar':
+        return num(answer.value);
+      case 'matrix':
+        return mat(answer.value);
+      case 'dims':
+        return dims(answer);
+      default:
+        return null;
+    }
+  },
+  teachingSteps: (item) =>
+    workedSteps(asMatrix(item)).map((step) => ({
+      ...lineOf(step),
+      value: step.value,
+      focus: step.cells?.length === 1,
+      why: th.why[step.labelKey],
+    })),
   workedSteps: (item) => workedSteps(asMatrix(item)).map(lineOf),
   hints: {
     l1: (item) => th.hintL1[asMatrix(item).data.form],

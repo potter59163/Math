@@ -445,3 +445,36 @@ describe('a clip view', () => {
     );
   });
 });
+
+it('logs only verified teaching actions once, without trusting a device hint downgrade', async () => {
+  const profile = started();
+  const { ref, correct } = currentItem(profile)!;
+  const store = fakeStore(profile);
+  const actions: LearnerAction[] = [
+    { type: 'lesson_view', ref: { ...ref, seed: ref.seed + 1 } },
+    { type: 'lesson_view', ref },
+    { type: 'ask_help', ref },
+    { type: 'ask_help', ref },
+    { type: 'guided_step', ref, step: 88, pick: 1 },
+    { type: 'guided_step', ref, step: 0, pick: 1 },
+    { type: 'attempt', ref, answer: storeAnswer(correct), hintLevel: 0, timeMs: 1234, at: AT },
+  ];
+  const batch = input(
+    store,
+    actions.map((action, i) => ({ action, seq: i + 1 })),
+  );
+  await processActions(batch);
+  await processActions(batch);
+  const events = store.logs.filter((e) => e.kind === 'teaching');
+  expect(events.map((e) => e.entry.event)).toEqual([
+    'lesson_view',
+    'ask_help',
+    'ask_help',
+    'guided_step',
+  ]);
+  expect(store.logs.find((e) => e.kind === 'attempt')?.action.hintLevel).toBe(2);
+  expect(store.row?.profile.skills.dim?.attempts[0]).toMatchObject({
+    clean: false,
+    countsCorrect: false,
+  });
+});

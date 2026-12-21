@@ -155,6 +155,18 @@ function conceptLevel(skill: SkillId, level: Level): Level {
   }
 }
 
+/** A page can teach longer forms than a clip. */
+export function lessonExample(open: VectorItem): VectorItem {
+  const { skill, difficulty, seed } = open.ref;
+  for (let nth = 0; nth < MAX_EXAMPLE_TRIES; nth++) {
+    const next = exampleSeed(seed + ':lesson', nth);
+    if (next === seed) continue;
+    const example = generate({ skill, difficulty, seed: next });
+    if (!cannotTeach(example) && !givesAway(example, open)) return example;
+  }
+  throw new Error('No lesson example for ' + skill + ' from ' + seed);
+}
+
 /** The generator's sibling for a concept clip (SCENES §5.1). */
 export function conceptExample(
   skill: SkillId,

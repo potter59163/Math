@@ -12,7 +12,12 @@ import {
   type FormId as AssessmentFormId,
   type MarkedResponse as VectorMarked,
 } from './assessment';
-import { promptTemplate, workedLine } from './display';
+import { figureKey } from './format';
+import { normSq, equals } from './ops';
+import { askedValue, exprValue, termValue, quantityKey, QUANTITY_KIND } from './solve';
+import { linearLatex } from './school/form';
+import { num, surd, surdTuple } from './latex';
+import { choiceLatex, promptTemplate, workedLine } from './display';
 import {
   EXAM_BLUEPRINT,
   EXAM_MINUTES,
@@ -26,7 +31,7 @@ import { generate, VECTOR_GENERATOR_VERSION } from './generators';
 import { rebuildVector } from './hard/generate';
 import { attemptContext, EXAMPLES, FOCUS_RULE, sceneWord, skillWord, TOPIC_WORD } from './llm';
 import { CATALOG, catalogEntry, probeLevel, probeLevels, variantsOf } from './misconceptions';
-import { vectorScenes } from './scenes';
+import { lessonExample, vectorScenes } from './scenes';
 import { examWorkedScene } from './scenes/examClip';
 import { levelsOf, SKILLS, skillById, UNITS, type SkillId } from './skills';
 import { resolveVectorTokens } from './tokens';
@@ -41,6 +46,9 @@ function asVector(item: Item): VectorItem {
   if (item.ref.topic !== 'vector') throw new Error(`vector pack: got a ${item.ref.topic} item`);
   return item as VectorItem;
 }
+
+// Mock-exam-only steps have their own hint and never appear in guided practice.
+const teachingReasons: Partial<Record<Step['labelKey'], string>> = thVector.why;
 
 const lineOf = (step: Step): WorkedLine => workedLine(step);
 
@@ -85,6 +93,60 @@ export const vectorPack: TopicPack = {
     probeLevels(skill as SkillId, id as MisconceptionId, variant),
   variantsOf: (id) => variantsOf(id as MisconceptionId),
 
+  lesson: (id) => thVector.lessons[id as SkillId],
+  lessonExample: (item) => lessonExample(asVector(item)),
+  guidedChoices(item) {
+    const { data } = asVector(item);
+    const why = thVector.guide;
+    if (data.form === 'quantity_kind') {
+      return data.options.map((q) => {
+        const kind = QUANTITY_KIND[q];
+        return {
+          latex: '',
+          text: thVector.choices[quantityKey(q)],
+          error: kind === data.ask ? undefined : why[kind],
+        };
+      });
+    }
+    if (data.form !== 'figure_expr' && data.form !== 'figure_equal') return [];
+    const goal =
+      data.form === 'figure_equal' ? askedValue(data) : exprValue(data.figure, data.expr);
+    return data.options.map((option) => {
+      const value = termValue(data.figure, option);
+      return {
+        latex: choiceLatex(figureKey(option))!,
+        error: equals(value, goal)
+          ? undefined
+          : !normSq(value).equals(normSq(goal))
+            ? why.length
+            : why.direction,
+      };
+    });
+  },
+  stepLatex: (item, answer) => {
+    switch (answer.kind) {
+      case 'scalar':
+        return num(answer.value);
+      case 'surd':
+        return surd(answer.value);
+      case 'vector':
+        return item.ref.skill === 'v_express' && answer.value.every((x) => x.isRational())
+          ? linearLatex(
+              answer.value.map((x) => x.toRational()),
+              ['u', 'v', 'w'],
+            )
+          : surdTuple(answer.value);
+      default:
+        return null;
+    }
+  },
+  teachingSteps: (item) =>
+    workedSteps(asVector(item)).map((step) => ({
+      ...lineOf(step),
+      value: step.value,
+      focus: step.cells?.length === 1,
+      why: teachingReasons[step.labelKey] ?? thVectorHard.hintL1,
+    })),
   workedSteps: (item) => workedSteps(asVector(item)).map(lineOf),
   hints: {
     l1: (item) => {

@@ -4,6 +4,37 @@ import { thVector } from './th.vector';
 
 // All Thai UI copy lives here. Draft copy stays marked TODO(review) until Potter and a math teacher check it.
 export const th = {
+  teaching: {
+    guided: 'พาทำทีละขั้น', // TODO(review)
+    choose: 'บรรทัดต่อไปคือข้อไหน', // TODO(review)
+    reveal: 'ดูขั้นนี้', // TODO(review)
+    next: 'ขั้นถัดไป', // TODO(review)
+    finish: 'กลับไปตอบเอง', // TODO(review)
+    right: 'ถูกแล้ว', // TODO(review)
+    retry: 'ลองเลือกอีกครั้ง', // TODO(review)
+    sign: 'เครื่องหมายกลับด้าน ลองเช็กบวกกับลบอีกที', // TODO(review)
+    twice: 'ขนาดมากไปเท่าตัว ลองเช็กว่าคูณซ้ำหรือเปล่า', // TODO(review)
+    high: 'นับเกินไปหนึ่ง ลองไล่ใหม่จากจุดเริ่มต้น', // TODO(review)
+    low: 'นับขาดไปหนึ่ง ลองไล่ใหม่ให้ครบ', // TODO(review)
+    zero: 'ค่านี้ควรเป็นศูนย์ ลองตรวจพจน์ที่นำมารวมกัน', // TODO(review)
+    rows: 'จำนวนแถวไม่ตรง ลองนับตามแนวนอน', // TODO(review)
+    cols: 'จำนวนหลักไม่ตรง ลองนับตามแนวตั้ง', // TODO(review)
+    first: 'ตรวจค่าแรกอีกครั้ง', // TODO(review)
+    helped: 'ข้อนี้ใช้ตัวช่วยแล้ว ลองฝึกต่ออีกข้อ', // TODO(review)
+
+    lesson: 'บทเรียน', // TODO(review)
+    close: 'ปิด', // TODO(review)
+    watch: 'ดูคลิปอธิบาย', // TODO(review)
+    intro: 'ดูคลิปเปิดหน่วย', // TODO(review)
+    review: 'ทบทวนก่อน', // TODO(review)
+    start: 'เริ่มเลย', // TODO(review)
+    practice: 'ไปทำโจทย์', // TODO(review)
+    known: 'ก่อนเรียนทำเรื่องนี้ได้แล้ว', // TODO(review)
+    idea: 'แนวคิด', // TODO(review)
+    method: 'วิธี / สูตร', // TODO(review)
+    example: 'ตัวอย่าง', // TODO(review)
+    pitfalls: 'จุดที่มักพลาด', // TODO(review)
+  },
   // TODO(review): everything in this block.
   home: {
     // Two lines, split at the one plain space: the first holds a no-break space. The trial clip's end
@@ -1067,6 +1098,7 @@ export const th = {
       try_done: 'ใช่เลย สลับ กลับเครื่องหมาย แล้วหาร',
     },
     // Only the steps of a worked solution that no clip has a line for. The rest use the clips' own.
+    // TODO(review)
     worked: {
       scale: 'คูณตัวเลขเข้าไปก่อน',
       abc_first: 'เริ่มจากเอบี',
@@ -2302,6 +2334,204 @@ export const th = {
   },
 
   // Captions of worked-solution steps. Formulas come from the engine as LaTeX.
+  // TODO(review)
+  lessons: {
+    dim: {
+      levels: [
+        'เพิ่มจำนวนแถวและหลัก', // TODO(review)
+        'อาจเหลือแถวหรือหลักเดียว', // TODO(review)
+      ],
+      points: [
+        'แถวเรียงตามแนวนอน หลักเรียงตามแนวตั้ง', // TODO(review)
+        'ถ้าแถวกับหลักมีจำนวนต่างกัน สลับลำดับแล้วรูปตารางจะเปลี่ยน', // TODO(review)
+      ],
+      formula: 'A_{m\\times n}=(a_{ij})_{m\\times n}',
+    },
+    index: {
+      levels: [
+        'เพิ่มจำนวนหลัก', // TODO(review)
+        'สลับขนาดและเพิ่มจำนวนลบ', // TODO(review)
+      ],
+      points: [
+        'ดัชนีเหมือนที่อยู่ เลขหน้าบอกแถวที่นับจากบน', // TODO(review)
+        'เลขหลังบอกหลักที่นับจากซ้าย อ่านค่าตรงจุดตัด', // TODO(review)
+      ],
+      formula: 'a_{ij}=A[i,j]',
+    },
+    transpose: {
+      levels: [
+        'สลับแถวกับหลักที่ยาวไม่เท่ากัน', // TODO(review)
+        'ตารางใหญ่ขึ้นและมีจำนวนลบ', // TODO(review)
+      ],
+      points: [
+        'จินตนาการว่าพลิกตารางข้ามแนวทแยงหลัก', // TODO(review)
+        'แถวจึงกลายเป็นหลัก แต่ค่าบนแนวทแยงอยู่ที่เดิม', // TODO(review)
+      ],
+      formula: '(A^T)_{ij}=a_{ji}',
+    },
+    addsub: {
+      levels: [
+        'เพิ่มการลบและเช็กมิติก่อนทำ', // TODO(review)
+        'เช็กมิติกับตารางที่ใหญ่ขึ้น', // TODO(review)
+      ],
+      points: [
+        'บวกลบค่าที่อยู่ตำแหน่งเดียวกัน', // TODO(review)
+        'ถ้าขนาดต่างกันจะมีช่องที่ขาดคู่ จึงบวกลบไม่ได้', // TODO(review)
+      ],
+      formula: '(A\\pm B)_{ij}=a_{ij}\\pm b_{ij}',
+    },
+    scalar: {
+      levels: [
+        'เพิ่มตัวคูณและสมาชิกติดลบ', // TODO(review)
+        'คูณแต่ละตารางก่อนหาผลต่าง', // TODO(review)
+      ],
+      points: [
+        'ตัวคูณหน้าตารางปรับค่าทั้งตาราง ขนาดตารางยังเท่าเดิม', // TODO(review)
+        'ถ้าตัวคูณติดลบให้กลับเครื่องหมายทุกช่องด้วย', // TODO(review)
+      ],
+      formula: '(kA)_{ij}=k a_{ij}',
+    },
+    mult_defined: {
+      levels: [
+        'เช็กลำดับตัวคูณก่อนจับคู่', // TODO(review)
+        'ตรวจมิติของผลคูณต่อเนื่อง', // TODO(review)
+      ],
+      points: [
+        'แต่ละแถวของตัวหน้าต้องจับคู่กับแต่ละหลักของตัวหลังได้ครบ', // TODO(review)
+        'จำนวนคู่แถวกับหลักที่เลือกได้เป็นขนาดผลลัพธ์', // TODO(review)
+      ],
+      formula: 'A_{m\\times n}B_{n\\times p}\\to (AB)_{m\\times p}',
+    },
+    mult: {
+      levels: [
+        'เพิ่มจำนวนลบและตารางผืนผ้า', // TODO(review)
+        'จับคู่แถวกับหลักที่ยาวขึ้น', // TODO(review)
+      ],
+      points: [
+        'แถวของตัวหน้าและหลักของตัวหลังกำหนดช่องปลายทาง', // TODO(review)
+        'คูณค่าที่จับคู่กันแล้วรวม เพราะทุกคู่ร่วมสร้างค่าช่องเดียว', // TODO(review)
+      ],
+      formula: '(AB)_{ij}=\\sum_k a_{ik}b_{kj}',
+    },
+    mult_noncomm: {
+      levels: [
+        'คำนวณผลคูณเมื่อสลับที่', // TODO(review)
+        'ตรวจว่าคู่นี้สลับที่ได้ไหม', // TODO(review)
+      ],
+      points: [
+        'สลับตัวคูณแล้วแถวกับหลักที่นำมาจับคู่ก็เปลี่ยนไป', // TODO(review)
+        'แค่พบคู่ที่ผลต่างกันก็หักล้างคำว่าเท่ากันเสมอได้', // TODO(review)
+      ],
+      formula: '(AB)_{ij}=\\sum_k a_{ik}b_{kj},\\quad(BA)_{ij}=\\sum_k b_{ik}a_{kj}',
+    },
+    det2: {
+      levels: [
+        'เพิ่มจำนวนลบในแนวทแยง', // TODO(review)
+      ],
+      points: [
+        'ดีเทอร์มิแนนต์บอกพื้นที่แบบมีทิศของรูปที่กางด้วยแนวหลัก', // TODO(review)
+        'ผลคูณตามแนวทแยงทั้งคู่ให้ส่วนที่หักล้างกัน จึงใช้ผลต่าง', // TODO(review)
+      ],
+      formula: '\\det\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}=ad-bc',
+    },
+    det3: {
+      levels: [
+        'ศูนย์น้อยลงและมีจำนวนลบ', // TODO(review)
+        'เพิ่มพจน์ที่ต้องคูณจริง', // TODO(review)
+      ],
+      points: [
+        'แต่ละพจน์ต้องหยิบสมาชิกให้ครบทุกแถวและทุกหลักโดยไม่ซ้ำ', // TODO(review)
+        'กฎซาร์รัสจัดกลุ่มตามทิศทแยง เพื่อแยกพจน์บวกและลบ', // TODO(review)
+      ],
+      formula: '\\det A=(aei+bfg+cdh)-(ceg+afh+bdi)',
+    },
+    det_props: {
+      levels: [
+        'เพิ่มผลคูณและผลบวกของตาราง', // TODO(review)
+        'เพิ่มทรานสโพสกับอินเวอร์ส', // TODO(review)
+      ],
+      points: [
+        'ดีเทอร์มิแนนต์บอกอัตราขยายแบบมีเครื่องหมาย', // TODO(review)
+        'แปลงต่อกันอัตราจึงคูณกัน ส่วนการบวกต้องบวกตารางก่อน', // TODO(review)
+      ],
+      formula: '\\det(AB)=\\det A\\det B,\\quad\\det(kA)=k^n\\det A',
+    },
+    invertible: {
+      levels: [
+        'มีศูนย์ก็ยังต้องตรวจดีเทอร์มิแนนต์', // TODO(review)
+        'ตรวจตารางจัตุรัสขนาดใหญ่ขึ้น', // TODO(review)
+      ],
+      points: [
+        'ถ้าการแปลงบีบหลายจุดไปทับกัน จะย้อนหาต้นทางแน่นอนไม่ได้', // TODO(review)
+        'สำหรับเมทริกซ์จัตุรัส ตรวจการยุบตัวนี้ด้วยดีเทอร์มิแนนต์', // TODO(review)
+      ],
+      formula: 'AA^{-1}=I\\ \\Rightarrow\\ \\det A\\ne0',
+    },
+    inv2: {
+      levels: [
+        'หารแล้วอาจได้เศษส่วน', // TODO(review)
+        'หารด้วยดีเทอร์มิแนนต์ติดลบ', // TODO(review)
+      ],
+      points: [
+        'สลับคู่หลัก กลับเครื่องหมายอีกคู่ เพื่อให้ผลคูณนอกแนวทแยงเป็นศูนย์', // TODO(review)
+        'ค่าที่เหลือบนแนวทแยงคือดีเทอร์มิแนนต์ จึงต้องหารออก', // TODO(review)
+      ],
+      formula: 'A^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}',
+    },
+  },
+  // TODO(review)
+  why: {
+    dim_rows: 'แต่ละแนวนอนนับเป็นแถวเดียว', // TODO(review)
+    dim_cols: 'แต่ละแนวตั้งนับเป็นหลักเดียว', // TODO(review)
+    dim_result: 'ลำดับบอกว่าตารางสูงและกว้างเท่าไร', // TODO(review)
+    index_locate: 'ดัชนีหน้าบอกแถว ดัชนีหลังบอกหลัก', // TODO(review)
+    index_row: 'เลือกแถวก่อนเพื่อจำกัดช่องที่ต้องดู', // TODO(review)
+    transpose_row: 'สะท้อนข้ามแนวทแยงจึงสลับที่อยู่', // TODO(review)
+    transpose_result: 'จำนวนแถวเดิมกลายเป็นจำนวนหลักใหม่', // TODO(review)
+    addsub_dims: 'ทุกช่องต้องมีคู่ตำแหน่งเดียวกัน', // TODO(review)
+    addsub_undefined: 'มีช่องที่ไม่มีคู่อยู่ในอีกตาราง', // TODO(review)
+    addsub_cell: 'ค่าต้องอยู่ช่องเดียวกันและเรียงตามโจทย์', // TODO(review)
+    addsub_result: 'บวกลบแล้วตำแหน่งเดิมยังคงอยู่', // TODO(review)
+    scalar_cell: 'ตัวคูณหน้าตารางมีผลกับทุกตำแหน่ง', // TODO(review)
+    scalar_result: 'สเกลเปลี่ยนค่าแต่ไม่ย้ายตำแหน่ง', // TODO(review)
+    combo_scale_a: 'จัดการน้ำหนักของตารางแรกก่อนรวม', // TODO(review)
+    combo_scale_b: 'แต่ละตารางมีน้ำหนักของตัวเอง', // TODO(review)
+    combo_cell: 'รวมค่าที่ปรับน้ำหนักแล้วในตำแหน่งเดียวกัน', // TODO(review)
+    combo_result: 'จำนวนช่องไม่เปลี่ยนจากตารางเดิม', // TODO(review)
+    defined_inner: 'ความยาวแถวต้องพอดีกับความสูงหลัก', // TODO(review)
+    defined_result: 'แต่ละคู่แถวกับหลักสร้างช่องหนึ่งช่อง', // TODO(review)
+    defined_undefined: 'มีสมาชิกที่ไม่มีคู่ให้คูณ', // TODO(review)
+    abc_first: 'ต้องรู้ขนาดผลแรกก่อนจับคู่ต่อ', // TODO(review)
+    abc_second: 'ใช้จำนวนหลักของผลแรกตรวจคู่ถัดไป', // TODO(review)
+    mult_cell: 'แต่ละคู่ร่วมสร้างค่าในตำแหน่งนี้', // TODO(review)
+    mult_result: 'ผลต้องมีแถวตามตัวหน้าและหลักตามตัวหลัง', // TODO(review)
+    noncomm_example: 'ใช้ตัวอย่างตรวจคำกล่าวที่อ้างว่าเสมอ', // TODO(review)
+    noncomm_example_swapped: 'สลับแล้วต้องจับคู่แถวกับหลักใหม่', // TODO(review)
+    noncomm_example_differ: 'ตัวอย่างค้านเพียงคู่เดียวก็เพียงพอ', // TODO(review)
+    noncomm_ab: 'เก็บลำดับแรกไว้เทียบช่องต่อช่อง', // TODO(review)
+    noncomm_ba: 'ตัวหน้าตัวใหม่เป็นฝ่ายให้แถว', // TODO(review)
+    noncomm_same: 'เท่ากันเฉพาะคู่นี้ยังสรุปทุกคู่ไม่ได้', // TODO(review)
+    noncomm_differ: 'ต่างกันเพียงช่องเดียวก็ไม่เท่ากัน', // TODO(review)
+    det2_formula: 'ทแยงทั้งคู่ให้พื้นที่แบบมีเครื่องหมายตรงข้าม', // TODO(review)
+    det3_down: 'ทแยงลงเป็นกลุ่มพจน์ที่ต้องบวก', // TODO(review)
+    det3_up: 'ทแยงขึ้นเป็นกลุ่มพจน์ที่ต้องลบ', // TODO(review)
+    det3_result: 'ลบทั้งกลุ่มเพราะทุกพจน์ในกลุ่มกลับเครื่องหมาย', // TODO(review)
+    det_scaled_rule: 'ตัวคูณซ้ำตามจำนวนแถวที่ถูกคูณ', // TODO(review)
+    det_scaled_value: 'อัตราขยายแต่ละแถวคูณสะสมกัน', // TODO(review)
+    det_product_rule: 'การแปลงต่อกันคูณอัตราขยาย', // TODO(review)
+    det_sum_add: 'ดีเทอร์มิแนนต์ไม่กระจายผ่านผลบวกทั่วไป', // TODO(review)
+    det_sum_det: 'ต้องใช้สมาชิกหลังบวกแล้วทั้งตาราง', // TODO(review)
+    det_transpose_rule: 'สลับแถวกับหลักไม่เปลี่ยนผลรวมแบบมีเครื่องหมาย', // TODO(review)
+    det_inverse_rule: 'การย้อนกลับต้องชดเชยอัตราขยายเดิม', // TODO(review)
+    invertible_det: 'ตรวจว่าการแปลงทำให้มิติยุบหรือไม่', // TODO(review)
+    invertible_has: 'เมื่อมิติไม่ยุบจึงย้อนกลับได้', // TODO(review)
+    invertible_none: 'เมื่อหลายจุดทับกันจะย้อนหาเพียงจุดเดียวไม่ได้', // TODO(review)
+    inv2_swap: 'เตรียมให้แนวทแยงของผลคูณได้ดีเทอร์มิแนนต์', // TODO(review)
+    inv2_negate: 'ทำให้พจน์นอกแนวทแยงหักล้างกัน', // TODO(review)
+    inv2_det: 'ตรวจตัวหารก่อนปรับผลคูณเป็นเอกลักษณ์', // TODO(review)
+    inv2_divide: 'หารทุกช่องเพื่อให้ผลคูณเป็นเมทริกซ์เอกลักษณ์', // TODO(review)
+  },
+  // TODO(review)
   worked: {
     // TODO(review)
     dim_rows: 'นับแถว (แนวนอน) ได้ {{rows}} แถว',

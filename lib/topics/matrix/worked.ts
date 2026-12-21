@@ -212,8 +212,18 @@ function buildSteps(data: MatrixData, correct: Answer): Step[] {
     case 'dim': {
       const { rows, cols } = shape(data.A);
       return [
-        { labelKey: 'dim_rows', params: { rows: String(rows) }, latex: `m = ${rows}` },
-        { labelKey: 'dim_cols', params: { cols: String(cols) }, latex: `n = ${cols}` },
+        {
+          labelKey: 'dim_rows',
+          value: asNumber(Rational.of(rows)),
+          params: { rows: String(rows) },
+          latex: `m = ${rows}`,
+        },
+        {
+          labelKey: 'dim_cols',
+          value: asNumber(Rational.of(cols)),
+          params: { cols: String(cols) },
+          latex: `n = ${cols}`,
+        },
         { labelKey: 'dim_result', latex: dims({ rows, cols }), value: asDims({ rows, cols }) },
       ];
     }

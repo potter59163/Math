@@ -8,6 +8,7 @@ import {
   attemptEvent,
   type ActionResult,
   type LearnerAction,
+  type TeachingLog,
   type SceneViewLog,
 } from '@/lib/sync/actions';
 import type { QueuedAction, SyncResponse } from '@/lib/sync/types';
@@ -26,6 +27,7 @@ export interface LearnerRow {
 }
 
 export type LogEntry =
+  | { kind: 'teaching'; entry: TeachingLog }
   | {
       kind: 'attempt';
       seq: number;
@@ -87,13 +89,13 @@ async function applyOne(
   if (action.type !== 'attempt') {
     return { result: applyAction(profile, action, condition) };
   }
-  const event = attemptEvent(action);
+  const event = attemptEvent(action, profile);
   if (!event) return { result: { profile } };
   const issued = wasOffered(profile, event.item.ref);
   const prepared = prepareAttempt(profile, event, condition);
   const decided =
     decide && condition === 'adaptive'
-      ? await decide(prepared, { timeMs: action.timeMs, hintLevel: action.hintLevel })
+      ? await decide(prepared, { timeMs: action.timeMs, hintLevel: event.hintLevel })
       : null;
   return {
     result: commitAttempt(
@@ -113,9 +115,31 @@ function logsOf(
 ): LogEntry[] {
   const { turn, outcome } = result;
   switch (action.type) {
+    case 'ask_help':
+    case 'lesson_view':
+    case 'guided_step': {
+      const logs: LogEntry[] = result.teaching
+        ? [{ kind: 'teaching', entry: result.teaching }]
+        : [];
+      if (turn) logs.push({ kind: 'decision', turn });
+      return logs;
+    }
     case 'attempt':
       return item && turn && outcome
-        ? [{ kind: 'attempt', seq, item, action, outcome, turn, issued }]
+        ? [
+            {
+              kind: 'attempt',
+              seq,
+              item,
+              action: {
+                ...action,
+                hintLevel: result.profile.pending?.closed?.hintLevel ?? action.hintLevel,
+              },
+              outcome,
+              turn,
+              issued,
+            },
+          ]
         : [];
     case 'start':
       return turn ? [{ kind: 'session' }, { kind: 'decision', turn }] : [];
