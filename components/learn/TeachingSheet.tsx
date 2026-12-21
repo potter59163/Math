@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { learner } from '@/components/app/useLearner';
 import { guidedSteps } from '@/lib/topics/guided';
 import { LazyScene } from '@/components/scenes/LazyScene';
+import { SpeakerIcon, SpeakerOffIcon } from '@/components/ui/Icons';
 import { Button } from '@/components/ui/Button';
 import { th } from '@/lib/content/th';
 import type { Item } from '@/lib/core/types';
@@ -11,6 +12,7 @@ import { helpRequest, sceneOfChosen, sceneOrNull } from '@/lib/director/scene';
 import type { ChosenScene } from '@/lib/director/types';
 import { skillOf, type SceneSpec } from '@/lib/topics';
 import { lessonFor } from '@/lib/topics/lesson';
+import { componentsOf } from '@/components/topics';
 import { ItemPrompt } from './ItemPrompt';
 import { LazyFormula } from './LazyFormula';
 import type { SceneView } from '@/components/scenes/playerState';
@@ -75,6 +77,110 @@ function Heading({ children }: { children: ReactNode }) {
   );
 }
 
+type Practice = ReturnType<typeof lessonFor>;
+
+function Choices({
+  options,
+  pick,
+  choose,
+  inlineError = false,
+}: {
+  options: Practice['options'];
+  pick?: number | null;
+  choose: (i: number) => void;
+  inlineError?: boolean;
+}) {
+  return (
+    <div className="space-y-2">
+      {options.map((option, i) => (
+        <button
+          key={i}
+          type="button"
+          onClick={() => choose(i)}
+          className={
+            'grid min-h-12 w-full grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-2 border-b py-1 pr-1 text-left focus-visible:outline-brand ' +
+            (pick === i
+              ? 'border-warn bg-warn-soft text-warn'
+              : 'border-edge text-brand hover:bg-brand-soft')
+          }
+        >
+          <span aria-hidden="true" className="text-center font-matrix">
+            {pick === i ? '×' : String.fromCharCode(65 + i)}
+          </span>
+          {option.text ?? <LazyFormula latex={option.latex} />}
+          {inlineError && pick === i && option.error && (
+            <span role="status" className="col-span-2 text-sm font-medium">
+              {option.error} · {copy.retry}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// Only one user-initiated recording plays at a time, even for repeated step labels.
+function useExplanation() {
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const [active, setActive] = useState<number>();
+  const [failed, setFailed] = useState<number>();
+  useEffect(
+    () => () => {
+      audio.current?.pause();
+      audio.current = null;
+    },
+    [],
+  );
+  function stop() {
+    audio.current?.pause();
+    audio.current = null;
+    setActive(undefined);
+  }
+  function button(src: string | undefined, index: number) {
+    if (!src) return null;
+    const playing = active === index;
+    function toggle() {
+      stop();
+      setFailed(undefined);
+      if (playing) return;
+      const line = new Audio(src);
+      audio.current = line;
+      setActive(index);
+      function fail() {
+        if (audio.current === line) {
+          stop();
+          setFailed(index);
+        }
+      }
+      line.onended = () => {
+        if (audio.current === line) stop();
+      };
+      line.onerror = fail;
+      void line.play().catch(fail);
+    }
+    return (
+      <>
+        <Button
+          onClick={toggle}
+          variant="quiet"
+          size="compact"
+          className="text-sm text-brand"
+          aria-pressed={playing}
+        >
+          {playing ? <SpeakerOffIcon className="size-5" /> : <SpeakerIcon className="size-5" />}
+          {playing ? copy.stop : copy.listen}
+        </Button>
+        {failed === index && (
+          <p role="status" className="text-sm text-warn">
+            {copy.audioError}
+          </p>
+        )}
+      </>
+    );
+  }
+  return { button, stop };
+}
+
 interface LessonProps {
   item: Item;
   known?: boolean;
@@ -84,6 +190,8 @@ interface LessonProps {
 }
 
 export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps) {
+  const voice = useExplanation();
+  const [pick, setPick] = useState<number | null>();
   const [review, setReview] = useState(!known);
   const viewed = useRef(false);
   useEffect(() => {
@@ -94,6 +202,9 @@ export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps
   }, [item, review]);
   const [playing, setPlaying] = useState<SceneSpec | null>(null);
   const lesson = useMemo(() => lessonFor(item), [item]);
+  const error = pick == null ? undefined : lesson.options[pick].error;
+  const show = lesson.index < 0 || (pick !== undefined && !error);
+  const { Experiment } = componentsOf(item.ref.topic);
   const name = skillOf(item.ref.skill).nameTh;
   const concept = useMemo(
     () =>
@@ -111,7 +222,14 @@ export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps
       footer={
         <>
           {review && concept && (
-            <Button size="compact" variant="secondary" onClick={() => setPlaying(concept)}>
+            <Button
+              size="compact"
+              variant="secondary"
+              onClick={() => {
+                voice.stop();
+                setPlaying(concept);
+              }}
+            >
               {copy.watch}
             </Button>
           )}
@@ -143,7 +261,10 @@ export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps
                 variant="quiet"
                 size="compact"
                 className="text-brand"
-                onClick={() => setPlaying(intro)}
+                onClick={() => {
+                  voice.stop();
+                  setPlaying(intro);
+                }}
               >
                 ▷ {copy.intro}
               </Button>
@@ -155,15 +276,21 @@ export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps
               <LazyFormula latex={lesson.formula} />
             </div>
           </section>
+          {Experiment && <Experiment item={item} />}
           <section>
             <Heading>{copy.example}</Heading>
             <ItemPrompt item={lesson.example} />
           </section>
           <ol className="space-y-4">
-            {lesson.steps.map((step, i) => (
+            {lesson.steps.slice(0, show ? undefined : lesson.index).map((step, i) => (
               <li key={i} className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-2">
                 <span className="font-hand text-xl font-bold text-brand">{i + 1}.</span>
                 <div>
+                  {i === lesson.index && pick != null && (
+                    <strong role="status" className="text-good">
+                      ✓ {copy.right}
+                    </strong>
+                  )}
                   <p className="font-semibold">{step.text}</p>
                   {step.latex && (
                     <div className="text-brand">
@@ -171,10 +298,22 @@ export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps
                     </div>
                   )}
                   <p className="text-sm text-muted">{step.why}</p>
+                  {voice.button(step.voice, i)}
                 </div>
               </li>
             ))}
           </ol>
+          {!show && (
+            <section className="space-y-2 border-l-4 border-brand bg-surface px-3 py-2">
+              <Heading>{lesson.options.length === 2 ? copy.tryDecision : copy.tryStep}</Heading>
+              <p className="text-sm text-muted">{copy.noScore}</p>
+              <p className="font-medium">{lesson.prompt}</p>
+              <Choices options={lesson.options} pick={pick} choose={setPick} inlineError />
+              <Button variant="quiet" size="compact" onClick={() => setPick(null)}>
+                {copy.showAll}
+              </Button>
+            </section>
+          )}
           <section className="border-t border-margin pt-3 text-warn">
             <h2 className="font-semibold">{copy.pitfalls}</h2>
             {lesson.mistakes.map((m) => (
@@ -197,6 +336,7 @@ export function LessonSheet({ item, known, lead, onClose, logView }: LessonProps
 }
 
 export function GuidedSheet({ item, onClose }: { item: Item; onClose: () => void }) {
+  const voice = useExplanation();
   const steps = useMemo(() => guidedSteps(item), [item]);
   const [index, setIndex] = useState(0);
   const [pick, setPick] = useState<number | null>();
@@ -215,6 +355,7 @@ export function GuidedSheet({ item, onClose }: { item: Item; onClose: () => void
     if (teaching) setPick(value);
   };
   const next = () => {
+    voice.stop();
     if (last) {
       onClose();
       return;
@@ -263,6 +404,7 @@ export function GuidedSheet({ item, onClose }: { item: Item; onClose: () => void
         <section aria-live="polite" className="space-y-2 border-l-4 border-good pl-3">
           {pick !== null && <strong className="text-good">✓ {copy.right}</strong>}
           {!step.focus && <p>{step.text}</p>}
+          {voice.button(step.voice, index)}
           {step.latex && (
             <div className="text-brand">
               <LazyFormula latex={step.latex} />
@@ -270,26 +412,7 @@ export function GuidedSheet({ item, onClose }: { item: Item; onClose: () => void
           )}
         </section>
       ) : (
-        <div className="space-y-2">
-          {step.options.map((option, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => choose(i)}
-              className={
-                'grid min-h-12 w-full grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-2 border-b py-1 pr-1 text-left focus-visible:outline-brand ' +
-                (pick === i
-                  ? 'border-warn bg-warn-soft text-warn'
-                  : 'border-edge text-brand hover:bg-brand-soft')
-              }
-            >
-              <span aria-hidden="true" className="text-center font-matrix">
-                {pick === i ? '×' : String.fromCharCode(65 + i)}
-              </span>
-              {option.text ?? <LazyFormula latex={option.latex} />}
-            </button>
-          ))}
-        </div>
+        <Choices options={step.options} pick={pick} choose={choose} />
       )}
     </Notebook>
   );

@@ -36,6 +36,8 @@ import { examWorkedScene } from './scenes/examClip';
 import { levelsOf, SKILLS, skillById, UNITS, type SkillId } from './skills';
 import { resolveVectorTokens } from './tokens';
 import type { MisconceptionId, VectorItem, VectorItemRef } from './types';
+import { recordedLine } from '@/lib/topics/matrix/scenes/voice';
+import { voicesOf } from './scenes/workedSolution';
 import { hintStep, workedSteps, type Step } from './worked';
 
 // Vectors as the rest of the app sees them (docs/VECTORS.md §6). Only an adapter: every rule, number and
@@ -93,7 +95,12 @@ export const vectorPack: TopicPack = {
     probeLevels(skill as SkillId, id as MisconceptionId, variant),
   variantsOf: (id) => variantsOf(id as MisconceptionId),
 
-  lesson: (id) => thVector.lessons[id as SkillId],
+  lesson: (id, example) => {
+    const lesson = thVector.lessons[id as SkillId];
+    if (id === 'v_bearing' && example && asVector(example).data.form === 'resultant_perp')
+      return { ...lesson, ...thVector.perpendicularResultant };
+    return lesson;
+  },
   lessonExample: (item) => lessonExample(asVector(item)),
   guidedChoices(item) {
     const { data } = asVector(item);
@@ -140,13 +147,21 @@ export const vectorPack: TopicPack = {
         return null;
     }
   },
-  teachingSteps: (item) =>
-    workedSteps(asVector(item)).map((step) => ({
+  teachingSteps: (item) => {
+    const source = asVector(item);
+    const steps = workedSteps(source);
+    const lines = voicesOf(
+      steps.map((step) => [step]),
+      source.data.form,
+    );
+    return steps.map((step, i) => ({
+      voice: recordedLine(lines[i])?.src,
       ...lineOf(step),
       value: step.value,
       focus: step.cells?.length === 1,
       why: teachingReasons[step.labelKey] ?? thVectorHard.hintL1,
-    })),
+    }));
+  },
   workedSteps: (item) => workedSteps(asVector(item)).map(lineOf),
   hints: {
     l1: (item) => {

@@ -3,6 +3,8 @@
 // reading and the writing. No name or Google account gets in: each student becomes S-1, S-2 and so on,
 // in the order they joined.
 
+import { teachingSummary } from './teaching-summary.mjs';
+
 /** Every collection the export reads. */
 export const COLLECTIONS = [
   'profiles',
@@ -206,10 +208,38 @@ export function researchExport(tables, cohort) {
   );
   // Keep pre-ladder exports byte-identical when the cohort has no teaching events.
   if (all('teaching_events').some((row) => aliasOf.has(row.user_id) && ofMatrixItem(row))) {
-    exportTable(
+    const teaching = exportTable(
       'teaching_events',
       ['item_ref', 'event', 'result', 'step', 'pick', 'created_at'],
       ofMatrixItem,
+    );
+    const { summary, guided } = teachingSummary(teaching);
+    files.set(
+      'teaching_summary.csv',
+      csv(summary, [
+        'skill',
+        'difficulty',
+        'learners',
+        'problems',
+        'lesson_views',
+        'help_presses',
+        'help_problems',
+        'guided_problems',
+        'helped_exits',
+      ]),
+    );
+    files.set(
+      'guided_steps.csv',
+      csv(guided, [
+        'skill',
+        'difficulty',
+        'step',
+        'problems',
+        'wrong_problems',
+        'wrong_picks',
+        'right_picks',
+        'reveals',
+      ]),
     );
   }
   const hints = exportTable('hint_events', ['item_ref', 'level', 'created_at'], ofMatrixItem);

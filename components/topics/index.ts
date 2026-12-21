@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { Item } from '@/lib/core/types';
 import type { TopicId } from '@/lib/topics/types';
 import { answerAffix as vectorAnswerAffix, type AnswerAffix } from '@/lib/topics/vector/display';
+import { VectorSumLab } from './VectorSumLab';
 import { MatrixGivens } from './MatrixGivens';
 import { VectorChoiceLabel, VectorDrawing, VectorGivens, VectorPrompt } from './VectorParts';
 
@@ -11,6 +12,7 @@ import { VectorChoiceLabel, VectorDrawing, VectorGivens, VectorPrompt } from './
 export type { AnswerAffix };
 
 export interface TopicComponents {
+  Experiment?: ComponentType<{ item: Item }>;
   /** What an item gives under its question, such as the matrices A and B. */
   Givens: ComponentType<{ item: Item }>;
   /** The question, when it holds more than words. Without it the pack's plain text is shown. */
@@ -26,6 +28,7 @@ export interface TopicComponents {
 const COMPONENTS: Partial<Record<TopicId, TopicComponents>> = {
   matrix: { Givens: MatrixGivens },
   vector: {
+    Experiment: VectorSumLab,
     Givens: VectorGivens,
     Prompt: VectorPrompt,
     ChoiceLabel: VectorChoiceLabel,

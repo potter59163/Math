@@ -158,12 +158,17 @@ function conceptLevel(skill: SkillId, level: Level): Level {
 /** A page can teach longer forms than a clip. */
 export function lessonExample(open: VectorItem): VectorItem {
   const { skill, difficulty, seed } = open.ref;
+  let fallback: VectorItem | undefined;
   for (let nth = 0; nth < MAX_EXAMPLE_TRIES; nth++) {
     const next = exampleSeed(seed + ':lesson', nth);
     if (next === seed) continue;
     const example = generate({ skill, difficulty, seed: next });
-    if (!cannotTeach(example) && !givesAway(example, open)) return example;
+    if (cannotTeach(example) || givesAway(example, open)) continue;
+    // A single level can mix quite different methods. Prefer the one the student needs.
+    if (example.data.form === open.data.form) return example;
+    fallback ??= example;
   }
+  if (fallback) return fallback;
   throw new Error('No lesson example for ' + skill + ' from ' + seed);
 }
 

@@ -238,7 +238,8 @@ export function createLearner(env: LearnerEnv): Learner {
   const handleMe = (me: MeResponse, local: Current | null) => {
     const { configured, llm } = me;
     if (!me.userId) {
-      if (local?.mode === 'guest') {
+      // The welcome screen can start a guest before this request finishes.
+      if (state.mode === 'guest') {
         setState({ configured, llm: false });
         return;
       }

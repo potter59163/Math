@@ -95,10 +95,34 @@ export function guidedSteps(item: Item) {
       if (step.latex.startsWith('m = ') || step.latex.startsWith('n = ')) {
         if (value.kind === 'scalar') {
           add({ ...value, value: value.value.add(Rational.ONE) }, copy.high);
-          add({ ...value, value: value.value.sub(Rational.ONE) }, copy.low);
+          if (value.value.equals(Rational.ONE)) {
+            add({ ...value, value: value.value.add(Rational.of(2)) }, copy.overcount);
+          } else add({ ...value, value: value.value.sub(Rational.ONE) }, copy.low);
         }
       } else for (const [answer, why] of variants(value)) add(answer, why);
     }
     return { ...step, options: options.length === 3 ? rng.shuffle(options) : [] };
   });
+}
+
+// Check the independent example only. This never submits a response to the learner.
+export function examplePractice(example: Item) {
+  const steps = guidedSteps(example);
+  if (example.kind === 'matrix_or_undefined' || example.kind === 'dims_or_undefined') {
+    const error = example.kind === 'matrix_or_undefined' ? copy.checkAdd : copy.checkProduct;
+    const defined = example.correct.kind !== 'undefined';
+    const options: Option[] = [
+      { latex: '', text: copy.defined, error: defined ? undefined : error },
+      { latex: '', text: copy.undefined, error: defined ? error : undefined },
+    ];
+    return { steps, index: 0, prompt: copy.definedQuestion, options };
+  }
+  const index = steps.findLastIndex((s) => s.options.length > 0);
+  const step = steps[index];
+  return {
+    steps,
+    index,
+    prompt: step?.focus ? step.text : step?.why,
+    options: step?.options ?? [],
+  };
 }

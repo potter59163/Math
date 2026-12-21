@@ -71,7 +71,7 @@ const STEP_VOICE: Record<
 };
 
 /** The line of each beat, which is the line of the first step in it. */
-function voicesOf(steps: WorkedParts['steps']): VoiceId[] {
+export function voicesOf(steps: Pick<Step, 'labelKey' | 'params'>[][]): VoiceId[] {
   const started = new Set<Step['labelKey']>();
   return steps.map(([{ labelKey, params }]) => {
     if (labelKey === 'transpose_row') return `flip.row_${params?.i ?? 1}` as VoiceId;

@@ -5,6 +5,19 @@ import { thVector } from './th.vector';
 // All Thai UI copy lives here. Draft copy stays marked TODO(review) until Potter and a math teacher check it.
 export const th = {
   teaching: {
+    overcount: 'นับเกินไป ลองดูว่าเป็นแถวเดียวหรือหลักเดียวไหม', // TODO(review)
+    tryDecision: 'ลองเช็กขนาดก่อนคำนวณ', // TODO(review)
+    tryStep: 'ลองเลือกบรรทัดถัดไป', // TODO(review)
+    noScore: 'ลองได้หลายครั้ง ไม่คิดคะแนน', // TODO(review)
+    showAll: 'ดูวิธีทำทั้งหมด', // TODO(review)
+    listen: 'ฟังคิวอธิบาย', // TODO(review)
+    stop: 'หยุดเสียง', // TODO(review)
+    audioError: 'เสียงยังไม่พร้อม ลองอีกครั้งได้เลย', // TODO(review)
+    definedQuestion: 'จากขนาดของเมทริกซ์ ทำตามที่โจทย์ขอได้ไหม', // TODO(review)
+    defined: 'ทำได้', // TODO(review)
+    undefined: 'ทำไม่ได้', // TODO(review)
+    checkAdd: 'เทียบทั้งจำนวนแถวและจำนวนหลักของทั้งสองตาราง', // TODO(review)
+    checkProduct: 'เทียบจำนวนหลักของตัวหน้ากับจำนวนแถวของตัวหลังทีละคู่', // TODO(review)
     guided: 'พาทำทีละขั้น', // TODO(review)
     choose: 'บรรทัดต่อไปคือข้อไหน', // TODO(review)
     reveal: 'ดูขั้นนี้', // TODO(review)
@@ -2422,7 +2435,8 @@ export const th = {
         'สลับตัวคูณแล้วแถวกับหลักที่นำมาจับคู่ก็เปลี่ยนไป', // TODO(review)
         'แค่พบคู่ที่ผลต่างกันก็หักล้างคำว่าเท่ากันเสมอได้', // TODO(review)
       ],
-      formula: '(AB)_{ij}=\\sum_k a_{ik}b_{kj},\\quad(BA)_{ij}=\\sum_k b_{ik}a_{kj}',
+      formula:
+        '\\begin{gathered}(AB)_{ij}=\\sum_k a_{ik}b_{kj}\\\\(BA)_{ij}=\\sum_k b_{ik}a_{kj}\\end{gathered}',
     },
     det2: {
       levels: [
@@ -2443,7 +2457,8 @@ export const th = {
         'แต่ละพจน์ต้องหยิบสมาชิกให้ครบทุกแถวและทุกหลักโดยไม่ซ้ำ', // TODO(review)
         'กฎซาร์รัสจัดกลุ่มตามทิศทแยง เพื่อแยกพจน์บวกและลบ', // TODO(review)
       ],
-      formula: '\\det A=(aei+bfg+cdh)-(ceg+afh+bdi)',
+      formula:
+        '\\begin{gathered}A=\\begin{pmatrix}a&b&c\\\\d&e&f\\\\g&h&i\\end{pmatrix}\\\\\\det A=(aei+bfg+cdh)\\\\{}-(ceg+afh+bdi)\\end{gathered}',
     },
     det_props: {
       levels: [
@@ -2451,10 +2466,11 @@ export const th = {
         'เพิ่มทรานสโพสกับอินเวอร์ส', // TODO(review)
       ],
       points: [
-        'ดีเทอร์มิแนนต์บอกอัตราขยายแบบมีเครื่องหมาย', // TODO(review)
+        'ในสูตรนี้ A และ B เป็นเมทริกซ์จัตุรัสขนาด n × n', // TODO(review)
         'แปลงต่อกันอัตราจึงคูณกัน ส่วนการบวกต้องบวกตารางก่อน', // TODO(review)
       ],
-      formula: '\\det(AB)=\\det A\\det B,\\quad\\det(kA)=k^n\\det A',
+      formula:
+        '\\begin{gathered}\\det(AB)=\\det A\\det B\\\\\\det(kA)=k^n\\det A\\\\\\det(A^T)=\\det A\\\\\\det(A^{-1})=\\frac1{\\det A}\\quad(\\det A\\ne0)\\end{gathered}',
     },
     invertible: {
       levels: [
@@ -2465,7 +2481,7 @@ export const th = {
         'ถ้าการแปลงบีบหลายจุดไปทับกัน จะย้อนหาต้นทางแน่นอนไม่ได้', // TODO(review)
         'สำหรับเมทริกซ์จัตุรัส ตรวจการยุบตัวนี้ด้วยดีเทอร์มิแนนต์', // TODO(review)
       ],
-      formula: 'AA^{-1}=I\\ \\Rightarrow\\ \\det A\\ne0',
+      formula: '\\begin{gathered}\\det A\\ne0\\\\\\iff\\exists B:\\ AB=BA=I\\end{gathered}',
     },
     inv2: {
       levels: [
@@ -2476,7 +2492,8 @@ export const th = {
         'สลับคู่หลัก กลับเครื่องหมายอีกคู่ เพื่อให้ผลคูณนอกแนวทแยงเป็นศูนย์', // TODO(review)
         'ค่าที่เหลือบนแนวทแยงคือดีเทอร์มิแนนต์ จึงต้องหารออก', // TODO(review)
       ],
-      formula: 'A^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}',
+      formula:
+        '\\begin{gathered}A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix},\\quad ad-bc\\ne0\\\\A^{-1}=\\frac1{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}\\end{gathered}',
     },
   },
   // TODO(review)
