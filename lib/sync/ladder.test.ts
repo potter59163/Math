@@ -77,6 +77,14 @@ it('steps down from the item level then visits the weakest prerequisite', () => 
   expect(lower.current?.ref).toMatchObject({ skill: 'det_props', difficulty: 2 });
   expect(close(close(lower)).current?.ref).toMatchObject({ skill: 'mult', difficulty: 1 });
 });
+it('notes a step to a lower level or a prerequisite as made easier, never as a return', () => {
+  const { profile } = open('det_props', 3);
+  profile.skills.mult = { ...skillStateOf(profile, 'mult'), pKnown: 0.01 };
+  const close = (p: Profile) => press(press(p));
+  const lower = close(profile);
+  expect(lower.path.at(-1)).toMatchObject({ kind: 'level_down', skill: 'det_props' });
+  expect(close(close(lower)).path.at(-1)).toMatchObject({ kind: 'level_down', skill: 'mult' });
+});
 it('consumes the next fixed slot without recording an answer', () => {
   let { profile } = open();
   for (const difficulty of [1, 2, 2, 3]) {

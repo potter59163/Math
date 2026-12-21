@@ -501,7 +501,8 @@ export function easierCandidates(profile: LearnerProfile, item: Item): Candidate
       score: SCORE.only,
       next,
       scene,
-      stepKind: weakest ? 'back' : difficulty === 1 ? 'same_level' : 'level_down',
+      // A prerequisite is a step down too: "back" is for coming back to a skill once its review is done.
+      stepKind: weakest || difficulty > 1 ? 'level_down' : 'same_level',
       ruleReason: th.teaching.helped,
     },
   ]);

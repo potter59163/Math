@@ -60,15 +60,6 @@ export function chosenScene(request: SceneRequest): ChosenScene | undefined {
   return spec ? { request, template: spec.template, beats: [...spec.beats] } : undefined;
 }
 
-/**
- * Whether a new skill's lead clip plays by itself before its lesson page (SPEC §4): a unit's intro or an
- * animated concept clip does. A worked solution would only repeat the lesson's own example, so the page
- * opens at once and the clip stays a button on it.
- */
-export function playsBeforeLesson(spec: Pick<SceneSpec, 'template'>): boolean {
-  return spec.template !== 'worked_solution';
-}
-
 /** SPEC §4: before the first item of a new skill, unless the pre-test showed it is known. */
 export function needsLeadClip(profile: LearnerProfile, skill: SkillId): boolean {
   const state = skillStateOf(profile, skill);

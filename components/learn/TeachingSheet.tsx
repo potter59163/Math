@@ -3,20 +3,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { learner } from '@/components/app/useLearner';
 import { guidedSteps } from '@/lib/topics/guided';
-import { LazyScene } from '@/components/scenes/LazyScene';
 import { SpeakerIcon, SpeakerOffIcon } from '@/components/ui/Icons';
 import { Button } from '@/components/ui/Button';
 import { th } from '@/lib/content/th';
 import type { Item } from '@/lib/core/types';
-import { helpRequest, playsBeforeLesson, sceneOfChosen, sceneOrNull } from '@/lib/director/scene';
-import type { ChosenScene } from '@/lib/director/types';
-import { skillOf, type SceneSpec } from '@/lib/topics';
-import { lessonFor } from '@/lib/topics/lesson';
-import { componentsOf } from '@/components/topics';
 import { ItemPrompt } from './ItemPrompt';
 import { LazyFormula } from './LazyFormula';
-import { sceneTitle } from './sceneTitle';
-import type { SceneView } from '@/components/scenes/playerState';
 
 const copy = th.teaching;
 
@@ -70,26 +62,16 @@ export function Notebook({
   );
 }
 
-function Heading({ children }: { children: ReactNode }) {
-  return (
-    <h2 className="mb-1 font-semibold">
-      <span className="marker px-1">{children}</span>
-    </h2>
-  );
-}
-
-type Practice = ReturnType<typeof lessonFor>;
+type Options = ReturnType<typeof guidedSteps>[number]['options'];
 
 function Choices({
   options,
   pick,
   choose,
-  inlineError = false,
 }: {
-  options: Practice['options'];
+  options: Options;
   pick?: number | null;
   choose: (i: number) => void;
-  inlineError?: boolean;
 }) {
   return (
     <div className="space-y-2">
@@ -109,11 +91,6 @@ function Choices({
             {pick === i ? '×' : String.fromCharCode(65 + i)}
           </span>
           {option.text ?? <LazyFormula latex={option.latex} />}
-          {inlineError && pick === i && option.error && (
-            <span role="status" className="col-span-2 text-sm font-medium">
-              {option.error} · {copy.retry}
-            </span>
-          )}
         </button>
       ))}
     </div>
@@ -180,173 +157,6 @@ function useExplanation() {
     );
   }
   return { button, stop };
-}
-
-interface LessonProps {
-  item: Item;
-  known?: boolean;
-  lead?: ChosenScene;
-  /** Opened as the skill begins, rather than from the header: its clip plays first (SPEC §4). */
-  start?: boolean;
-  onClose: () => void;
-  logView: (spec: SceneSpec, view: SceneView) => void;
-}
-
-export function LessonSheet({ item, known, lead, start, onClose, logView }: LessonProps) {
-  const voice = useExplanation();
-  const [pick, setPick] = useState<number | null>();
-  const [review, setReview] = useState(!known);
-  const viewed = useRef(false);
-  useEffect(() => {
-    if (review && !viewed.current) {
-      viewed.current = true;
-      learner.dispatch({ type: 'lesson_view', ref: item.ref });
-    }
-  }, [item, review]);
-  const concept = useMemo(() => {
-    if (lead?.request.kind === 'concept') return sceneOfChosen(lead);
-    const request = helpRequest(item, 0);
-    // Logged as the skill's own concept clip when it opens the skill, not as a request for help.
-    return sceneOrNull(
-      start && request.kind === 'concept' ? { ...request, purpose: 'concept' } : request,
-    );
-  }, [item, lead, start]);
-  const intro = useMemo(
-    () => (lead?.request.kind === 'intro' ? sceneOfChosen(lead) : null),
-    [lead],
-  );
-  // A new skill opens on its clip, then this page: watch, then read and try (SPEC §4).
-  const first = [intro, concept].find((spec) => spec && playsBeforeLesson(spec)) ?? null;
-  const [playing, setPlaying] = useState<SceneSpec | null>(() => (start && !known ? first : null));
-  const lesson = useMemo(() => lessonFor(item), [item]);
-  const error = pick == null ? undefined : lesson.options[pick].error;
-  const show = lesson.index < 0 || (pick !== undefined && !error);
-  const { Experiment } = componentsOf(item.ref.topic);
-  const name = skillOf(item.ref.skill).nameTh;
-  return (
-    <Notebook
-      title={copy.lesson}
-      onClose={onClose}
-      footer={
-        <>
-          {review && concept && (
-            <Button
-              size="compact"
-              variant="secondary"
-              onClick={() => {
-                voice.stop();
-                setPlaying(concept);
-              }}
-            >
-              {copy.watch}
-            </Button>
-          )}
-          {!review && (
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setReview(true);
-                setPlaying(first);
-              }}
-            >
-              {copy.review}
-            </Button>
-          )}
-          <Button size="compact" onClick={onClose}>
-            {review ? copy.practice : copy.start}
-          </Button>
-        </>
-      }
-    >
-      <h1 className="font-display text-2xl font-bold text-brand">{name}</h1>
-      {!review ? (
-        <p>{copy.known}</p>
-      ) : (
-        <>
-          <section>
-            <Heading>{copy.idea}</Heading>
-            <ul className="list-disc space-y-1 pl-4 text-[15px] marker:text-brand">
-              {lesson.points.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
-            {intro && (
-              <Button
-                variant="quiet"
-                size="compact"
-                className="text-brand"
-                onClick={() => {
-                  voice.stop();
-                  setPlaying(intro);
-                }}
-              >
-                ▷ {copy.intro}
-              </Button>
-            )}
-          </section>
-          <section>
-            <Heading>{copy.method}</Heading>
-            <div className="text-brand">
-              <LazyFormula latex={lesson.formula} />
-            </div>
-          </section>
-          {Experiment && <Experiment item={item} />}
-          <section>
-            <Heading>{copy.example}</Heading>
-            <ItemPrompt item={lesson.example} />
-          </section>
-          <ol className="space-y-4">
-            {lesson.steps.slice(0, show ? undefined : lesson.index).map((step, i) => (
-              <li key={i} className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-2">
-                <span className="font-hand text-xl font-bold text-brand">{i + 1}.</span>
-                <div>
-                  {i === lesson.index && pick != null && (
-                    <strong role="status" className="text-good">
-                      ✓ {copy.right}
-                    </strong>
-                  )}
-                  <p className="font-semibold">{step.text}</p>
-                  {step.latex && (
-                    <div className="text-brand">
-                      <LazyFormula latex={step.latex} />
-                    </div>
-                  )}
-                  <p className="text-sm text-muted">{step.why}</p>
-                  {voice.button(step.voice, i)}
-                </div>
-              </li>
-            ))}
-          </ol>
-          {!show && (
-            <section className="space-y-2 border-l-4 border-brand bg-surface px-3 py-2">
-              <Heading>{lesson.options.length === 2 ? copy.tryDecision : copy.tryStep}</Heading>
-              <p className="text-sm text-muted">{copy.noScore}</p>
-              <p className="font-medium">{lesson.prompt}</p>
-              <Choices options={lesson.options} pick={pick} choose={setPick} inlineError />
-              <Button variant="quiet" size="compact" onClick={() => setPick(null)}>
-                {copy.showAll}
-              </Button>
-            </section>
-          )}
-          <section className="border-t border-margin pt-3 text-warn">
-            <h2 className="font-semibold">{copy.pitfalls}</h2>
-            {lesson.mistakes.map((m) => (
-              <p key={m}>× {m}</p>
-            ))}
-          </section>
-        </>
-      )}
-      {playing && (
-        <LazyScene
-          modal
-          spec={playing}
-          title={sceneTitle(playing, item.ref.skill)}
-          onView={(view) => logView(playing, view)}
-          onDone={() => setPlaying(null)}
-        />
-      )}
-    </Notebook>
-  );
 }
 
 export function GuidedSheet({ item, onClose }: { item: Item; onClose: () => void }) {
